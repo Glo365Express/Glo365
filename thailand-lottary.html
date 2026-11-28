@@ -82,63 +82,81 @@ body{
     50%{transform:translateY(-3px) rotate(3deg);}
 }
 
-/* Game grid */
+/* Game grid - slim transparent animated cards */
 .game-grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:13px;
+    gap:11px;
 }
 .game-card{
     min-width:0;
-    height:310px;
+    height:286px;
     position:relative;
     overflow:hidden;
-    border-radius:25px;
-    border:4px solid #fff;
-    outline:2px solid #8bd8ff;
-    background:
-      radial-gradient(ellipse at 50% 35%,#34d9ff 0%,#12a9ef 48%,#0872d5 100%);
-    box-shadow:
-      0 5px 12px #0879c955,
-      inset 0 0 15px #ffffff77;
+    border-radius:20px;
+    border:0;
+    outline:0;
+    background:transparent;
+    box-shadow:none;
     text-decoration:none;
     color:#fff;
     display:flex;
     flex-direction:column;
     align-items:center;
     justify-content:space-between;
-    padding:7px 6px 9px;
-    transition:transform .15s ease;
+    padding:3px 3px 5px;
+    transition:transform .22s ease,filter .22s ease;
+    animation:gameCardFloat 3s ease-in-out infinite,gameCardGlow 2.8s ease-in-out infinite;
+    transform-origin:center;
 }
-.game-card:active{transform:scale(.97);}
+.game-card:nth-child(2){animation-delay:.25s,.35s;}
+.game-card:nth-child(3){animation-delay:.5s,.7s;}
+.game-card:nth-child(4){animation-delay:.75s,1.05s;}
+.game-card:active{transform:scale(.96);filter:brightness(1.08);}
+@keyframes gameCardFloat{
+    0%,100%{translate:0 0;}
+    50%{translate:0 -5px;}
+}
+@keyframes gameCardGlow{
+    0%,100%{filter:drop-shadow(0 3px 5px #168bd533);}
+    50%{filter:drop-shadow(0 7px 10px #168bd577);}
+}
 .game-logo{
     display:block;
     width:100%;
-    height:238px;
+    height:226px;
     min-height:0;
     object-fit:contain;
     object-position:center;
-    filter:drop-shadow(0 4px 5px #003e8066);
+    filter:drop-shadow(0 5px 7px #003e8055);
     flex:1 1 auto;
+    animation:logoBreath 2.6s ease-in-out infinite;
+}
+.game-card:nth-child(2) .game-logo{animation-delay:.3s;}
+.game-card:nth-child(3) .game-logo{animation-delay:.6s;}
+.game-card:nth-child(4) .game-logo{animation-delay:.9s;}
+@keyframes logoBreath{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.035);}
 }
 .play-btn{
-    width:96%;
-    height:48px;
-    flex:0 0 48px;
-    border-radius:30px;
+    width:94%;
+    height:43px;
+    flex:0 0 43px;
+    border-radius:28px;
     background:#fff;
     color:#064b91;
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    padding:0 9px 0 14px;
-    font-size:14px;
+    justify-content:center;
+    gap:9px;
+    padding:0 8px;
+    font-size:13px;
     font-weight:900;
-    box-shadow:0 3px 6px #004e9c66;
+    box-shadow:0 3px 7px #004e9c44;
     z-index:2;
     white-space:nowrap;
 }
-/* Animated PLAY NOW lettering: a soft moving shine */
 .play-btn span:first-child{
     display:inline-block;
     background:linear-gradient(100deg,#064b91 0%,#064b91 34%,#39a9ff 48%,#064b91 62%,#064b91 100%);
@@ -154,26 +172,27 @@ body{
     75%,100%{background-position:0% 50%;}
 }
 .arrow{
-    width:36px;
-    height:36px;
+    width:33px;
+    height:33px;
+    flex:0 0 33px;
     border-radius:50%;
     background:#087ee2;
     color:#fff;
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:25px;
+    font-size:23px;
     font-weight:bold;
+    animation:arrowPulse 1.5s ease-in-out infinite;
 }
 .pink-arrow{background:#ee1681;}
 .green-arrow{background:#08a65c;}
-.arrow{animation:arrowPulse 1.5s ease-in-out infinite;}
 @keyframes arrowPulse{
     0%,100%{transform:scale(1);}
     50%{transform:scale(1.10);}
 }
 @media(prefers-reduced-motion:reduce){
-    .play-btn span:first-child,.arrow{animation:none;}
+    .game-card,.game-logo,.play-btn span:first-child,.arrow{animation:none;}
 }
 .footer-note{
     text-align:center;
@@ -188,13 +207,10 @@ body{
 }
 @media(max-width:360px){
     .thailand-banner{height:140px;}
-    .game-card{
-        height:275px;
-        padding:6px 5px 8px;
-    }
-    .game-logo{height:205px;}
-    .play-btn{font-size:12px;height:43px;flex-basis:43px;}
-    .arrow{width:32px;height:32px;}
+    .game-card{height:255px;padding:2px 2px 4px;}
+    .game-logo{height:200px;}
+    .play-btn{font-size:11px;height:40px;flex-basis:40px;gap:7px;}
+    .arrow{width:30px;height:30px;flex-basis:30px;}
 }
 </style>
 </head>
