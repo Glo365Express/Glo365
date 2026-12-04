@@ -1,0 +1,29 @@
+
+# Backend files - never publish as public assets
+/server.js
+/src/
+/subadmin-server/
+
+# Node.js project files
+/package.json
+/package-lock.json
+/npm-shrinkwrap.json
+/yarn.lock
+/pnpm-lock.yaml
+/bun.lock*
+/node_modules/
+
+# Environment and secrets
+.env
+.env.*
+/.dev.vars*
+
+# Development and deployment configuration
+/.github/
+/.gitignore
+/wrangler.jsonc
+/wrangler.toml
+/.wrangler/
+
+# Documentation
+/README.md
