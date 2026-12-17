@@ -1,29 +1,47 @@
 
-# Backend files - never publish as public assets
-/server.js
-/src/
-/subadmin-server/
+# Never publish Git repository data
+.git/
+.git/**
+**/.git/
+**/.git/**
+
+# Never publish Worker source or migrations
+worker/
+worker/**
+migrations/
+migrations/**
+
+# Backend files
+server.js
+src/
+src/**
+subadmin-server/
+subadmin-server/**
 
 # Node.js project files
-/package.json
-/package-lock.json
-/npm-shrinkwrap.json
-/yarn.lock
-/pnpm-lock.yaml
-/bun.lock*
-/node_modules/
+package.json
+package-lock.json
+npm-shrinkwrap.json
+yarn.lock
+pnpm-lock.yaml
+bun.lock*
+node_modules/
+node_modules/**
 
 # Environment and secrets
 .env
 .env.*
-/.dev.vars*
+.dev.vars
+.dev.vars.*
 
 # Development and deployment configuration
-/.github/
-/.gitignore
-/wrangler.jsonc
-/wrangler.toml
-/.wrangler/
+.github/
+.github/**
+.gitignore
+wrangler.jsonc
+wrangler.toml
+.wrangler/
+.wrangler/**
 
 # Documentation
-/README.md
+README.md
