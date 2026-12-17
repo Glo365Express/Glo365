@@ -1,12 +1,22 @@
 
 import bcrypt from "bcryptjs";
 
+/* ==========================================
+   GLO 365 - CLOUDFLARE WORKER API
+   Runtime: Cloudflare Workers
+   Database: Cloudflare D1
+========================================== */
+
 const ALLOWED_ORIGINS = new Set([
   "https://glo365.online",
   "https://www.glo365.online"
 ]);
 
 const encoder = new TextEncoder();
+
+/* ==========================================
+   RESPONSE HELPERS
+========================================== */
 
 function json(data, status = 200, origin = "") {
   const headers = {
@@ -21,15 +31,27 @@ function json(data, status = 200, origin = "") {
     headers["Access-Control-Allow-Credentials"] = "true";
   }
 
-  return new Response(JSON.stringify(data), { status, headers });
+  return new Response(JSON.stringify(data), {
+    status,
+    headers
+  });
 }
 
 function error(message, status = 400) {
-  return { success: false, message, status };
+  return {
+    success: false,
+    message,
+    status
+  };
 }
+
+/* ==========================================
+   ENCODING / CRYPTO
+========================================== */
 
 function base64url(input) {
   let binary = "";
+
   const bytes = input instanceof Uint8Array
     ? input
     : encoder.encode(input);
@@ -68,6 +90,10 @@ async function sha256(value) {
   return base64url(new Uint8Array(digest));
 }
 
+/* ==========================================
+   JWT
+========================================== */
+
 async function signToken(payload, secret) {
   const header = base64url(JSON.stringify({
     alg: "HS256",
@@ -75,12 +101,16 @@ async function signToken(payload, secret) {
   }));
 
   const body = base64url(JSON.stringify(payload));
+
   const unsigned = `${header}.${body}`;
 
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
+    {
+      name: "HMAC",
+      hash: "SHA-256"
+    },
     false,
     ["sign"]
   );
@@ -91,20 +121,28 @@ async function signToken(payload, secret) {
     encoder.encode(unsigned)
   );
 
-  return `${unsigned}.${base64url(new Uint8Array(signature))}`;
+  return `${unsigned}.${base64url(
+    new Uint8Array(signature)
+  )}`;
 }
 
 async function verifyToken(token, secret) {
   try {
     const parts = token.split(".");
-    if (parts.length !== 3) return null;
+
+    if (parts.length !== 3) {
+      return null;
+    }
 
     const unsigned = `${parts[0]}.${parts[1]}`;
 
     const key = await crypto.subtle.importKey(
       "raw",
       encoder.encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
+      {
+        name: "HMAC",
+        hash: "SHA-256"
+      },
       false,
       ["verify"]
     );
@@ -134,13 +172,19 @@ async function verifyToken(token, secret) {
     }
 
     return payload;
+
   } catch {
     return null;
   }
 }
 
+/* ==========================================
+   VALIDATION
+========================================== */
+
 function cleanText(value, max = 150) {
   if (typeof value !== "string") return "";
+
   return value.trim().slice(0, max);
 }
 
@@ -157,25 +201,6 @@ function validPassword(value) {
   return typeof value === "string"
     && value.length >= 6
     && value.length <= 16;
-}
-
-function publicUser(user) {
-  return {
-    id: user.id,
-    username: user.username,
-    email: user.email,
-    role: user.role,
-    status: user.status,
-
-    // IMPORTANT:
-    // 10000 means exactly 10000 points.
-    // Never divide balance by 100.
-    balance: Number(user.balance || 0),
-
-    referral_code: user.referral_code || "",
-    referred_by: user.referred_by || null,
-    created_at: user.created_at
-  };
 }
 
 async function readBody(request) {
@@ -196,8 +221,36 @@ function getBearerToken(request) {
   return value.slice(7).trim();
 }
 
+/* ==========================================
+   PUBLIC USER DATA
+========================================== */
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+
+    // 10000 = exactly 10000 points.
+    // No division or conversion.
+
+    balance: Number(user.balance || 0),
+
+    referral_code: user.referral_code || "",
+    referred_by: user.referred_by || null,
+    created_at: user.created_at
+  };
+}
+
+/* ==========================================
+   AUTH SESSION
+========================================== */
+
 async function createSession(userId, env) {
   const now = Math.floor(Date.now() / 1000);
+
   const expires = now + (7 * 24 * 60 * 60);
 
   const token = await signToken({
@@ -214,8 +267,11 @@ async function createSession(userId, env) {
   ).toISOString();
 
   await env.DB.prepare(`
-    INSERT INTO auth_sessions
-      (user_id, token_hash, expires_at)
+    INSERT INTO auth_sessions (
+      user_id,
+      token_hash,
+      expires_at
+    )
     VALUES (?, ?, ?)
   `).bind(
     userId,
@@ -225,6 +281,10 @@ async function createSession(userId, env) {
 
   return token;
 }
+
+/* ==========================================
+   AUTHENTICATION MIDDLEWARE
+========================================== */
 
 async function authenticate(request, env) {
   const token = getBearerToken(request);
@@ -276,12 +336,19 @@ async function authenticate(request, env) {
   };
 }
 
+/* ==========================================
+   API ROUTER
+========================================== */
+
 async function handleApi(request, env, url) {
   const path = url.pathname;
   const method = request.method;
 
   if (!env.DB) {
-    return error("D1 database binding DB is missing.", 500);
+    return error(
+      "D1 database binding DB is missing.",
+      500
+    );
   }
 
   if (
@@ -294,7 +361,10 @@ async function handleApi(request, env, url) {
     );
   }
 
-  // HEALTH CHECK
+  /* ========================================
+     HEALTH CHECK
+  ======================================== */
+
   if (
     (path === "/api/health" || path === "/health") &&
     method === "GET"
@@ -312,7 +382,10 @@ async function handleApi(request, env, url) {
     };
   }
 
-  // DATABASE CHECK
+  /* ========================================
+     DATABASE CHECK
+  ======================================== */
+
   if (
     path === "/api/db-check" &&
     method === "GET"
@@ -329,7 +402,10 @@ async function handleApi(request, env, url) {
     };
   }
 
-  // USERNAME AVAILABILITY
+  /* ========================================
+     USERNAME AVAILABILITY
+  ======================================== */
+
   if (
     path === "/api/auth/username-availability" &&
     method === "GET"
@@ -364,7 +440,10 @@ async function handleApi(request, env, url) {
     };
   }
 
-  // REGISTER
+  /* ========================================
+     REGISTER
+  ======================================== */
+
   if (
     path === "/api/auth/register" &&
     method === "POST"
@@ -553,7 +632,10 @@ async function handleApi(request, env, url) {
     }
   }
 
-  // LOGIN
+  /* ========================================
+     LOGIN
+  ======================================== */
+
   if (
     path === "/api/auth/login" &&
     method === "POST"
@@ -640,13 +722,19 @@ async function handleApi(request, env, url) {
     };
   }
 
-  // AUTHENTICATION
+  /* ========================================
+     AUTHENTICATED ROUTES
+  ======================================== */
+
   const auth = await authenticate(
     request,
     env
   );
 
-  // CURRENT USER
+  /* ========================================
+     CURRENT USER
+  ======================================== */
+
   if (
     path === "/api/auth/me" &&
     method === "GET"
@@ -664,7 +752,10 @@ async function handleApi(request, env, url) {
     };
   }
 
-  // LOGOUT
+  /* ========================================
+     LOGOUT
+  ======================================== */
+
   if (
     path === "/api/auth/logout" &&
     method === "POST"
@@ -683,7 +774,10 @@ async function handleApi(request, env, url) {
     };
   }
 
-  // CHANGE PASSWORD
+  /* ========================================
+     CHANGE PASSWORD
+  ======================================== */
+
   if (
     path === "/api/auth/change-password" &&
     method === "POST"
@@ -771,23 +865,251 @@ async function handleApi(request, env, url) {
     };
   }
 
+  /* ========================================
+     MY PROFILE - GET
+  ======================================== */
+
+  if (
+    path === "/api/profile" &&
+    method === "GET"
+  ) {
+    if (!auth) {
+      return error(
+        "Authentication required.",
+        401
+      );
+    }
+
+    const profile = await env.DB.prepare(`
+      SELECT
+        u.id,
+        u.username,
+        u.email,
+        u.role,
+        u.status,
+        u.balance,
+        u.referral_code,
+        u.referred_by,
+        u.created_at,
+        p.full_name,
+        p.avatar,
+        p.bio,
+        p.updated_at AS profile_updated_at
+      FROM users u
+      LEFT JOIN profiles p ON p.user_id = u.id
+      WHERE u.id = ?
+      LIMIT 1
+    `).bind(auth.user.id).first();
+
+    if (!profile) {
+      return error("User not found.", 404);
+    }
+
+    return {
+      success: true,
+      user: publicUser(profile),
+      profile: {
+        full_name: profile.full_name || "",
+        avatar: profile.avatar || "",
+        bio: profile.bio || "",
+        updated_at: profile.profile_updated_at || null
+      }
+    };
+  }
+
+  /* ========================================
+     MY PROFILE - UPDATE
+  ======================================== */
+
+  if (
+    path === "/api/profile" &&
+    method === "PUT"
+  ) {
+    if (!auth) {
+      return error(
+        "Authentication required.",
+        401
+      );
+    }
+
+    const body = await readBody(request);
+
+    if (!body || typeof body !== "object") {
+      return error("Invalid request body.");
+    }
+
+    if (
+      body.full_name !== undefined &&
+      typeof body.full_name !== "string"
+    ) {
+      return error("Full name must be text.");
+    }
+
+    if (
+      body.avatar !== undefined &&
+      typeof body.avatar !== "string"
+    ) {
+      return error("Avatar must be text.");
+    }
+
+    if (
+      body.bio !== undefined &&
+      typeof body.bio !== "string"
+    ) {
+      return error("Bio must be text.");
+    }
+
+    const existing = await env.DB.prepare(`
+      SELECT full_name, avatar, bio
+      FROM profiles
+      WHERE user_id = ?
+      LIMIT 1
+    `).bind(auth.user.id).first();
+
+    const fullName = body.full_name !== undefined
+      ? cleanText(body.full_name, 100)
+      : (existing?.full_name || "");
+
+    const avatar = body.avatar !== undefined
+      ? cleanText(body.avatar, 1000)
+      : (existing?.avatar || "");
+
+    const bio = body.bio !== undefined
+      ? cleanText(body.bio, 500)
+      : (existing?.bio || "");
+
+    if (avatar) {
+      try {
+        const parsed = new URL(avatar);
+
+        if (parsed.protocol !== "https:") {
+          return error(
+            "Avatar URL must use HTTPS."
+          );
+        }
+      } catch {
+        return error(
+          "Please provide a valid avatar URL."
+        );
+      }
+    }
+
+    await env.DB.prepare(`
+      INSERT INTO profiles (
+        user_id,
+        full_name,
+        avatar,
+        bio,
+        updated_at
+      )
+      VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(user_id) DO UPDATE SET
+        full_name = excluded.full_name,
+        avatar = excluded.avatar,
+        bio = excluded.bio,
+        updated_at = CURRENT_TIMESTAMP
+    `).bind(
+      auth.user.id,
+      fullName,
+      avatar,
+      bio
+    ).run();
+
+    const profile = await env.DB.prepare(`
+      SELECT
+        full_name,
+        avatar,
+        bio,
+        updated_at
+      FROM profiles
+      WHERE user_id = ?
+      LIMIT 1
+    `).bind(auth.user.id).first();
+
+    return {
+      success: true,
+      message: "Profile updated successfully.",
+      profile
+    };
+  }
+
+  /* ========================================
+     PUBLIC PROFILE BY USERNAME
+  ======================================== */
+
+  if (
+    path.startsWith("/api/profile/") &&
+    method === "GET"
+  ) {
+    let username;
+
+    try {
+      username = decodeURIComponent(
+        path.slice("/api/profile/".length)
+      ).trim().toLowerCase();
+    } catch {
+      return error("Invalid username.", 400);
+    }
+
+    if (!validUsername(username)) {
+      return error("Invalid username.", 400);
+    }
+
+    const profile = await env.DB.prepare(`
+      SELECT
+        u.id,
+        u.username,
+        u.role,
+        u.created_at,
+        p.full_name,
+        p.avatar,
+        p.bio
+      FROM users u
+      LEFT JOIN profiles p ON p.user_id = u.id
+      WHERE u.username = ? COLLATE NOCASE
+        AND u.status = 'active'
+      LIMIT 1
+    `).bind(username).first();
+
+    if (!profile) {
+      return error("Profile not found.", 404);
+    }
+
+    return {
+      success: true,
+      profile
+    };
+  }
+
+  /* ========================================
+     NOT MIGRATED ROUTES
+  ======================================== */
+
   return error(
     "API endpoint is not migrated yet.",
     501
   );
 }
 
+/* ==========================================
+   WORKER ENTRY POINT
+========================================== */
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
     const origin = request.headers.get("Origin") || "";
 
     const cors = {
       "Access-Control-Allow-Methods":
         "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+
       "Access-Control-Allow-Headers":
         "Content-Type, Authorization",
+
       "Access-Control-Max-Age": "86400",
+
       "Vary": "Origin"
     };
 
@@ -796,12 +1118,16 @@ export default {
       cors["Access-Control-Allow-Credentials"] = "true";
     }
 
+    /* CORS PREFLIGHT */
+
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: cors
       });
     }
+
+    /* API REQUESTS */
 
     if (
       url.pathname.startsWith("/api/") ||
@@ -847,6 +1173,8 @@ export default {
         }, 500, origin);
       }
     }
+
+    /* FRONTEND ASSETS */
 
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
