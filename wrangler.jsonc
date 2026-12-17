@@ -16,8 +16,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "glo365-db",
-      "database_id": "f803478d-eb5e-4f13-a251-0c2366c5103b"
+      "database_name": "glo365-main",
+      "database_id": "9aad372a-b7d9-4026-9929-bf22d18c3cb2"
     }
   ]
 }
