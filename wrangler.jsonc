@@ -2,10 +2,22 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "glo365",
-  "compatibility_date": "2026-12-04",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-17",
   "workers_dev": true,
+
   "assets": {
     "directory": ".",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "glo365-db",
+      "database_id": "f803478d-eb5e-4f13-a251-0c2366c5103b"
+    }
+  ]
 }
