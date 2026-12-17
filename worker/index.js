@@ -6,7 +6,9 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.glo365.online"
 ]);
 
-const json = (data, status = 200, origin = "") => {
+const encoder = new TextEncoder();
+
+function json(data, status = 200, origin = "") {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
@@ -20,36 +22,58 @@ const json = (data, status = 200, origin = "") => {
   }
 
   return new Response(JSON.stringify(data), { status, headers });
-};
+}
 
-const error = (message, status = 400) => ({
-  success: false,
-  message,
-  status
-});
-
-const encoder = new TextEncoder();
+function error(message, status = 400) {
+  return { success: false, message, status };
+}
 
 function base64url(input) {
   let binary = "";
-  const bytes = input instanceof Uint8Array ? input : encoder.encode(input);
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  const bytes = input instanceof Uint8Array
+    ? input
+    : encoder.encode(input);
+
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
 }
 
 function decodeBase64url(value) {
-  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+  const base64 = value
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const padded = base64 + "=".repeat(
+    (4 - base64.length % 4) % 4
+  );
+
+  return Uint8Array.from(
+    atob(padded),
+    character => character.charCodeAt(0)
+  );
 }
 
 async function sha256(value) {
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    encoder.encode(value)
+  );
+
   return base64url(new Uint8Array(digest));
 }
 
 async function signToken(payload, secret) {
-  const header = base64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const header = base64url(JSON.stringify({
+    alg: "HS256",
+    typ: "JWT"
+  }));
+
   const body = base64url(JSON.stringify(payload));
   const unsigned = `${header}.${body}`;
 
@@ -71,42 +95,48 @@ async function signToken(payload, secret) {
 }
 
 async function verifyToken(token, secret) {
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
 
-  const unsigned = `${parts[0]}.${parts[1]}`;
+    const unsigned = `${parts[0]}.${parts[1]}`;
 
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["verify"]
-  );
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
 
-  const valid = await crypto.subtle.verify(
-    "HMAC",
-    key,
-    decodeBase64url(parts[2]),
-    encoder.encode(unsigned)
-  );
+    const valid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      decodeBase64url(parts[2]),
+      encoder.encode(unsigned)
+    );
 
-  if (!valid) return null;
+    if (!valid) return null;
 
-  const payload = JSON.parse(
-    new TextDecoder().decode(decodeBase64url(parts[1]))
-  );
+    const payload = JSON.parse(
+      new TextDecoder().decode(
+        decodeBase64url(parts[1])
+      )
+    );
 
-  if (
-    payload.iss !== "glo365" ||
-    !payload.id ||
-    !payload.exp ||
-    payload.exp <= Math.floor(Date.now() / 1000)
-  ) {
+    if (
+      payload.iss !== "glo365" ||
+      !payload.id ||
+      !payload.exp ||
+      payload.exp <= Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+
+    return payload;
+  } catch {
     return null;
   }
-
-  return payload;
 }
 
 function cleanText(value, max = 150) {
@@ -119,14 +149,14 @@ function validUsername(value) {
 }
 
 function validEmail(value) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) &&
-    value.length <= 150;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+    && value.length <= 150;
 }
 
 function validPassword(value) {
-  return typeof value === "string" &&
-    value.length >= 6 &&
-    value.length <= 16;
+  return typeof value === "string"
+    && value.length >= 6
+    && value.length <= 16;
 }
 
 function publicUser(user) {
@@ -136,7 +166,12 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
     status: user.status,
-    balance: Number(user.balance || 0) / 100,
+
+    // IMPORTANT:
+    // 10000 means exactly 10000 points.
+    // Never divide balance by 100.
+    balance: Number(user.balance || 0),
+
     referral_code: user.referral_code || "",
     referred_by: user.referred_by || null,
     created_at: user.created_at
@@ -153,7 +188,11 @@ async function readBody(request) {
 
 function getBearerToken(request) {
   const value = request.headers.get("Authorization") || "";
-  if (!value.startsWith("Bearer ")) return "";
+
+  if (!value.startsWith("Bearer ")) {
+    return "";
+  }
+
   return value.slice(7).trim();
 }
 
@@ -169,30 +208,50 @@ async function createSession(userId, env) {
   }, env.JWT_SECRET);
 
   const tokenHash = await sha256(token);
-  const expiresAt = new Date(expires * 1000).toISOString();
+
+  const expiresAt = new Date(
+    expires * 1000
+  ).toISOString();
 
   await env.DB.prepare(`
     INSERT INTO auth_sessions
       (user_id, token_hash, expires_at)
     VALUES (?, ?, ?)
-  `).bind(userId, tokenHash, expiresAt).run();
+  `).bind(
+    userId,
+    tokenHash,
+    expiresAt
+  ).run();
 
   return token;
 }
 
 async function authenticate(request, env) {
   const token = getBearerToken(request);
+
   if (!token) return null;
 
-  const payload = await verifyToken(token, env.JWT_SECRET);
+  const payload = await verifyToken(
+    token,
+    env.JWT_SECRET
+  );
+
   if (!payload) return null;
 
   const tokenHash = await sha256(token);
 
   const session = await env.DB.prepare(`
-    SELECT s.id, u.id AS user_id, u.username, u.email,
-           u.role, u.status, u.balance, u.referral_code,
-           u.referred_by, u.created_at
+    SELECT
+      s.id,
+      u.id AS user_id,
+      u.username,
+      u.email,
+      u.role,
+      u.status,
+      u.balance,
+      u.referral_code,
+      u.referred_by,
+      u.created_at
     FROM auth_sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ?
@@ -206,7 +265,9 @@ async function authenticate(request, env) {
     new Date().toISOString()
   ).first();
 
-  if (!session || session.status !== "active") return null;
+  if (!session || session.status !== "active") {
+    return null;
+  }
 
   return {
     token,
@@ -215,7 +276,7 @@ async function authenticate(request, env) {
   };
 }
 
-async function handleAuth(request, env, url) {
+async function handleApi(request, env, url) {
   const path = url.pathname;
   const method = request.method;
 
@@ -223,8 +284,14 @@ async function handleAuth(request, env, url) {
     return error("D1 database binding DB is missing.", 500);
   }
 
-  if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {
-    return error("Worker JWT_SECRET is not configured.", 500);
+  if (
+    !env.JWT_SECRET ||
+    env.JWT_SECRET.length < 32
+  ) {
+    return error(
+      "Worker JWT_SECRET is not configured.",
+      500
+    );
   }
 
   // HEALTH CHECK
@@ -232,7 +299,9 @@ async function handleAuth(request, env, url) {
     (path === "/api/health" || path === "/health") &&
     method === "GET"
   ) {
-    await env.DB.prepare("SELECT 1 AS connected").first();
+    await env.DB.prepare(
+      "SELECT 1 AS connected"
+    ).first();
 
     return {
       success: true,
@@ -244,14 +313,19 @@ async function handleAuth(request, env, url) {
   }
 
   // DATABASE CHECK
-  if (path === "/api/db-check" && method === "GET") {
+  if (
+    path === "/api/db-check" &&
+    method === "GET"
+  ) {
     const result = await env.DB.prepare(
       "SELECT 1 AS connected"
     ).first();
 
     return {
       success: true,
-      database: result?.connected === 1 ? "connected" : "unknown"
+      database: result?.connected === 1
+        ? "connected"
+        : "unknown"
     };
   }
 
@@ -277,7 +351,8 @@ async function handleAuth(request, env, url) {
     }
 
     const found = await env.DB.prepare(`
-      SELECT id FROM users
+      SELECT id
+      FROM users
       WHERE username = ? COLLATE NOCASE
       LIMIT 1
     `).bind(username).first();
@@ -290,12 +365,26 @@ async function handleAuth(request, env, url) {
   }
 
   // REGISTER
-  if (path === "/api/auth/register" && method === "POST") {
+  if (
+    path === "/api/auth/register" &&
+    method === "POST"
+  ) {
     const body = await readBody(request);
-    if (!body) return error("Invalid request body.");
 
-    const username = cleanText(body.username, 30).toLowerCase();
-    const email = cleanText(body.email, 150).toLowerCase();
+    if (!body) {
+      return error("Invalid request body.");
+    }
+
+    const username = cleanText(
+      body.username,
+      30
+    ).toLowerCase();
+
+    const email = cleanText(
+      body.email,
+      150
+    ).toLowerCase();
+
     const password = body.password;
 
     const referralCode = cleanText(
@@ -311,7 +400,9 @@ async function handleAuth(request, env, url) {
     ).toUpperCase();
 
     if (!username || !email || !password) {
-      return error("Username, email and password are required.");
+      return error(
+        "Username, email and password are required."
+      );
     }
 
     if (!validUsername(username)) {
@@ -329,7 +420,9 @@ async function handleAuth(request, env, url) {
     }
 
     if (!validPassword(password)) {
-      return error("Password must be 6-16 characters.");
+      return error(
+        "Password must be 6-16 characters."
+      );
     }
 
     let referrerId = null;
@@ -337,7 +430,8 @@ async function handleAuth(request, env, url) {
 
     if (referralCode) {
       const referrer = await env.DB.prepare(`
-        SELECT id FROM users
+        SELECT id
+        FROM users
         WHERE referral_code = ?
           AND role = 'affiliate'
           AND status = 'active'
@@ -353,7 +447,8 @@ async function handleAuth(request, env, url) {
 
     if (inviteCode) {
       const owner = await env.DB.prepare(`
-        SELECT id FROM users
+        SELECT id
+        FROM users
         WHERE subadmin_invite_code = ?
           AND role = 'subadmin'
           AND status = 'active'
@@ -361,19 +456,30 @@ async function handleAuth(request, env, url) {
       `).bind(inviteCode).first();
 
       if (!owner) {
-        return error("Sub-Admin invite link is invalid or inactive.");
+        return error(
+          "Sub-Admin invite link is invalid or inactive."
+        );
       }
 
       subadminOwnerId = owner.id;
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
+    const passwordHash = await bcrypt.hash(
+      password,
+      12
+    );
 
     try {
       const insert = await env.DB.prepare(`
-        INSERT INTO users
-          (username, email, password_hash, role, status,
-           referred_by, subadmin_owner_id)
+        INSERT INTO users (
+          username,
+          email,
+          password_hash,
+          role,
+          status,
+          referred_by,
+          subadmin_owner_id
+        )
         VALUES (?, ?, ?, 'user', 'active', ?, ?)
       `).bind(
         username,
@@ -383,7 +489,9 @@ async function handleAuth(request, env, url) {
         subadminOwnerId
       ).run();
 
-      const userId = Number(insert.meta.last_row_id);
+      const userId = Number(
+        insert.meta.last_row_id
+      );
 
       await env.DB.batch([
         env.DB.prepare(`
@@ -393,18 +501,34 @@ async function handleAuth(request, env, url) {
 
         env.DB.prepare(`
           UPDATE users
-          SET referral_code = ?, updated_at = CURRENT_TIMESTAMP
+          SET referral_code = ?,
+              updated_at = CURRENT_TIMESTAMP
           WHERE id = ?
-        `).bind(`GLO${userId}`, userId)
+        `).bind(
+          `GLO${userId}`,
+          userId
+        )
       ]);
 
       const user = await env.DB.prepare(`
-        SELECT id, username, email, role, status, balance,
-               referral_code, referred_by, created_at
-        FROM users WHERE id = ?
+        SELECT
+          id,
+          username,
+          email,
+          role,
+          status,
+          balance,
+          referral_code,
+          referred_by,
+          created_at
+        FROM users
+        WHERE id = ?
       `).bind(userId).first();
 
-      const token = await createSession(userId, env);
+      const token = await createSession(
+        userId,
+        env
+      );
 
       return {
         success: true,
@@ -412,20 +536,33 @@ async function handleAuth(request, env, url) {
         token,
         user: publicUser(user)
       };
+
     } catch (err) {
       if (
-        String(err.message || "").toLowerCase().includes("unique")
+        String(err.message || "")
+          .toLowerCase()
+          .includes("unique")
       ) {
-        return error("Username or email already exists.", 409);
+        return error(
+          "Username or email already exists.",
+          409
+        );
       }
+
       throw err;
     }
   }
 
   // LOGIN
-  if (path === "/api/auth/login" && method === "POST") {
+  if (
+    path === "/api/auth/login" &&
+    method === "POST"
+  ) {
     const body = await readBody(request);
-    if (!body) return error("Invalid request body.");
+
+    if (!body) {
+      return error("Invalid request body.");
+    }
 
     const loginValue = cleanText(
       body.email || body.username || body.login,
@@ -434,34 +571,65 @@ async function handleAuth(request, env, url) {
 
     const password = body.password;
 
-    if (!loginValue || typeof password !== "string") {
+    if (
+      !loginValue ||
+      typeof password !== "string"
+    ) {
       return error("Login details are required.");
     }
 
     const user = await env.DB.prepare(`
-      SELECT id, username, email, password_hash, role,
-             status, balance, referral_code, referred_by, created_at
+      SELECT
+        id,
+        username,
+        email,
+        password_hash,
+        role,
+        status,
+        balance,
+        referral_code,
+        referred_by,
+        created_at
       FROM users
       WHERE email = ? COLLATE NOCASE
          OR username = ? COLLATE NOCASE
       LIMIT 1
-    `).bind(loginValue, loginValue).first();
+    `).bind(
+      loginValue,
+      loginValue
+    ).first();
 
     if (!user) {
-      return error("Invalid login details.", 401);
+      return error(
+        "Invalid login details.",
+        401
+      );
     }
 
-    const valid = await bcrypt.compare(password, user.password_hash);
+    const valid = await bcrypt.compare(
+      password,
+      user.password_hash
+    );
 
     if (!valid) {
-      return error("Invalid login details.", 401);
+      return error(
+        "Invalid login details.",
+        401
+      );
     }
 
     if (user.status !== "active") {
-      return error("Your account is not active.", 403);
+      return error(
+        "Your account is not active.",
+        403
+      );
     }
 
-    const token = await createSession(user.id, env);
+    const token = await createSession(
+      user.id,
+      env
+    );
+
     delete user.password_hash;
 
     return {
@@ -472,11 +640,23 @@ async function handleAuth(request, env, url) {
     };
   }
 
-  // AUTHENTICATED ROUTES
-  const auth = await authenticate(request, env);
+  // AUTHENTICATION
+  const auth = await authenticate(
+    request,
+    env
+  );
 
-  if (path === "/api/auth/me" && method === "GET") {
-    if (!auth) return error("Authentication required.", 401);
+  // CURRENT USER
+  if (
+    path === "/api/auth/me" &&
+    method === "GET"
+  ) {
+    if (!auth) {
+      return error(
+        "Authentication required.",
+        401
+      );
+    }
 
     return {
       success: true,
@@ -484,7 +664,11 @@ async function handleAuth(request, env, url) {
     };
   }
 
-  if (path === "/api/auth/logout" && method === "POST") {
+  // LOGOUT
+  if (
+    path === "/api/auth/logout" &&
+    method === "POST"
+  ) {
     if (auth) {
       await env.DB.prepare(`
         UPDATE auth_sessions
@@ -499,11 +683,23 @@ async function handleAuth(request, env, url) {
     };
   }
 
-  if (path === "/api/auth/change-password" && method === "POST") {
-    if (!auth) return error("Authentication required.", 401);
+  // CHANGE PASSWORD
+  if (
+    path === "/api/auth/change-password" &&
+    method === "POST"
+  ) {
+    if (!auth) {
+      return error(
+        "Authentication required.",
+        401
+      );
+    }
 
     const body = await readBody(request);
-    if (!body) return error("Invalid request body.");
+
+    if (!body) {
+      return error("Invalid request body.");
+    }
 
     const currentPassword = body.current_password;
     const newPassword = body.new_password;
@@ -512,16 +708,26 @@ async function handleAuth(request, env, url) {
       typeof currentPassword !== "string" ||
       !currentPassword
     ) {
-      return error("Current password is required.");
+      return error(
+        "Current password is required."
+      );
     }
 
     if (!validPassword(newPassword)) {
-      return error("New password must be 6-16 characters.");
+      return error(
+        "New password must be 6-16 characters."
+      );
     }
 
     const found = await env.DB.prepare(`
-      SELECT password_hash FROM users WHERE id = ?
+      SELECT password_hash
+      FROM users
+      WHERE id = ?
     `).bind(auth.user.id).first();
+
+    if (!found) {
+      return error("User not found.", 404);
+    }
 
     const matches = await bcrypt.compare(
       currentPassword,
@@ -529,22 +735,33 @@ async function handleAuth(request, env, url) {
     );
 
     if (!matches) {
-      return error("Current password is incorrect.", 401);
+      return error(
+        "Current password is incorrect.",
+        401
+      );
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 12);
+    const passwordHash = await bcrypt.hash(
+      newPassword,
+      12
+    );
 
     await env.DB.batch([
       env.DB.prepare(`
         UPDATE users
-        SET password_hash = ?, updated_at = CURRENT_TIMESTAMP
+        SET password_hash = ?,
+            updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
-      `).bind(passwordHash, auth.user.id),
+      `).bind(
+        passwordHash,
+        auth.user.id
+      ),
 
       env.DB.prepare(`
         UPDATE auth_sessions
         SET revoked_at = CURRENT_TIMESTAMP
-        WHERE user_id = ? AND revoked_at IS NULL
+        WHERE user_id = ?
+          AND revoked_at IS NULL
       `).bind(auth.user.id)
     ]);
 
@@ -554,7 +771,10 @@ async function handleAuth(request, env, url) {
     };
   }
 
-  return error("API endpoint is not migrated yet.", 501);
+  return error(
+    "API endpoint is not migrated yet.",
+    501
+  );
 }
 
 export default {
@@ -563,8 +783,10 @@ export default {
     const origin = request.headers.get("Origin") || "";
 
     const cors = {
-      "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Allow-Methods":
+        "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers":
+        "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
     };
@@ -586,14 +808,24 @@ export default {
       url.pathname === "/health"
     ) {
       try {
-        const result = await handleAuth(request, env, url);
+        const result = await handleApi(
+          request,
+          env,
+          url
+        );
+
+        const status = result.status || 200;
+
         const response = json(
           result,
-          result.status || 200,
+          status,
           origin
         );
 
-        const headers = new Headers(response.headers);
+        const headers = new Headers(
+          response.headers
+        );
+
         for (const [key, value] of Object.entries(cors)) {
           headers.set(key, value);
         }
@@ -602,8 +834,12 @@ export default {
           status: response.status,
           headers
         });
+
       } catch (err) {
-        console.error("GLO365 API error:", err);
+        console.error(
+          "GLO365 API error:",
+          err
+        );
 
         return json({
           success: false,
@@ -616,8 +852,9 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    return new Response("GLO 365 Worker is running.", {
-      status: 200
-    });
+    return new Response(
+      "GLO 365 Worker is running.",
+      { status: 200 }
+    );
   }
 };
