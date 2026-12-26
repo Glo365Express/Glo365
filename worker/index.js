@@ -14,6 +14,7 @@ import { handleBettingRoutes } from "./routes/betting.js";
 import { handleResultsRoutes } from "./routes/results.js";
 import { handleMillionaireRoutes } from "./routes/millionaire.js";
 import { handleAdminRoutes } from "./routes/admin.js";
+import { handleAdminWithdrawalRoutes } from "./routes/admin-withdrawals.js";
 
 // Affiliate and Sub-Admin are separate modules and roles.
 import { handleAdminAffiliateRoutes } from "./routes/affiliate.js";
@@ -499,6 +500,18 @@ async function handleApi(request, env, url) {
   ====================================== */
 
   result = await handleAdminUserMutation(
+    request,
+    env,
+    url
+  );
+
+  if (result !== null) return result;
+
+  /* ======================================
+     ADMIN WITHDRAWAL MANAGEMENT
+  ====================================== */
+
+  result = await handleAdminWithdrawalRoutes(
     request,
     env,
     url
