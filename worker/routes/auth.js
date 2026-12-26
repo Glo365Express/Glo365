@@ -9,7 +9,6 @@ import bcrypt from "bcryptjs";
 import { authenticate } from "../middleware/auth.js";
 
 import {
-  apiError,
   cleanText,
   readJson,
   validUsername,
@@ -18,6 +17,8 @@ import {
 } from "../utils/helpers.js";
 
 const encoder = new TextEncoder();
+
+const SUPER_ADMIN_USERNAME = "chawdree";
 
 /* ==========================================
    RESPONSE HELPERS
@@ -198,6 +199,21 @@ function validateEnvironment(env) {
 }
 
 /* ==========================================
+   SUPER ADMIN LOOKUP
+========================================== */
+
+async function getSuperAdmin(env) {
+  return await env.DB.prepare(`
+    SELECT id, username, role, status
+    FROM users
+    WHERE username = ? COLLATE NOCASE
+      AND role = 'admin'
+      AND status = 'active'
+    LIMIT 1
+  `).bind(SUPER_ADMIN_USERNAME).first();
+}
+
+/* ==========================================
    USERNAME AVAILABILITY
    GET /api/auth/username-availability
 ========================================== */
@@ -314,7 +330,9 @@ async function register(request, env) {
     !country ||
     !/^[A-Z]{2,10}$/.test(countryCode)
   ) {
-    return error("Please select a valid country.");
+    return error(
+      "Please select a valid country."
+    );
   }
 
   if (referralCode && subadminInviteCode) {
@@ -326,7 +344,9 @@ async function register(request, env) {
   let referrerId = null;
   let ownerId = null;
 
-  /* AFFILIATE REFERRAL */
+  /* ======================================
+     AFFILIATE REFERRAL
+  ====================================== */
 
   if (referralCode) {
     const affiliate = await env.DB.prepare(`
@@ -351,9 +371,11 @@ async function register(request, env) {
       : null;
   }
 
-  /* SUB-ADMIN INVITE */
+  /* ======================================
+     SUB-ADMIN INVITE
+  ====================================== */
 
-  if (subadminInviteCode) {
+  else if (subadminInviteCode) {
     const subadmin = await env.DB.prepare(`
       SELECT id
       FROM users
@@ -373,7 +395,27 @@ async function register(request, env) {
     referrerId = String(subadmin.id);
   }
 
-  /* CHECK DUPLICATES */
+  /* ======================================
+     NO REFERRAL = SUPER ADMIN
+  ====================================== */
+
+  else {
+    const superAdmin = await getSuperAdmin(env);
+
+    if (!superAdmin) {
+      return error(
+        "Super Admin account chawdree was not found or is inactive.",
+        500
+      );
+    }
+
+    referrerId = String(superAdmin.id);
+    ownerId = null;
+  }
+
+  /* ======================================
+     CHECK DUPLICATES
+  ====================================== */
 
   const existing = await env.DB.prepare(`
     SELECT id
@@ -390,7 +432,9 @@ async function register(request, env) {
     );
   }
 
-  /* CREATE PASSWORD HASH */
+  /* ======================================
+     CREATE PASSWORD HASH
+  ====================================== */
 
   const passwordHash = await bcrypt.hash(
     password,
@@ -406,6 +450,10 @@ async function register(request, env) {
       .replace(/-/g, "")
       .slice(0, 12)
       .toUpperCase();
+
+  /* ======================================
+     INSERT USER
+  ====================================== */
 
   try {
     const statements = [
@@ -450,6 +498,8 @@ async function register(request, env) {
         VALUES (?)
       `).bind(userId)
     ];
+
+    /* Link customers belonging to a Sub-Admin */
 
     if (ownerId) {
       statements.push(
@@ -591,12 +641,6 @@ async function login(request, env) {
       403
     );
   }
-
-  /*
-   * New accounts use bcrypt.
-   * Legacy 64-character hashes are not automatically
-   * converted because their original algorithm is unknown.
-   */
 
   let passwordMatches = false;
 
@@ -755,7 +799,7 @@ export async function handleAuthRoutes(
 
   if (
     path === "/api/auth/logout" &&
-    method === "POST"
+    method === "POST'
   ) {
     return logout(request, env);
   }
