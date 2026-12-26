@@ -2033,13 +2033,13 @@ nav button.active{color:#087acb}
 .thai-lottery-embed iframe{
  display:block;
  width:100%;
- height:620px;
+ height:1px;
  border:0;
  background:#edf8ff;
+ overflow:hidden;
 }
 @media(max-width:380px){
- .thai-lottery-embed{margin-bottom:3px;border-radius:12px}
- .thai-lottery-embed iframe{height:620px}
+ .thai-lottery-embed{margin-bottom:0;border-radius:12px}
 }
 </style>
 
@@ -2203,6 +2203,42 @@ nav button.active{color:#087acb}
         });
         doc.querySelectorAll('form').forEach(function(form){
           form.target = '_top';
+        });
+
+        // Remove the child page's 100vh minimum and size the iframe
+        // to the actual four-game content, so no blank panel remains.
+        const childBody = doc.body;
+        const childRoot = doc.documentElement;
+        const childContent = doc.querySelector('.container') || childBody;
+        childRoot.style.setProperty('height', 'auto', 'important');
+        childRoot.style.setProperty('min-height', '0', 'important');
+        childBody.style.setProperty('height', 'auto', 'important');
+        childBody.style.setProperty('min-height', '0', 'important');
+        childBody.style.setProperty('margin', '0', 'important');
+        childContent.style.setProperty('min-height', '0', 'important');
+        childContent.style.setProperty('padding-bottom', '0', 'important');
+
+        const resizeThailandFrame = function(){
+          const contentHeight = Math.max(
+            childContent.scrollHeight,
+            childContent.getBoundingClientRect().height,
+            childBody.scrollHeight
+          );
+          frame.style.height = Math.ceil(contentHeight) + 'px';
+        };
+        resizeThailandFrame();
+        [100, 300, 700, 1200].forEach(function(delay){
+          setTimeout(resizeThailandFrame, delay);
+        });
+        if (doc.fonts && doc.fonts.ready) {
+          doc.fonts.ready.then(resizeThailandFrame).catch(function(){});
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+          const observer = new ResizeObserver(resizeThailandFrame);
+          observer.observe(childContent);
+        }
+        doc.querySelectorAll('img').forEach(function(img){
+          if (!img.complete) img.addEventListener('load', resizeThailandFrame, {once:true});
         });
       } catch (error) {
         console.warn('Could not set Thailand Lottery top navigation:', error);
