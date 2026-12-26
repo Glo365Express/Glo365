@@ -31,11 +31,7 @@ body{
  overflow-x:hidden;
 }
 
-.page{
- width:100%;
- max-width:440px;
- text-align:center;
-}
+.page{width:100%;max-width:440px;text-align:center}
 
 .login-circle{
  width:100%;
@@ -62,11 +58,7 @@ body{
  pointer-events:none;
 }
 
-.form-content{
- position:relative;
- z-index:1;
- width:100%;
-}
+.form-content{position:relative;z-index:1;width:100%}
 
 .logo{
  font-size:27px;
@@ -78,11 +70,7 @@ body{
 
 .logo span{color:var(--blue)}
 
-.subtitle{
- font-size:12px;
- color:var(--muted);
- margin-bottom:22px;
-}
+.subtitle{font-size:12px;color:var(--muted);margin-bottom:22px}
 
 .invite-banner{
  display:none;
@@ -124,12 +112,7 @@ body{
  box-shadow:inset 3px 3px 7px #1475b7,inset -3px -3px 7px #42b0ff;
 }
 
-h2{
- font-size:22px;
- font-weight:900;
- margin-bottom:22px;
- color:#26364b;
-}
+h2{font-size:22px;font-weight:900;margin-bottom:22px;color:#26364b}
 
 .form-panel{display:none}
 .form-panel.active{display:block;animation:fadeIn .35s ease}
@@ -139,10 +122,7 @@ h2{
  to{opacity:1;transform:translateY(0)}
 }
 
-.form-group{
- margin-bottom:13px;
- text-align:left;
-}
+.form-group{margin-bottom:13px;text-align:left}
 
 input{
  width:100%;
@@ -198,10 +178,7 @@ input[readonly]{color:#147fc9;font-weight:bold}
  transform:scale(.98);
 }
 
-.action-btn:disabled{
- opacity:.55;
- cursor:not-allowed;
-}
+.action-btn:disabled{opacity:.55;cursor:not-allowed}
 
 .message{
  display:none;
@@ -230,11 +207,7 @@ input[readonly]{color:#147fc9;font-weight:bold}
  box-shadow:3px 3px 8px #b8c8bc,-3px -3px 8px #fff;
 }
 
-.message.info{
- display:block;
- background:#e7f3ff;
- color:#1769a5;
-}
+.message.info{display:block;background:#e7f3ff;color:#1769a5}
 
 .loader{
  width:35px;
@@ -263,22 +236,15 @@ input[readonly]{color:#147fc9;font-weight:bold}
 }
 
 @media(max-width:360px){
- .login-circle{
-  border-radius:32px;
-  min-height:0;
-  padding:30px 22px;
- }
+ .login-circle{border-radius:32px;min-height:0;padding:30px 22px}
  .login-circle:before{border-radius:25px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="page">
-
  <div class="login-circle">
-
   <div class="form-content">
 
    <div class="logo">GLO <span>365</span></div>
@@ -293,18 +259,12 @@ input[readonly]{color:#147fc9;font-weight:bold}
     <button type="button" class="tab" id="registerTab">SIGN UP</button>
    </div>
 
-   <!-- LOGIN -->
-
    <div class="form-panel active" id="loginPanel">
-
     <h2>SIGN IN</h2>
 
     <form id="loginForm">
-
      <div class="form-group">
-      <input
-       id="loginUsername"
-       type="text"
+      <input id="loginUsername" type="text"
        placeholder="Username or Email"
        autocomplete="username"
        autocapitalize="none"
@@ -312,9 +272,7 @@ input[readonly]{color:#147fc9;font-weight:bold}
      </div>
 
      <div class="form-group">
-      <input
-       id="loginPassword"
-       type="password"
+      <input id="loginPassword" type="password"
        placeholder="Password"
        autocomplete="current-password"
        required>
@@ -323,36 +281,25 @@ input[readonly]{color:#147fc9;font-weight:bold}
      <button class="action-btn" id="loginButton" type="submit">
       Login
      </button>
-
     </form>
    </div>
 
-   <!-- REGISTRATION -->
-
    <div class="form-panel" id="registerPanel">
-
     <h2>CREATE ACCOUNT</h2>
 
     <form id="registerForm">
-
      <div class="form-group">
-      <input
-       id="registerUsername"
-       type="text"
+      <input id="registerUsername" type="text"
        placeholder="Choose Username"
-       minlength="3"
-       maxlength="30"
+       minlength="3" maxlength="30"
        autocomplete="username"
        autocapitalize="none"
        required>
-
       <div id="usernameStatus" class="username-status" aria-live="polite"></div>
      </div>
 
      <div class="form-group">
-      <input
-       id="registerEmail"
-       type="email"
+      <input id="registerEmail" type="email"
        placeholder="Email Address"
        maxlength="150"
        autocomplete="email"
@@ -360,31 +307,23 @@ input[readonly]{color:#147fc9;font-weight:bold}
      </div>
 
      <div class="form-group">
-      <input
-       id="registerPassword"
-       type="password"
+      <input id="registerPassword" type="password"
        placeholder="Create Password (6-16 characters)"
-       minlength="6"
-       maxlength="16"
+       minlength="6" maxlength="16"
        autocomplete="new-password"
        required>
      </div>
 
      <div class="form-group">
-      <input
-       id="confirmPassword"
-       type="password"
+      <input id="confirmPassword" type="password"
        placeholder="Confirm Password"
-       minlength="6"
-       maxlength="16"
+       minlength="6" maxlength="16"
        autocomplete="new-password"
        required>
      </div>
 
      <div class="form-group">
-      <input
-       id="referralCode"
-       type="text"
+      <input id="referralCode" type="text"
        placeholder="Referral Code (Optional)"
        maxlength="40"
        autocomplete="off"
@@ -394,7 +333,6 @@ input[readonly]{color:#147fc9;font-weight:bold}
      <button class="action-btn" id="registerButton" type="submit">
       Create Account
      </button>
-
     </form>
    </div>
 
@@ -403,26 +341,29 @@ input[readonly]{color:#147fc9;font-weight:bold}
 
  <div class="loader" id="loader"></div>
  <div class="message" id="message" role="status" aria-live="polite"></div>
-
 </div>
 
 <script>
 "use strict";
 
 /* ==========================================
-   CLOUDFLARE WORKER API
+   GLO 365 WORKER API
 ========================================== */
 
 const API_BASE_URL =
- "https://glo365.glo365thailand.workers.dev/api";
+ "https://glo365-api.glo365thailand.workers.dev/api";
 
 const TOKEN_KEY = "glo365_token";
-
-const LOGIN_TIMEOUT = 30000;
-const REGISTER_TIMEOUT = 45000;
-const USERNAME_TIMEOUT = 20000;
+const USER_KEY = "glo365_user";
 
 const $ = id => document.getElementById(id);
+
+const TIMEOUT = {
+ login:30000,
+ register:45000,
+ username:20000,
+ me:20000
+};
 
 let usernameTimer = null;
 let usernameCheckVersion = 0;
@@ -434,20 +375,17 @@ let registerSubmitting = false;
 ========================================== */
 
 function getURLValues(){
-
  const p = new URLSearchParams(location.search);
 
  return {
   ref:(p.get("ref") || p.get("referral_code") || "")
    .trim().toUpperCase(),
-
   subadmin:(p.get("subadmin") || "")
    .trim().toUpperCase()
  };
 }
 
 const urlValues = getURLValues();
-
 const referralFromURL = urlValues.ref;
 const subadminInviteCode = urlValues.subadmin;
 const isSubadminInvite = Boolean(subadminInviteCode);
@@ -459,28 +397,21 @@ function isValidSubadminCode(code){
 }
 
 function applyReferralCode(){
-
  const input = $("referralCode");
-
  if(!input)return;
 
  if(isSubadminInvite){
-
   input.value = subadminInviteCode;
   input.readOnly = true;
   input.placeholder = "Sub-Admin Invitation Code";
-
   return;
  }
 
  if(referralFromURL){
-
   input.value = referralFromURL;
   input.readOnly = true;
   input.placeholder = "Referral Code Applied";
-
  }else{
-
   input.readOnly = false;
   input.placeholder = "Referral Code (Optional)";
  }
@@ -489,57 +420,30 @@ function applyReferralCode(){
 applyReferralCode();
 
 if(isSubadminInvite){
-
  $("inviteBanner").classList.add("show");
-
  $("inviteBanner").textContent =
-  "You are registering through Sub-Admin invitation code: "
-  + subadminInviteCode;
+  "You are registering through Sub-Admin invitation code: " +
+  subadminInviteCode;
 }
 
 /* ==========================================
    MESSAGES
 ========================================== */
 
-function isEnglishText(value){
-
- return typeof value === "string"
-  && !/[\u0980-\u09FF]/.test(value);
-}
-
-function englishError(error,fallback){
-
- const message = error && error.message;
-
- return isEnglishText(message) && message.trim()
-  ? message
-  : fallback;
-}
-
 function showMessage(message,type){
-
  const box = $("message");
 
- if(!isEnglishText(message)){
-  message = "Something went wrong. Please try again.";
- }
-
- box.textContent = message;
+ box.textContent = String(message || "Something went wrong.");
  box.className = "message " + type;
 }
 
 function clearMessage(){
-
- const box = $("message");
-
- box.textContent = "";
- box.className = "message";
+ $("message").textContent = "";
+ $("message").className = "message";
 }
 
 function setLoading(loading){
-
- $("loader").style.display =
-  loading ? "block" : "none";
+ $("loader").style.display = loading ? "block" : "none";
 }
 
 /* ==========================================
@@ -547,14 +451,12 @@ function setLoading(loading){
 ========================================== */
 
 function showTab(tab){
-
  clearMessage();
 
  const login = tab === "login";
 
  $("loginTab").classList.toggle("active",login);
  $("registerTab").classList.toggle("active",!login);
-
  $("loginPanel").classList.toggle("active",login);
  $("registerPanel").classList.toggle("active",!login);
 
@@ -562,37 +464,21 @@ function showTab(tab){
 }
 
 $("loginTab").addEventListener("click",()=>{
-
- if(!loginSubmitting && !registerSubmitting){
-  showTab("login");
- }
-
+ if(!loginSubmitting && !registerSubmitting)showTab("login");
 });
 
 $("registerTab").addEventListener("click",()=>{
-
- if(!loginSubmitting && !registerSubmitting){
-  showTab("register");
- }
-
+ if(!loginSubmitting && !registerSubmitting)showTab("register");
 });
 
-if(isSubadminInvite || referralFromURL){
- showTab("register");
-}
+if(isSubadminInvite || referralFromURL)showTab("register");
 
 /* ==========================================
    API REQUEST
 ========================================== */
 
-async function requestWithTimeout(
- url,
- options = {},
- timeout = LOGIN_TIMEOUT
-){
-
+async function requestWithTimeout(url,options={},timeout=TIMEOUT.login){
  const controller = new AbortController();
-
  let timedOut = false;
 
  const timer = setTimeout(()=>{
@@ -601,72 +487,51 @@ async function requestWithTimeout(
  },timeout);
 
  try{
-
-  const response = await fetch(url,{
+  const res = await fetch(url,{
    ...options,
    signal:controller.signal,
    cache:"no-store"
   });
 
-  let result;
+  let data;
 
   try{
-   result = await response.json();
+   data = await res.json();
   }catch(_){
+   throw new Error("Invalid server response. Please try again.");
+  }
+
+  if(!res.ok || data.success === false){
    throw new Error(
-    "Invalid server response. Please try again."
+    data.message || data.error_message || data.error || "Request failed."
    );
   }
 
-  if(!response.ok || result.success === false){
-
-   const serverMessage =
-    result.message || result.error;
-
-   throw new Error(
-    isEnglishText(serverMessage)
-     ? serverMessage
-     : "The request could not be completed."
-   );
-  }
-
-  return result;
+  return data;
 
  }catch(error){
-
   if(timedOut){
-   throw new Error(
-    "Connection timed out. Please try again."
-   );
+   throw new Error("Connection timed out. Please try again.");
   }
 
   if(error.name === "AbortError"){
-   throw new Error(
-    "The connection was interrupted."
-   );
+   throw new Error("The connection was interrupted.");
   }
 
   if(error instanceof TypeError){
    throw new Error(
-    "Unable to connect to the server. Check your internet or CORS settings."
+    "Unable to connect to GLO 365 server. Check your internet connection."
    );
   }
 
   throw error;
 
  }finally{
-
   clearTimeout(timer);
-
  }
 }
 
-async function apiRequest(
- endpoint,
- data,
- timeout = LOGIN_TIMEOUT
-){
-
+async function apiRequest(endpoint,data,timeout=TIMEOUT.login){
  return requestWithTimeout(
   API_BASE_URL + endpoint,
   {
@@ -681,148 +546,100 @@ async function apiRequest(
  );
 }
 
-/* ==========================================
-   USERNAME AVAILABILITY
-========================================== */
-
 async function getUsernameAvailability(username){
-
  const url =
-  API_BASE_URL
-  + "/auth/username-availability?username="
-  + encodeURIComponent(username);
+  API_BASE_URL +
+  "/auth/username-availability?username=" +
+  encodeURIComponent(username);
 
  return requestWithTimeout(
   url,
   {
    method:"GET",
-   headers:{
-    "Accept":"application/json"
-   }
+   headers:{"Accept":"application/json"}
   },
-  USERNAME_TIMEOUT
+  TIMEOUT.username
  );
 }
 
+/* ==========================================
+   USERNAME AVAILABILITY
+========================================== */
+
 function setUsernameStatus(message,type){
-
  const box = $("usernameStatus");
-
  box.textContent = message;
- box.className =
-  "username-status " + (type || "");
+ box.className = "username-status " + (type || "");
 }
 
 async function checkUsername(username,version){
-
  try{
-
-  const data =
-   await getUsernameAvailability(username);
+  const data = await getUsernameAvailability(username);
 
   if(version !== usernameCheckVersion)return;
 
   if(data.valid === false){
-
-   setUsernameStatus(
-    "This username cannot be used.",
-    "status-taken"
-   );
-
+   setUsernameStatus("This username cannot be used.","status-taken");
    return;
   }
 
   setUsernameStatus(
-   data.available
-    ? "✓ Username Available"
-    : "✕ Username Already Taken",
-
-   data.available
-    ? "status-available"
-    : "status-taken"
+   data.available ? "✓ Username Available" : "✕ Username Already Taken",
+   data.available ? "status-available" : "status-taken"
   );
 
  }catch(error){
-
   if(version !== usernameCheckVersion)return;
 
   setUsernameStatus(
    "Unable to check username. Please try again.",
    "status-warning"
   );
-
  }
 }
 
 $("registerUsername").addEventListener("input",function(){
-
  clearTimeout(usernameTimer);
 
- const username =
-  this.value.trim().toLowerCase();
-
+ const username = this.value.trim().toLowerCase();
  usernameCheckVersion++;
 
  if(!username){
-
-  setUsernameStatus(
-   "Please enter a username.",
-   ""
-  );
-
+  setUsernameStatus("Please enter a username","");
   return;
  }
 
  if(!/^[a-z0-9_]{3,30}$/.test(username)){
-
   setUsernameStatus(
    "Use 3-30 characters: English letters, numbers and underscores only.",
    "status-taken"
   );
-
   return;
  }
 
- setUsernameStatus(
-  "Checking Username...",
-  "status-checking"
- );
+ setUsernameStatus("Checking Username...","status-checking");
 
  const version = usernameCheckVersion;
 
  usernameTimer = setTimeout(()=>{
   checkUsername(username,version);
  },500);
-
 });
 
 /* ==========================================
-   SAVE SESSION
+   SESSION STORAGE
 ========================================== */
 
 function saveSession(token,user){
-
  if(!token || !user || !user.id){
-  throw new Error(
-   "Invalid account information received from the server."
-  );
+  throw new Error("Invalid account information received from server.");
  }
 
  try{
-
   sessionStorage.setItem(TOKEN_KEY,token);
-
-  sessionStorage.setItem(
-   "glo365_user",
-   JSON.stringify(user)
-  );
-
- }catch(_){
-
-  throw new Error(
-   "Your browser could not save the login session."
-  );
-
+  sessionStorage.setItem(USER_KEY,JSON.stringify(user));
+ }catch(error){
+  throw new Error("Your browser could not save the login session.");
  }
 }
 
@@ -831,26 +648,19 @@ function saveSession(token,user){
 ========================================== */
 
 function redirectByRole(user){
-
- const role =
-  String(user.role || "user")
-   .trim()
-   .toLowerCase();
+ const role = String(user.role || "user").trim().toLowerCase();
 
  if(role === "admin"){
-
   location.replace("admin.html");
   return;
  }
 
  if(role === "affiliate"){
-
   location.replace("affiliate-profile.html");
   return;
  }
 
  if(role === "subadmin"){
-
   location.replace("subadmin-dashboard.html");
   return;
  }
@@ -862,301 +672,169 @@ function redirectByRole(user){
    LOGIN
 ========================================== */
 
-$("loginForm").addEventListener(
- "submit",
- async function(event){
+$("loginForm").addEventListener("submit",async function(event){
+ event.preventDefault();
 
-  event.preventDefault();
+ if(loginSubmitting)return;
 
-  if(loginSubmitting)return;
+ clearMessage();
 
-  clearMessage();
+ const button = $("loginButton");
+ const identifier = $("loginUsername").value.trim().toLowerCase();
+ const password = $("loginPassword").value;
 
-  const button = $("loginButton");
-
-  const loginValue =
-   $("loginUsername").value.trim().toLowerCase();
-
-  const password =
-   $("loginPassword").value;
-
-  if(!loginValue || !password){
-
-   showMessage(
-    "Please enter your username/email and password.",
-    "error"
-   );
-
-   return;
-  }
-
-  loginSubmitting = true;
-
-  button.disabled = true;
-  button.textContent = "PLEASE WAIT...";
-
-  setLoading(true);
-
-  try{
-
-   const result = await apiRequest(
-    "/auth/login",
-    {
-     email:loginValue,
-     password:password
-    },
-    LOGIN_TIMEOUT
-   );
-
-   saveSession(result.token,result.user);
-
-   button.textContent = "OPENING ACCOUNT...";
-
-   redirectByRole(result.user);
-
-  }catch(error){
-
-   showMessage(
-    englishError(
-     error,
-     "Unable to login. Please check your details and try again."
-    ),
-    "error"
-   );
-
-   loginSubmitting = false;
-
-   button.disabled = false;
-   button.textContent = "Login";
-
-   setLoading(false);
-
-  }
-
+ if(!identifier || !password){
+  showMessage("Please enter your username/email and password.","error");
+  return;
  }
-);
+
+ loginSubmitting = true;
+ button.disabled = true;
+ button.textContent = "PLEASE WAIT...";
+ setLoading(true);
+
+ try{
+  const result = await apiRequest(
+   "/auth/login",
+   {
+    identifier:identifier,
+    password:password
+   },
+   TIMEOUT.login
+  );
+
+  saveSession(result.token,result.user);
+
+  button.textContent = "OPENING ACCOUNT...";
+  redirectByRole(result.user);
+
+ }catch(error){
+  showMessage(error.message || "Unable to login. Please try again.","error");
+
+  loginSubmitting = false;
+  button.disabled = false;
+  button.textContent = "Login";
+  setLoading(false);
+ }
+});
 
 /* ==========================================
    REGISTRATION
 ========================================== */
 
-$("registerForm").addEventListener(
- "submit",
- async function(event){
+$("registerForm").addEventListener("submit",async function(event){
+ event.preventDefault();
 
-  event.preventDefault();
+ if(registerSubmitting)return;
 
-  if(registerSubmitting)return;
+ clearMessage();
 
-  clearMessage();
+ const button = $("registerButton");
 
-  const button = $("registerButton");
+ const username = $("registerUsername").value.trim().toLowerCase();
+ const email = $("registerEmail").value.trim().toLowerCase();
+ const password = $("registerPassword").value;
+ const confirm = $("confirmPassword").value;
 
-  const username =
-   $("registerUsername").value.trim().toLowerCase();
+ applyReferralCode();
 
-  const email =
-   $("registerEmail").value.trim().toLowerCase();
+ const referralCode = $("referralCode").value.trim().toUpperCase();
 
-  const password =
-   $("registerPassword").value;
-
-  const confirm =
-   $("confirmPassword").value;
-
-  applyReferralCode();
-
-  const referralCode =
-   $("referralCode").value.trim().toUpperCase();
-
-  /* Validate username */
-
-  if(!/^[a-z0-9_]{3,30}$/.test(username)){
-
-   showMessage(
-    "Username must be 3-30 characters. Use English letters, numbers and underscores only.",
-    "error"
-   );
-
-   return;
-  }
-
-  /* Validate email */
-
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-
-   showMessage(
-    "Please enter a valid email address.",
-    "error"
-   );
-
-   return;
-  }
-
-  /* Validate password */
-
-  if(password.length < 6 || password.length > 16){
-
-   showMessage(
-    "Password must be between 6 and 16 characters.",
-    "error"
-   );
-
-   return;
-  }
-
-  if(password !== confirm){
-
-   showMessage(
-    "Passwords do not match.",
-    "error"
-   );
-
-   return;
-  }
-
-  /* Validate invitation */
-
-  if(
-   isSubadminInvite &&
-   !isValidSubadminCode(subadminInviteCode)
-  ){
-
-   showMessage(
-    "This Sub-Admin invitation code has an invalid format.",
-    "error"
-   );
-
-   return;
-  }
-
-  if(
-   referralCode &&
-   !isSubadminInvite &&
-   !/^[A-Z0-9_-]{2,30}$/.test(referralCode)
-  ){
-
-   showMessage(
-    "Please enter a valid referral code.",
-    "error"
-   );
-
-   return;
-  }
-
-  registerSubmitting = true;
-
-  button.disabled = true;
-  button.textContent = "CHECKING...";
-
-  setLoading(true);
-
-  try{
-
-   clearTimeout(usernameTimer);
-   usernameCheckVersion++;
-
-   /* Final username check */
-
-   const check =
-    await getUsernameAvailability(username);
-
-   if(
-    check.valid === false ||
-    check.available === false
-   ){
-
-    setUsernameStatus(
-     "✕ Username Already Taken",
-     "status-taken"
-    );
-
-    throw new Error(
-     "This username is already taken. Please choose another one."
-    );
-   }
-
-   setUsernameStatus(
-    "✓ Username Available",
-    "status-available"
-   );
-
-   button.textContent = "CREATING ACCOUNT...";
-
-   /* Build Worker registration payload */
-
-   const payload = {
-    username:username,
-    email:email,
-    password:password
-   };
-
-   if(isSubadminInvite){
-
-    payload.subadmin_invite_code =
-     subadminInviteCode;
-
-   }else if(referralCode){
-
-    payload.referral_code =
-     referralCode;
-
-   }
-
-   /*
-    * Both normal registration and Sub-Admin
-    * invitation registration use the Worker route.
-    */
-
-   const result = await apiRequest(
-    "/auth/register",
-    payload,
-    REGISTER_TIMEOUT
-   );
-
-   if(!result.token || !result.user){
-
-    throw new Error(
-     "Registration response is incomplete. Please contact support."
-    );
-   }
-
-   saveSession(result.token,result.user);
-
-   $("registerForm").reset();
-
-   setUsernameStatus("","");
-
-   button.textContent = "ACCOUNT CREATED...";
-
-   redirectByRole(result.user);
-
-  }catch(error){
-
-   showMessage(
-    englishError(
-     error,
-     isSubadminInvite
-      ? "Unable to register through this invitation. Please check the link and try again."
-      : "Unable to create your account. Please try again."
-    ),
-    "error"
-   );
-
-  }finally{
-
-   registerSubmitting = false;
-
-   button.disabled = false;
-   button.textContent = "Create Account";
-
-   setLoading(false);
-
-  }
-
+ if(!/^[a-z0-9_]{3,30}$/.test(username)){
+  showMessage(
+   "Username must be 3-30 characters. Use English letters, numbers and underscores only.",
+   "error"
+  );
+  return;
  }
-);
-</script>
 
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  showMessage("Please enter a valid email address.","error");
+  return;
+ }
+
+ if(password.length < 6 || password.length > 16){
+  showMessage("Password must be between 6 and 16 characters.","error");
+  return;
+ }
+
+ if(password !== confirm){
+  showMessage("Passwords do not match.","error");
+  return;
+ }
+
+ if(isSubadminInvite && !isValidSubadminCode(subadminInviteCode)){
+  showMessage("This Sub-Admin invitation code has an invalid format.","error");
+  return;
+ }
+
+ if(referralCode && !isSubadminInvite && !/^[A-Z0-9_-]{2,30}$/.test(referralCode)){
+  showMessage("Please enter a valid referral code.","error");
+  return;
+ }
+
+ registerSubmitting = true;
+ button.disabled = true;
+ button.textContent = "CHECKING...";
+ setLoading(true);
+
+ try{
+  clearTimeout(usernameTimer);
+  usernameCheckVersion++;
+
+  const check = await getUsernameAvailability(username);
+
+  if(check.valid === false || check.available === false){
+   setUsernameStatus("✕ Username Already Taken","status-taken");
+   throw new Error("This username is already taken. Please choose another one.");
+  }
+
+  setUsernameStatus("✓ Username Available","status-available");
+  button.textContent = "CREATING ACCOUNT...";
+
+  const payload = {
+   username:username,
+   email:email,
+   password:password
+  };
+
+  if(isSubadminInvite){
+   payload.subadmin_invite_code = subadminInviteCode;
+  }else if(referralCode){
+   payload.referral_code = referralCode;
+  }
+
+  const result = await apiRequest(
+   "/auth/register",
+   payload,
+   TIMEOUT.register
+  );
+
+  saveSession(result.token,result.user);
+
+  $("registerForm").reset();
+  setUsernameStatus("","");
+
+  button.textContent = "ACCOUNT CREATED...";
+  redirectByRole(result.user);
+
+ }catch(error){
+  showMessage(
+   error.message || "Unable to create your account. Please try again.",
+   "error"
+  );
+
+ }finally{
+  registerSubmitting = false;
+  button.disabled = false;
+  button.textContent = "Create Account";
+  setLoading(false);
+ }
+});
+
+/* ==========================================
+   END
+========================================== */
+</script>
 </body>
 </html>
