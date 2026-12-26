@@ -124,7 +124,7 @@ h2{font-size:22px;font-weight:900;margin-bottom:22px;color:#26364b}
 
 .form-group{margin-bottom:13px;text-align:left}
 
-input{
+input,select{
  width:100%;
  height:49px;
  padding:0 17px;
@@ -138,12 +138,51 @@ input{
  transition:.25s;
 }
 
-input:focus{
+input:focus,select:focus{
  box-shadow:inset 3px 3px 7px #b9c3d0,inset -3px -3px 7px #fff,0 0 0 2px #2196e855;
 }
 
 input::placeholder{color:#8b98a9}
 input[readonly]{color:#147fc9;font-weight:bold}
+
+select{
+ appearance:none;
+ -webkit-appearance:none;
+ cursor:pointer;
+ padding-right:38px;
+}
+
+.select-wrap{position:relative}
+
+.select-wrap:after{
+ content:"⌄";
+ position:absolute;
+ right:19px;
+ top:12px;
+ font-size:21px;
+ color:#718096;
+ pointer-events:none;
+}
+
+.password-wrap{position:relative}
+
+.password-wrap input{padding-right:58px}
+
+.password-toggle{
+ position:absolute;
+ right:8px;
+ top:5px;
+ width:40px;
+ height:39px;
+ border:0;
+ background:transparent;
+ color:#60758d;
+ font-size:19px;
+ cursor:pointer;
+ border-radius:50%;
+}
+
+.password-toggle:active{background:#cbd5e1}
 
 .username-status{
  min-height:18px;
@@ -197,14 +236,12 @@ input[readonly]{color:#147fc9;font-weight:bold}
  display:block;
  background:#ffe8e8;
  color:#bd2525;
- box-shadow:3px 3px 8px #c5b8b8,-3px -3px 8px #fff;
 }
 
 .message.success{
  display:block;
  background:#e2f8e9;
  color:#19783d;
- box-shadow:3px 3px 8px #b8c8bc,-3px -3px 8px #fff;
 }
 
 .message.info{display:block;background:#e7f3ff;color:#1769a5}
@@ -226,8 +263,9 @@ input[readonly]{color:#147fc9;font-weight:bold}
  .login-circle{min-height:430px;padding:30px 23px}
  .logo{font-size:24px}
  h2{font-size:19px}
- input{height:46px;font-size:13px}
+ input,select{height:46px;font-size:13px}
  .action-btn{min-height:46px}
+ .password-toggle{top:3px}
 }
 
 @media(max-height:700px){
@@ -271,11 +309,13 @@ input[readonly]{color:#147fc9;font-weight:bold}
        required>
      </div>
 
-     <div class="form-group">
+     <div class="form-group password-wrap">
       <input id="loginPassword" type="password"
        placeholder="Password"
        autocomplete="current-password"
        required>
+      <button type="button" class="password-toggle"
+       data-target="loginPassword" aria-label="Show password">👁</button>
      </div>
 
      <button class="action-btn" id="loginButton" type="submit">
@@ -306,20 +346,46 @@ input[readonly]{color:#147fc9;font-weight:bold}
        required>
      </div>
 
-     <div class="form-group">
+     <div class="form-group select-wrap">
+      <select id="registerCountry" required>
+       <option value="">Select Your Country</option>
+       <option value="BD">🇧🇩 Bangladesh</option>
+       <option value="IN">🇮🇳 India</option>
+       <option value="TH">🇹🇭 Thailand</option>
+       <option value="SA">🇸🇦 Saudi Arabia</option>
+       <option value="AE">🇦🇪 United Arab Emirates</option>
+       <option value="QA">🇶🇦 Qatar</option>
+       <option value="KW">🇰🇼 Kuwait</option>
+       <option value="OM">🇴🇲 Oman</option>
+       <option value="BH">🇧🇭 Bahrain</option>
+       <option value="MY">🇲🇾 Malaysia</option>
+       <option value="SG">🇸🇬 Singapore</option>
+       <option value="US">🇺🇸 United States</option>
+       <option value="GB">🇬🇧 United Kingdom</option>
+       <option value="CA">🇨🇦 Canada</option>
+       <option value="AU">🇦🇺 Australia</option>
+       <option value="PK">🇵🇰 Pakistan</option>
+       <option value="NP">🇳🇵 Nepal</option>
+       <option value="LK">🇱🇰 Sri Lanka</option>
+       <option value="ID">🇮🇩 Indonesia</option>
+       <option value="JP">🇯🇵 Japan</option>
+       <option value="KR">🇰🇷 South Korea</option>
+       <option value="DE">🇩🇪 Germany</option>
+       <option value="FR">🇫🇷 France</option>
+       <option value="IT">🇮🇹 Italy</option>
+       <option value="ES">🇪🇸 Spain</option>
+       <option value="OTHER">🌍 Other</option>
+      </select>
+     </div>
+
+     <div class="form-group password-wrap">
       <input id="registerPassword" type="password"
        placeholder="Create Password (6-16 characters)"
        minlength="6" maxlength="16"
        autocomplete="new-password"
        required>
-     </div>
-
-     <div class="form-group">
-      <input id="confirmPassword" type="password"
-       placeholder="Confirm Password"
-       minlength="6" maxlength="16"
-       autocomplete="new-password"
-       required>
+      <button type="button" class="password-toggle"
+       data-target="registerPassword" aria-label="Show password">👁</button>
      </div>
 
      <div class="form-group">
@@ -346,10 +412,6 @@ input[readonly]{color:#147fc9;font-weight:bold}
 <script>
 "use strict";
 
-/* ==========================================
-   GLO 365 WORKER API
-========================================== */
-
 const API_BASE_URL =
  "https://glo365-api.glo365thailand.workers.dev/api";
 
@@ -361,8 +423,7 @@ const $ = id => document.getElementById(id);
 const TIMEOUT = {
  login:30000,
  register:45000,
- username:20000,
- me:20000
+ username:20000
 };
 
 let usernameTimer = null;
@@ -370,9 +431,23 @@ let usernameCheckVersion = 0;
 let loginSubmitting = false;
 let registerSubmitting = false;
 
-/* ==========================================
-   INVITATION / REFERRAL
-========================================== */
+/* PASSWORD SHOW / HIDE */
+
+document.querySelectorAll(".password-toggle").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const input = $(button.dataset.target);
+  const showing = input.type === "password";
+
+  input.type = showing ? "text" : "password";
+  button.textContent = showing ? "🙈" : "👁";
+  button.setAttribute(
+   "aria-label",
+   showing ? "Hide password" : "Show password"
+  );
+ });
+});
+
+/* INVITATION / REFERRAL */
 
 function getURLValues(){
  const p = new URLSearchParams(location.search);
@@ -398,16 +473,12 @@ function isValidSubadminCode(code){
 
 function applyReferralCode(){
  const input = $("referralCode");
- if(!input)return;
 
  if(isSubadminInvite){
   input.value = subadminInviteCode;
   input.readOnly = true;
   input.placeholder = "Sub-Admin Invitation Code";
-  return;
- }
-
- if(referralFromURL){
+ }else if(referralFromURL){
   input.value = referralFromURL;
   input.readOnly = true;
   input.placeholder = "Referral Code Applied";
@@ -426,13 +497,10 @@ if(isSubadminInvite){
   subadminInviteCode;
 }
 
-/* ==========================================
-   MESSAGES
-========================================== */
+/* MESSAGES */
 
 function showMessage(message,type){
  const box = $("message");
-
  box.textContent = String(message || "Something went wrong.");
  box.className = "message " + type;
 }
@@ -446,9 +514,7 @@ function setLoading(loading){
  $("loader").style.display = loading ? "block" : "none";
 }
 
-/* ==========================================
-   TAB CONTROL
-========================================== */
+/* TABS */
 
 function showTab(tab){
  clearMessage();
@@ -473,9 +539,7 @@ $("registerTab").addEventListener("click",()=>{
 
 if(isSubadminInvite || referralFromURL)showTab("register");
 
-/* ==========================================
-   API REQUEST
-========================================== */
+/* API REQUEST */
 
 async function requestWithTimeout(url,options={},timeout=TIMEOUT.login){
  const controller = new AbortController();
@@ -562,9 +626,7 @@ async function getUsernameAvailability(username){
  );
 }
 
-/* ==========================================
-   USERNAME AVAILABILITY
-========================================== */
+/* USERNAME CHECK */
 
 function setUsernameStatus(message,type){
  const box = $("usernameStatus");
@@ -626,9 +688,7 @@ $("registerUsername").addEventListener("input",function(){
  },500);
 });
 
-/* ==========================================
-   SESSION STORAGE
-========================================== */
+/* SESSION */
 
 function saveSession(token,user){
  if(!token || !user || !user.id){
@@ -643,9 +703,7 @@ function saveSession(token,user){
  }
 }
 
-/* ==========================================
-   ROLE REDIRECT
-========================================== */
+/* REDIRECT */
 
 function redirectByRole(user){
  const role = String(user.role || "user").trim().toLowerCase();
@@ -668,9 +726,7 @@ function redirectByRole(user){
  location.replace("home.html");
 }
 
-/* ==========================================
-   LOGIN
-========================================== */
+/* LOGIN */
 
 $("loginForm").addEventListener("submit",async function(event){
  event.preventDefault();
@@ -696,10 +752,7 @@ $("loginForm").addEventListener("submit",async function(event){
  try{
   const result = await apiRequest(
    "/auth/login",
-   {
-    identifier:identifier,
-    password:password
-   },
+   {identifier,password},
    TIMEOUT.login
   );
 
@@ -718,9 +771,7 @@ $("loginForm").addEventListener("submit",async function(event){
  }
 });
 
-/* ==========================================
-   REGISTRATION
-========================================== */
+/* REGISTRATION */
 
 $("registerForm").addEventListener("submit",async function(event){
  event.preventDefault();
@@ -733,8 +784,9 @@ $("registerForm").addEventListener("submit",async function(event){
 
  const username = $("registerUsername").value.trim().toLowerCase();
  const email = $("registerEmail").value.trim().toLowerCase();
+ const countryCode = $("registerCountry").value;
+ const countryName = $("registerCountry").selectedOptions[0].textContent.trim();
  const password = $("registerPassword").value;
- const confirm = $("confirmPassword").value;
 
  applyReferralCode();
 
@@ -753,13 +805,13 @@ $("registerForm").addEventListener("submit",async function(event){
   return;
  }
 
- if(password.length < 6 || password.length > 16){
-  showMessage("Password must be between 6 and 16 characters.","error");
+ if(!countryCode){
+  showMessage("Please select your country.","error");
   return;
  }
 
- if(password !== confirm){
-  showMessage("Passwords do not match.","error");
+ if(password.length < 6 || password.length > 16){
+  showMessage("Password must be between 6 and 16 characters.","error");
   return;
  }
 
@@ -795,7 +847,9 @@ $("registerForm").addEventListener("submit",async function(event){
   const payload = {
    username:username,
    email:email,
-   password:password
+   password:password,
+   country:countryName,
+   country_code:countryCode
   };
 
   if(isSubadminInvite){
@@ -831,10 +885,6 @@ $("registerForm").addEventListener("submit",async function(event){
   setLoading(false);
  }
 });
-
-/* ==========================================
-   END
-========================================== */
 </script>
 </body>
 </html>
