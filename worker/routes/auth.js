@@ -3,15 +3,9 @@
  * GLO 365
  * Authentication Routes
  * Cloudflare Workers + D1
- *
- * POST /api/auth/register
- * POST /api/auth/login
- * POST /api/auth/logout
- * GET  /api/auth/me
  */
 
 import bcrypt from "bcryptjs";
-
 import { authenticate } from "../middleware/auth.js";
 
 import {
@@ -23,16 +17,38 @@ import {
   validPassword
 } from "../utils/helpers.js";
 
+const encoder = new TextEncoder();
+
+/* ==========================================
+   RESPONSE HELPERS
+========================================== */
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
+
+function error(message, status = 400) {
+  return json({
+    success: false,
+    message
+  }, status);
+}
+
 /* ==========================================
    TOKEN HELPERS
 ========================================== */
 
-const encoder = new TextEncoder();
-
 function base64url(value) {
-  const bytes = typeof value === "string"
-    ? encoder.encode(value)
-    : value;
+  const bytes = value instanceof Uint8Array
+    ? value
+    : encoder.encode(value);
 
   let binary = "";
 
@@ -55,31 +71,14 @@ async function sha256(value) {
   return base64url(new Uint8Array(digest));
 }
 
-async function createJwt(userId, secret, expiresAt) {
-  const now = Math.floor(Date.now() / 1000);
-
-  const header = {
+async function signToken(payload, secret) {
+  const header = base64url(JSON.stringify({
     alg: "HS256",
     typ: "JWT"
-  };
+  }));
 
-  const payload = {
-    iss: "glo365",
-    id: String(userId),
-    iat: now,
-    exp: Math.floor(expiresAt.getTime() / 1000)
-  };
-
-  const encodedHeader = base64url(
-    JSON.stringify(header)
-  );
-
-  const encodedPayload = base64url(
-    JSON.stringify(payload)
-  );
-
-  const unsignedToken =
-    `${encodedHeader}.${encodedPayload}`;
+  const body = base64url(JSON.stringify(payload));
+  const unsigned = `${header}.${body}`;
 
   const key = await crypto.subtle.importKey(
     "raw",
@@ -95,10 +94,10 @@ async function createJwt(userId, secret, expiresAt) {
   const signature = await crypto.subtle.sign(
     "HMAC",
     key,
-    encoder.encode(unsignedToken)
+    encoder.encode(unsigned)
   );
 
-  return `${unsignedToken}.${base64url(
+  return `${unsigned}.${base64url(
     new Uint8Array(signature)
   )}`;
 }
@@ -117,15 +116,15 @@ async function createSession(userId, env) {
     );
   }
 
-  const expiresAt = new Date(
-    Date.now() + 30 * 24 * 60 * 60 * 1000
-  );
+  const now = Math.floor(Date.now() / 1000);
+  const expires = now + (30 * 24 * 60 * 60);
 
-  const token = await createJwt(
-    userId,
-    env.JWT_SECRET,
-    expiresAt
-  );
+  const token = await signToken({
+    iss: "glo365",
+    id: String(userId),
+    iat: now,
+    exp: expires
+  }, env.JWT_SECRET);
 
   const tokenHash = await sha256(token);
 
@@ -144,7 +143,7 @@ async function createSession(userId, env) {
     crypto.randomUUID(),
     String(userId),
     tokenHash,
-    expiresAt.toISOString()
+    new Date(expires * 1000).toISOString()
   ).run();
 
   return token;
@@ -174,7 +173,69 @@ function publicUser(user) {
 }
 
 /* ==========================================
+   ENVIRONMENT VALIDATION
+========================================== */
+
+function validateEnvironment(env) {
+  if (!env?.DB) {
+    return error(
+      "D1 database binding DB is missing.",
+      500
+    );
+  }
+
+  if (
+    typeof env.JWT_SECRET !== "string" ||
+    env.JWT_SECRET.length < 32
+  ) {
+    return error(
+      "Worker JWT_SECRET is not configured.",
+      500
+    );
+  }
+
+  return null;
+}
+
+/* ==========================================
+   USERNAME AVAILABILITY
+   GET /api/auth/username-availability
+========================================== */
+
+async function usernameAvailability(url, env) {
+  const username = cleanText(
+    url.searchParams.get("username"),
+    30
+  ).toLowerCase();
+
+  if (
+    !validUsername(username) ||
+    username === "adminglo365"
+  ) {
+    return json({
+      success: true,
+      available: false,
+      valid: false
+    });
+  }
+
+  const found = await env.DB.prepare(`
+    SELECT id
+    FROM users
+    WHERE username = ? COLLATE NOCASE
+    LIMIT 1
+  `).bind(username).first();
+
+  return json({
+    success: true,
+    available: !found,
+    valid: true
+  });
+}
+
+/* ==========================================
    REGISTER
+   POST /api/auth/register
 ========================================== */
 
 async function register(request, env) {
@@ -185,7 +246,7 @@ async function register(request, env) {
     typeof body !== "object" ||
     Array.isArray(body)
   ) {
-    return apiError("Invalid request body.", 400);
+    return error("Invalid request body.");
   }
 
   const username = cleanText(
@@ -216,39 +277,36 @@ async function register(request, env) {
   ).toUpperCase();
 
   const subadminInviteCode = cleanText(
-    body.subadmin_invite_code,
+    body.subadmin_invite_code ||
+    body.subadmin ||
+    body.invite_code,
     50
   ).toUpperCase();
 
   if (!username || !email || !password) {
-    return apiError(
-      "Username, email and password are required.",
-      400
+    return error(
+      "Username, email and password are required."
     );
   }
 
   if (!validUsername(username)) {
-    return apiError(
-      "Username must be 3-30 characters and contain only letters, numbers or underscores.",
-      400
-    );
+    return error("Invalid username.");
   }
 
   if (!validEmail(email)) {
-    return apiError("Invalid email address.", 400);
+    return error("Invalid email address.");
   }
 
   if (username === "adminglo365") {
-    return apiError(
+    return error(
       "This username is reserved.",
       409
     );
   }
 
   if (!validPassword(password, 6, 16)) {
-    return apiError(
-      "Password must be 6-16 characters.",
-      400
+    return error(
+      "Password must be 6-16 characters."
     );
   }
 
@@ -256,16 +314,12 @@ async function register(request, env) {
     !country ||
     !/^[A-Z]{2,10}$/.test(countryCode)
   ) {
-    return apiError(
-      "Please select a valid country.",
-      400
-    );
+    return error("Please select a valid country.");
   }
 
   if (referralCode && subadminInviteCode) {
-    return apiError(
-      "Use either an affiliate referral or a Sub-Admin invite.",
-      400
+    return error(
+      "Use either an affiliate referral or a Sub-Admin invite."
     );
   }
 
@@ -285,9 +339,8 @@ async function register(request, env) {
     `).bind(referralCode).first();
 
     if (!affiliate) {
-      return apiError(
-        "Invalid affiliate referral code.",
-        400
+      return error(
+        "Invalid affiliate referral code."
       );
     }
 
@@ -311,9 +364,8 @@ async function register(request, env) {
     `).bind(subadminInviteCode).first();
 
     if (!subadmin) {
-      return apiError(
-        "Invalid Sub-Admin invite code.",
-        400
+      return error(
+        "Invalid Sub-Admin invite code."
       );
     }
 
@@ -332,14 +384,20 @@ async function register(request, env) {
   `).bind(username, email).first();
 
   if (existing) {
-    return apiError(
+    return error(
       "Username or email already exists.",
       409
     );
   }
 
-  /* CREATE ACCOUNT */
+  /* CREATE PASSWORD HASH */
 
+  const passwordHash = await bcrypt.hash(
+    password,
+    12
+  );
+
+  const passwordSalt = crypto.randomUUID();
   const userId = crypto.randomUUID();
 
   const generatedReferralCode =
@@ -348,13 +406,6 @@ async function register(request, env) {
       .replace(/-/g, "")
       .slice(0, 12)
       .toUpperCase();
-
-  const passwordHash = await bcrypt.hash(
-    password,
-    12
-  );
-
-  const passwordSalt = crypto.randomUUID();
 
   try {
     const statements = [
@@ -443,12 +494,12 @@ async function register(request, env) {
       env
     );
 
-    return {
+    return json({
       success: true,
       message: "Account created successfully.",
       token,
       user: publicUser(user)
-    };
+    }, 201);
 
   } catch (err) {
     const message = String(
@@ -459,7 +510,7 @@ async function register(request, env) {
       message.includes("unique") ||
       message.includes("constraint")
     ) {
-      return apiError(
+      return error(
         "Username or email already exists.",
         409
       );
@@ -471,6 +522,7 @@ async function register(request, env) {
 
 /* ==========================================
    LOGIN
+   POST /api/auth/login
 ========================================== */
 
 async function login(request, env) {
@@ -481,10 +533,9 @@ async function login(request, env) {
     typeof body !== "object" ||
     Array.isArray(body)
   ) {
-    return apiError("Invalid request body.", 400);
+    return error("Invalid request body.");
   }
 
-  // Supports identifier, username and email
   const identity = cleanText(
     body.identifier ||
     body.username ||
@@ -499,9 +550,8 @@ async function login(request, env) {
     typeof password !== "string" ||
     !password
   ) {
-    return apiError(
-      "Username/email and password are required.",
-      400
+    return error(
+      "Username/email and password are required."
     );
   }
 
@@ -523,29 +573,45 @@ async function login(request, env) {
     WHERE username = ? COLLATE NOCASE
        OR email = ? COLLATE NOCASE
     LIMIT 1
-  `).bind(identity, identity).first();
+  `).bind(
+    identity,
+    identity
+  ).first();
 
   if (!user) {
-    return apiError(
+    return error(
       "Invalid username/email or password.",
       401
     );
   }
 
   if (user.status !== "active") {
-    return apiError(
+    return error(
       "Your account is not active.",
       403
     );
   }
 
-  const passwordMatches = await bcrypt.compare(
-    password,
-    user.password_hash
-  );
+  /*
+   * New accounts use bcrypt.
+   * Legacy 64-character hashes are not automatically
+   * converted because their original algorithm is unknown.
+   */
+
+  let passwordMatches = false;
+
+  if (
+    typeof user.password_hash === "string" &&
+    /^\$2[aby]\$/.test(user.password_hash)
+  ) {
+    passwordMatches = await bcrypt.compare(
+      password,
+      user.password_hash
+    );
+  }
 
   if (!passwordMatches) {
-    return apiError(
+    return error(
       "Invalid username/email or password.",
       401
     );
@@ -556,46 +622,17 @@ async function login(request, env) {
     env
   );
 
-  return {
+  return json({
     success: true,
     message: "Login successful.",
     token,
     user: publicUser(user)
-  };
-}
-
-/* ==========================================
-   LOGOUT
-========================================== */
-
-async function logout(request, env) {
-  const auth = await authenticate(
-    request,
-    env
-  );
-
-  if (!auth) {
-    return apiError(
-      "Authentication required.",
-      401
-    );
-  }
-
-  await env.DB.prepare(`
-    UPDATE auth_sessions
-    SET revoked_at = CURRENT_TIMESTAMP
-    WHERE token_hash = ?
-      AND revoked_at IS NULL
-  `).bind(auth.tokenHash).run();
-
-  return {
-    success: true,
-    message: "Logged out successfully."
-  };
+  });
 }
 
 /* ==========================================
    CURRENT USER
+   GET /api/auth/me
 ========================================== */
 
 async function currentUser(request, env) {
@@ -605,7 +642,7 @@ async function currentUser(request, env) {
   );
 
   if (!auth) {
-    return apiError(
+    return error(
       "Authentication required.",
       401
     );
@@ -630,16 +667,44 @@ async function currentUser(request, env) {
   `).bind(String(auth.user.id)).first();
 
   if (!user) {
-    return apiError(
-      "User not found.",
-      404
+    return error("User not found.", 404);
+  }
+
+  return json({
+    success: true,
+    user: publicUser(user)
+  });
+}
+
+/* ==========================================
+   LOGOUT
+   POST /api/auth/logout
+========================================== */
+
+async function logout(request, env) {
+  const auth = await authenticate(
+    request,
+    env
+  );
+
+  if (!auth) {
+    return error(
+      "Authentication required.",
+      401
     );
   }
 
-  return {
+  await env.DB.prepare(`
+    UPDATE auth_sessions
+    SET revoked_at = CURRENT_TIMESTAMP
+    WHERE token_hash = ?
+      AND revoked_at IS NULL
+  `).bind(auth.tokenHash).run();
+
+  return json({
     success: true,
-    user: publicUser(user)
-  };
+    message: "Logged out successfully."
+  });
 }
 
 /* ==========================================
@@ -651,8 +716,21 @@ export async function handleAuthRoutes(
   env,
   url
 ) {
+  const configError = validateEnvironment(env);
+
+  if (configError) {
+    return configError;
+  }
+
   const path = url.pathname;
   const method = request.method.toUpperCase();
+
+  if (
+    path === "/api/auth/username-availability" &&
+    method === "GET"
+  ) {
+    return usernameAvailability(url, env);
+  }
 
   if (
     path === "/api/auth/register" &&
@@ -669,17 +747,17 @@ export async function handleAuthRoutes(
   }
 
   if (
-    path === "/api/auth/logout" &&
-    method === "POST"
-  ) {
-    return logout(request, env);
-  }
-
-  if (
     path === "/api/auth/me" &&
     method === "GET"
   ) {
     return currentUser(request, env);
+  }
+
+  if (
+    path === "/api/auth/logout" &&
+    method === "POST"
+  ) {
+    return logout(request, env);
   }
 
   return null;
