@@ -4,7 +4,6 @@
  * Authentication Routes
  * Cloudflare Workers + D1
  *
- * Routes:
  * POST /api/auth/register
  * POST /api/auth/login
  * POST /api/auth/logout
@@ -13,9 +12,7 @@
 
 import bcrypt from "bcryptjs";
 
-import {
-  authenticate
-} from "../middleware/auth.js";
+import { authenticate } from "../middleware/auth.js";
 
 import {
   apiError,
@@ -183,7 +180,11 @@ function publicUser(user) {
 async function register(request, env) {
   const body = await readJson(request);
 
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
     return apiError("Invalid request body.", 400);
   }
 
@@ -271,9 +272,7 @@ async function register(request, env) {
   let referrerId = null;
   let ownerId = null;
 
-  /* ======================================
-     AFFILIATE REFERRAL
-  ====================================== */
+  /* AFFILIATE REFERRAL */
 
   if (referralCode) {
     const affiliate = await env.DB.prepare(`
@@ -299,9 +298,7 @@ async function register(request, env) {
       : null;
   }
 
-  /* ======================================
-     SUB-ADMIN INVITE
-  ====================================== */
+  /* SUB-ADMIN INVITE */
 
   if (subadminInviteCode) {
     const subadmin = await env.DB.prepare(`
@@ -324,9 +321,7 @@ async function register(request, env) {
     referrerId = String(subadmin.id);
   }
 
-  /* ======================================
-     CHECK DUPLICATES
-  ====================================== */
+  /* CHECK DUPLICATES */
 
   const existing = await env.DB.prepare(`
     SELECT id
@@ -343,9 +338,7 @@ async function register(request, env) {
     );
   }
 
-  /* ======================================
-     CREATE ACCOUNT
-  ====================================== */
+  /* CREATE ACCOUNT */
 
   const userId = crypto.randomUUID();
 
@@ -483,18 +476,29 @@ async function register(request, env) {
 async function login(request, env) {
   const body = await readJson(request);
 
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
     return apiError("Invalid request body.", 400);
   }
 
+  // Supports identifier, username and email
   const identity = cleanText(
-    body.username || body.email,
+    body.identifier ||
+    body.username ||
+    body.email,
     150
   ).toLowerCase();
 
   const password = body.password;
 
-  if (!identity || typeof password !== "string" || !password) {
+  if (
+    !identity ||
+    typeof password !== "string" ||
+    !password
+  ) {
     return apiError(
       "Username/email and password are required.",
       400
