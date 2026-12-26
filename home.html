@@ -2176,12 +2176,40 @@ nav button.active{color:#087acb}
 <section class="lottery-banner-stack" aria-label="Lottery games">
  <div class="thai-lottery-embed" aria-label="Thailand Lottery game">
   <iframe
+   id="thailandLotteryFrame"
    src="thailand-lottary.html"
    title="Thailand Lottery"
    loading="lazy"
    scrolling="auto"
    allow="fullscreen">
   </iframe>
+  <script>
+  // Keep Thailand game navigation in the top-level page, not inside this iframe.
+  (function(){
+    const frame = document.getElementById('thailandLotteryFrame');
+    if (!frame) return;
+    frame.addEventListener('load', function(){
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return;
+        let base = doc.querySelector('base');
+        if (!base) {
+          base = doc.createElement('base');
+          doc.head.prepend(base);
+        }
+        base.target = '_top';
+        doc.querySelectorAll('a').forEach(function(link){
+          link.target = '_top';
+        });
+        doc.querySelectorAll('form').forEach(function(form){
+          form.target = '_top';
+        });
+      } catch (error) {
+        console.warn('Could not set Thailand Lottery top navigation:', error);
+      }
+    });
+  })();
+  </script>
  </div>
 
   <a class="game-card millionaire" href="daily-millionaire.html"
