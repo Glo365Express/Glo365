@@ -1,8 +1,12 @@
+
 -- GLO 365 - Additive schema migration
 -- Existing TEXT user IDs and records are preserved.
 PRAGMA foreign_keys = ON;
 
--- Extend existing users table.
+-- =========================================================
+-- 1. EXTEND USERS TABLE
+-- =========================================================
+
 ALTER TABLE users ADD COLUMN commission_rate INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN subadmin_owner_id TEXT REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE users ADD COLUMN subadmin_invite_code TEXT;
@@ -17,7 +21,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_users_subadmin_invite_code
 ON users(subadmin_invite_code)
 WHERE subadmin_invite_code IS NOT NULL;
 
--- Profiles
+-- =========================================================
+-- 2. PROFILES
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS profiles (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   full_name TEXT NOT NULL DEFAULT '',
@@ -26,7 +33,10 @@ CREATE TABLE IF NOT EXISTS profiles (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Wallet
+-- =========================================================
+-- 3. WALLET
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS wallet_transactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -41,7 +51,10 @@ CREATE TABLE IF NOT EXISTS wallet_transactions (
 CREATE INDEX IF NOT EXISTS idx_wallet_transactions_user
 ON wallet_transactions(user_id, created_at DESC);
 
--- Payment methods
+-- =========================================================
+-- 4. PAYMENT METHODS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS payment_methods (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   preset TEXT NOT NULL DEFAULT 'Custom',
@@ -57,7 +70,10 @@ CREATE TABLE IF NOT EXISTS payment_methods (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Deposits
+-- =========================================================
+-- 5. DEPOSITS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS deposit_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -83,7 +99,10 @@ ON deposit_requests(transaction_id COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS idx_deposit_user_status
 ON deposit_requests(user_id, status, created_at DESC);
 
--- Withdrawals
+-- =========================================================
+-- 6. WITHDRAWALS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS withdrawal_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -102,7 +121,10 @@ CREATE TABLE IF NOT EXISTS withdrawal_requests (
 CREATE INDEX IF NOT EXISTS idx_withdrawal_user_status
 ON withdrawal_requests(user_id, status, created_at DESC);
 
--- Results and draw settings
+-- =========================================================
+-- 7. RESULTS AND DRAW SETTINGS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS demo_results (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   game_name TEXT NOT NULL,
@@ -132,7 +154,10 @@ CREATE TABLE IF NOT EXISTS draw_settings (
 INSERT OR IGNORE INTO draw_settings(id, draw_number)
 VALUES(1, '');
 
--- Demo bets
+-- =========================================================
+-- 8. DEMO BETS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS demo_bets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -151,7 +176,10 @@ ON demo_bets(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_demo_bets_draw
 ON demo_bets(draw_date, status);
 
--- 3 UP
+-- =========================================================
+-- 9. 3 UP
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS demo_3up_settings (
   id INTEGER PRIMARY KEY CHECK(id = 1),
   discount_percent INTEGER NOT NULL DEFAULT 0,
@@ -180,7 +208,10 @@ CREATE TABLE IF NOT EXISTS demo_3up_bets (
 CREATE INDEX IF NOT EXISTS idx_3up_user
 ON demo_3up_bets(user_id, created_at DESC);
 
--- 6 UP
+-- =========================================================
+-- 10. 6 UP
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS demo_6up_settings (
   id INTEGER PRIMARY KEY CHECK(id = 1),
   discount_percent INTEGER NOT NULL DEFAULT 0,
@@ -209,7 +240,10 @@ CREATE TABLE IF NOT EXISTS demo_6up_bets (
 CREATE INDEX IF NOT EXISTS idx_6up_user
 ON demo_6up_bets(user_id, created_at DESC);
 
--- Millionaire
+-- =========================================================
+-- 11. MILLIONAIRE
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS millionaire_draws (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   draw_date TEXT NOT NULL UNIQUE,
@@ -235,7 +269,10 @@ CREATE TABLE IF NOT EXISTS millionaire_bets (
 CREATE INDEX IF NOT EXISTS idx_millionaire_user
 ON millionaire_bets(user_id, created_at DESC);
 
--- Verification
+-- =========================================================
+-- 12. VERIFICATION
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS user_verifications (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
@@ -258,7 +295,10 @@ CREATE TABLE IF NOT EXISTS moderator_permissions (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Affiliate
+-- =========================================================
+-- 13. AFFILIATE
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS affiliate_commissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   affiliate_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -282,7 +322,10 @@ CREATE TABLE IF NOT EXISTS affiliate_loss_commissions (
   UNIQUE(source_table, source_bet_id)
 );
 
--- Audit logs used by Worker
+-- =========================================================
+-- 14. AUDIT LOGS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS audit_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   actor_id TEXT REFERENCES users(id) ON DELETE SET NULL,
@@ -295,7 +338,10 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created
 ON audit_logs(created_at DESC);
 
--- Support
+-- =========================================================
+-- 15. SUPPORT
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS support_conversations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -322,7 +368,10 @@ CREATE TABLE IF NOT EXISTS support_messages (
 CREATE INDEX IF NOT EXISTS idx_support_messages
 ON support_messages(conversation_id, created_at, id);
 
--- Sub-Admin accounts and ledgers
+-- =========================================================
+-- 16. SUB-ADMIN ACCOUNTS AND LEDGERS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS subadmin_accounts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   main_server_id TEXT NOT NULL UNIQUE,
@@ -438,7 +487,10 @@ CREATE TABLE IF NOT EXISTS subadmin_support_messages (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Admin messages and live events
+-- =========================================================
+-- 17. ADMIN MESSAGES AND LIVE EVENTS
+-- =========================================================
+
 CREATE TABLE IF NOT EXISTS admin_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   text TEXT NOT NULL,
@@ -457,6 +509,431 @@ CREATE TABLE IF NOT EXISTS admin_live_events (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Mark complete after successful execution.
+-- =========================================================
+-- 18. SUB-ADMIN OWNERSHIP INDEXES
+-- =========================================================
+
+CREATE INDEX IF NOT EXISTS idx_subadmin_customer_owner
+ON subadmin_customer_accounts(subadmin_id, customer_id);
+
+CREATE INDEX IF NOT EXISTS idx_subadmin_deposits_owner
+ON subadmin_deposits(subadmin_id, user_id, status);
+
+CREATE INDEX IF NOT EXISTS idx_subadmin_withdrawals_owner
+ON subadmin_withdrawals(subadmin_id, user_id, status);
+
+CREATE INDEX IF NOT EXISTS idx_subadmin_user_transactions_owner
+ON subadmin_user_transactions(subadmin_id, user_id);
+
+CREATE INDEX IF NOT EXISTS idx_subadmin_support_owner
+ON subadmin_support_conversations(subadmin_id, user_id);
+
+-- =========================================================
+-- 19. CUSTOMER ACCOUNT OWNERSHIP TRIGGERS
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_customer_insert
+BEFORE INSERT ON subadmin_customer_accounts
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin account')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.customer_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer does not belong to this Sub-Admin')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_customer_update
+BEFORE UPDATE ON subadmin_customer_accounts
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin account')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.customer_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer does not belong to this Sub-Admin')
+  END;
+END;
+
+-- =========================================================
+-- 20. PAYMENT METHOD OWNERSHIP
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_payment_method_insert
+BEFORE INSERT ON subadmin_payment_methods
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin payment method owner')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_payment_method_update
+BEFORE UPDATE ON subadmin_payment_methods
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin payment method owner')
+  END;
+END;
+
+-- =========================================================
+-- 21. DEPOSIT OWNERSHIP
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_deposit_insert
+BEFORE INSERT ON subadmin_deposits
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+
+  SELECT CASE
+    WHEN NEW.payment_method_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM subadmin_payment_methods
+        WHERE id = NEW.payment_method_id
+          AND subadmin_id = NEW.subadmin_id
+      )
+    THEN RAISE(ABORT, 'Payment method belongs to another Sub-Admin')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_deposit_update
+BEFORE UPDATE ON subadmin_deposits
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+
+  SELECT CASE
+    WHEN NEW.payment_method_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM subadmin_payment_methods
+        WHERE id = NEW.payment_method_id
+          AND subadmin_id = NEW.subadmin_id
+      )
+    THEN RAISE(ABORT, 'Payment method belongs to another Sub-Admin')
+  END;
+END;
+
+-- =========================================================
+-- 22. WITHDRAWAL OWNERSHIP
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_withdrawal_insert
+BEFORE INSERT ON subadmin_withdrawals
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_withdrawal_update
+BEFORE UPDATE ON subadmin_withdrawals
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+-- =========================================================
+-- 23. CUSTOMER POINT TRANSFER OWNERSHIP
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_customer_transfer_insert
+BEFORE INSERT ON subadmin_customer_point_transfers
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.customer_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_customer_transfer_update
+BEFORE UPDATE ON subadmin_customer_point_transfers
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.customer_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+-- =========================================================
+-- 24. USER TRANSACTION OWNERSHIP
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_user_transaction_insert
+BEFORE INSERT ON subadmin_user_transactions
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_user_transaction_update
+BEFORE UPDATE ON subadmin_user_transactions
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+-- =========================================================
+-- 25. SUB-ADMIN SUPPORT CONVERSATION OWNERSHIP
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_support_insert
+BEFORE INSERT ON subadmin_support_conversations
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_support_update
+BEFORE UPDATE ON subadmin_support_conversations
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.subadmin_id AND role = 'subadmin'
+    )
+    THEN RAISE(ABORT, 'Invalid Sub-Admin')
+  END;
+
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM users
+      WHERE id = NEW.user_id
+        AND role = 'user'
+        AND subadmin_owner_id = NEW.subadmin_id
+    )
+    THEN RAISE(ABORT, 'Customer ownership mismatch')
+  END;
+END;
+
+-- =========================================================
+-- 26. SUB-ADMIN SUPPORT MESSAGE OWNERSHIP
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_support_message_insert
+BEFORE INSERT ON subadmin_support_messages
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1
+      FROM subadmin_support_conversations c
+      JOIN users u ON u.id = c.user_id
+      JOIN users s ON s.id = c.subadmin_id
+      WHERE c.id = NEW.conversation_id
+        AND s.role = 'subadmin'
+        AND u.role = 'user'
+        AND u.subadmin_owner_id = c.subadmin_id
+        AND (
+          (NEW.sender_role = 'customer' AND NEW.sender_id = c.user_id)
+          OR
+          (NEW.sender_role = 'subadmin' AND NEW.sender_id = c.subadmin_id)
+        )
+    )
+    THEN RAISE(ABORT, 'Invalid support message ownership')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_subadmin_support_message_update
+BEFORE UPDATE ON subadmin_support_messages
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1
+      FROM subadmin_support_conversations c
+      JOIN users u ON u.id = c.user_id
+      JOIN users s ON s.id = c.subadmin_id
+      WHERE c.id = NEW.conversation_id
+        AND s.role = 'subadmin'
+        AND u.role = 'user'
+        AND u.subadmin_owner_id = c.subadmin_id
+        AND (
+          (NEW.sender_role = 'customer' AND NEW.sender_id = c.user_id)
+          OR
+          (NEW.sender_role = 'subadmin' AND NEW.sender_id = c.subadmin_id)
+        )
+    )
+    THEN RAISE(ABORT, 'Invalid support message ownership')
+  END;
+END;
+
+-- =========================================================
+-- 27. PREVENT CUSTOMER OWNER CHANGES WITH LINKED RECORDS
+-- =========================================================
+
+CREATE TRIGGER IF NOT EXISTS trg_prevent_customer_owner_change
+BEFORE UPDATE OF subadmin_owner_id ON users
+WHEN OLD.subadmin_owner_id IS NOT NEW.subadmin_owner_id
+BEGIN
+  SELECT CASE
+    WHEN EXISTS (
+      SELECT 1 FROM subadmin_customer_accounts
+      WHERE customer_id = OLD.id
+    )
+    THEN RAISE(ABORT, 'Remove customer account link before changing owner')
+  END;
+END;
+
+-- =========================================================
+-- 28. MARK MIGRATION COMPLETE
+-- =========================================================
+
 INSERT INTO schema_migrations(version)
 VALUES ('0004_restore_app_schema');
