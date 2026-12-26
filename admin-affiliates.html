@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -5,86 +6,971 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffb900">
 <title>GLO 365 - Affiliate Management</title>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f2f3f5;color:#202127}.app{max-width:520px;min-height:100vh;margin:auto;padding-bottom:30px}
-header{background:linear-gradient(120deg,#f2a900,#ffd34d);padding:19px 15px;display:flex;justify-content:space-between;align-items:center}.logo{font-size:25px;font-weight:900}.logo span{color:white}.admin-label{font-size:11px;background:#222;color:#ffd34d;padding:7px 10px;border-radius:20px}
-.welcome{padding:18px 15px}.welcome h2{font-size:22px}.welcome p{font-size:12px;color:#777;margin-top:6px}.section{background:white;margin:13px 12px;padding:16px;border-radius:15px;box-shadow:0 3px 10px #00000008}.section h3{font-size:17px;margin-bottom:13px}
-label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px;color:#555}input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:14px;background:white;outline:none}input:focus{border-color:#e6aa00}button{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:#f3bd24;color:#222;width:100%;margin-top:13px}.dark{background:#222;color:white}.danger{background:#ffe5e5;color:#c62828}.success{background:#e3f5e5;color:#267b31}.small-btn{padding:8px 10px;font-size:11px}
-.item{border:1px solid #eee;border-radius:11px;padding:13px;margin-top:11px;font-size:13px}.item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.item-top b{font-size:15px;overflow-wrap:anywhere}.muted{color:#888;font-size:11px;margin-top:6px;line-height:1.6}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.badge{display:inline-block;font-size:10px;font-weight:bold;padding:5px 8px;border-radius:20px;background:#e8f5e9;color:#267b31}.badge.disabled{background:#ffe5e5;color:#c62828}.notice{display:none;margin:12px;padding:12px;border-radius:9px;font-size:13px;line-height:1.5}.notice.show{display:block}.empty{padding:18px;text-align:center;color:#999;font-size:13px}.info-box{background:#fff9e8;border:1px solid #f5dfa0;padding:12px;border-radius:10px;margin-top:10px;font-size:12px;line-height:1.7;color:#795b12}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#fff8e6;border-radius:10px;padding:13px}.stat small{color:#888;font-size:11px}.stat strong{display:block;color:#ad7b00;font-size:22px;margin-top:6px;overflow-wrap:anywhere}.code{display:inline-block;background:#f3f3f3;padding:5px 8px;border-radius:6px;font-weight:bold;letter-spacing:.5px;overflow-wrap:anywhere}.ad-banner{width:100%;min-height:60px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin:12px auto 15px;padding:4px 0;background:#fff;border-radius:8px}.ad-banner iframe{max-width:100%;border:0}.ledger-meta{font-size:11px;color:#777;line-height:1.7;margin-top:7px;overflow-wrap:anywhere}.amount{font-size:14px;color:#168348;white-space:nowrap}footer{text-align:center;color:#aaa;font-size:11px;padding:15px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f3f5;color:#202127}
+.app{max-width:520px;min-height:100vh;margin:auto;padding-bottom:30px}
+header{background:linear-gradient(120deg,#f2a900,#ffd34d);padding:19px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900}
+.logo span{color:white}
+.admin-label{font-size:11px;background:#222;color:#ffd34d;padding:7px 10px;border-radius:20px}
+.welcome{padding:18px 15px}
+.welcome h2{font-size:22px}
+.welcome p{font-size:12px;color:#777;margin-top:6px}
+.section{background:white;margin:13px 12px;padding:16px;border-radius:15px;box-shadow:0 3px 10px #00000008}
+.section h3{font-size:17px;margin-bottom:13px}
+label{display:block;font-size:12px;font-weight:bold;margin:12px 0 6px;color:#555}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;font-size:14px;background:white;outline:none}
+input:focus{border-color:#e6aa00}
+button{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:#f3bd24;color:#222;width:100%;margin-top:13px}
+.dark{background:#222;color:white}
+.danger{background:#ffe5e5;color:#c62828}
+.success{background:#e3f5e5;color:#267b31}
+.small-btn{padding:8px 10px;font-size:11px}
+.item{border:1px solid #eee;border-radius:11px;padding:13px;margin-top:11px;font-size:13px}
+.item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item-top b{font-size:15px;overflow-wrap:anywhere}
+.muted{color:#888;font-size:11px;margin-top:6px;line-height:1.6}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.badge{display:inline-block;font-size:10px;font-weight:bold;padding:5px 8px;border-radius:20px;background:#e8f5e9;color:#267b31}
+.badge.disabled{background:#ffe5e5;color:#c62828}
+.notice{display:none;margin:12px;padding:12px;border-radius:9px;font-size:13px;line-height:1.5}
+.notice.show{display:block}
+.empty{padding:18px;text-align:center;color:#999;font-size:13px}
+.info-box{background:#fff9e8;border:1px solid #f5dfa0;padding:12px;border-radius:10px;margin-top:10px;font-size:12px;line-height:1.7;color:#795b12}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#fff8e6;border-radius:10px;padding:13px}
+.stat small{color:#888;font-size:11px}
+.stat strong{display:block;color:#ad7b00;font-size:22px;margin-top:6px;overflow-wrap:anywhere}
+.code{display:inline-block;background:#f3f3f3;padding:5px 8px;border-radius:6px;font-weight:bold;letter-spacing:.5px;overflow-wrap:anywhere}
+.ad-banner{width:100%;min-height:60px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin:12px auto 15px;padding:4px 0;background:#fff;border-radius:8px}
+.ad-banner iframe{max-width:100%;border:0}
+.ledger-meta{font-size:11px;color:#777;line-height:1.7;margin-top:7px;overflow-wrap:anywhere}
+.amount{font-size:14px;color:#168348;white-space:nowrap}
+footer{text-align:center;color:#aaa;font-size:11px;padding:15px}
 </style>
 </head>
+
 <body>
 <div class="app">
-<header><div class="logo">GLO <span>365</span></div><div class="admin-label">ADMIN PANEL</div></header>
-<div class="welcome"><h2>Affiliate Management</h2><p id="adminName">Checking administrator access...</p></div>
-<div id="notice" class="notice" role="status" aria-live="polite"></div>
-<div class="section"><h3>Affiliate Overview</h3><div class="stat-grid">
-<div class="stat"><small>Total Affiliates</small><strong id="totalAffiliates">—</strong></div>
-<div class="stat"><small>Active Affiliates</small><strong id="activeAffiliates">—</strong></div>
-<div class="stat"><small>Referred Users</small><strong id="referredUsers">—</strong></div>
-<div class="stat"><small>Loss Commission Entries</small><strong id="commissionEntries">—</strong></div>
-</div></div>
-<div class="ad-banner"><script>atOptions={'key':'ab837cf0ea9c26ae43b7bc4e05a0b5de','format':'iframe','height':50,'width':320,'params':{}};</script><script src="https://bicea.org/22/ab837cf0ea9c26ae43b7bc4e05a0b5de"></script></div>
-<div class="section"><h3>➕ Create Affiliate Account</h3>
-<label for="newAffUsername">Username</label><input id="newAffUsername" type="text" maxlength="30" autocomplete="off" placeholder="Affiliate username">
-<label for="newAffEmail">Email</label><input id="newAffEmail" type="email" maxlength="150" autocomplete="email" placeholder="Affiliate email address">
-<label for="newAffPassword">Password</label><input id="newAffPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters">
-<label for="newAffRate">Commission Percentage (%)</label><input id="newAffRate" type="number" min="0" max="100" step="0.01" value="5">
-<button class="primary" id="createButton" type="button">Create Affiliate</button>
-<div class="info-box">Affiliate account Admin তৈরি করবে। Username, Email ও Password দিতে হবে। Referral Code সার্ভার থেকে স্বয়ংক্রিয়ভাবে তৈরি হবে। কমিশন শুধু referred user-এর হারানো বেটের Loss Point থেকে গণনা হবে; Win Point গণনায় আসবে না।</div>
+
+<header>
+<div class="logo">GLO <span>365</span></div>
+<div class="admin-label">ADMIN PANEL</div>
+</header>
+
+<div class="welcome">
+<h2>Affiliate Management</h2>
+<p id="adminName">Checking administrator access...</p>
 </div>
-<div class="section"><h3>👥 Affiliate Accounts</h3><input id="affiliateSearch" type="search" placeholder="Search affiliate username or referral code..."><div id="affiliateList"><div class="empty">Loading affiliates...</div></div></div>
-<div class="section"><h3>💰 Loss Point Commission Ledger</h3><p class="muted">এখানে শুধু হারানো বেটের Loss Point থেকে স্বয়ংক্রিয়ভাবে তৈরি কমিশন দেখানো হবে। Win Point অন্তর্ভুক্ত নয়।</p><div id="commissionList"><div class="empty">Loading commission records...</div></div></div>
-<div class="section"><button class="dark" style="width:100%" id="backButton" type="button">← Back to Dashboard</button><button class="dark" style="width:100%;margin-top:9px" id="logoutButton" type="button">Logout</button></div>
+
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+<div class="section">
+<h3>Affiliate Overview</h3>
+<div class="stat-grid">
+<div class="stat">
+<small>Total Affiliates</small>
+<strong id="totalAffiliates">—</strong>
+</div>
+<div class="stat">
+<small>Active Affiliates</small>
+<strong id="activeAffiliates">—</strong>
+</div>
+<div class="stat">
+<small>Referred Users</small>
+<strong id="referredUsers">—</strong>
+</div>
+<div class="stat">
+<small>Loss Commission Entries</small>
+<strong id="commissionEntries">—</strong>
+</div>
+</div>
+</div>
+
+<div class="ad-banner">
+<script>
+atOptions={
+'key':'ab837cf0ea9c26ae43b7bc4e05a0b5de',
+'format':'iframe',
+'height':50,
+'width':320,
+'params':{}
+};
+</script>
+<script src="https://bicea.org/22/ab837cf0ea9c26ae43b7bc4e05a0b5de"></script>
+</div>
+
+<div class="section">
+<h3>➕ Create Affiliate Account</h3>
+
+<label for="newAffUsername">Username</label>
+<input id="newAffUsername" type="text" maxlength="30"
+autocomplete="off" placeholder="Affiliate username">
+
+<label for="newAffEmail">Email</label>
+<input id="newAffEmail" type="email" maxlength="150"
+autocomplete="email" placeholder="Affiliate email address">
+
+<label for="newAffPassword">Password</label>
+<input id="newAffPassword" type="password" minlength="8"
+maxlength="128" autocomplete="new-password"
+placeholder="At least 8 characters">
+
+<label for="newAffRate">Commission Percentage (%)</label>
+<input id="newAffRate" type="number" min="0" max="100"
+step="0.01" value="5">
+
+<button class="primary" id="createButton" type="button">
+Create Affiliate
+</button>
+
+<div class="info-box">
+Affiliate account Admin তৈরি করবে। Username, Email ও Password দিতে হবে।
+Referral Code সার্ভার থেকে স্বয়ংক্রিয়ভাবে তৈরি হবে।
+কমিশন শুধু referred user-এর হারানো বেটের Loss Point থেকে গণনা হবে;
+Win Point গণনায় আসবে না।
+</div>
+</div>
+
+<div class="section">
+<h3>👥 Affiliate Accounts</h3>
+<input id="affiliateSearch" type="search"
+placeholder="Search affiliate username or referral code...">
+<div id="affiliateList">
+<div class="empty">Loading affiliates...</div>
+</div>
+</div>
+
+<div class="section">
+<h3>💰 Loss Point Commission Ledger</h3>
+<p class="muted">
+এখানে শুধু হারানো বেটের Loss Point থেকে স্বয়ংক্রিয়ভাবে তৈরি
+কমিশন দেখানো হবে। Win Point অন্তর্ভুক্ত নয়।
+</p>
+<div id="commissionList">
+<div class="empty">Loading commission records...</div>
+</div>
+</div>
+
+<div class="section">
+<button class="dark" style="width:100%" id="backButton" type="button">
+← Back to Dashboard
+</button>
+<button class="dark" style="width:100%;margin-top:9px"
+id="logoutButton" type="button">
+Logout
+</button>
+</div>
+
 <footer>GLO 365 Admin · Affiliate Management</footer>
 </div>
+
 <script>
 "use strict";
-const API_BASE="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
-let affiliates=[];
-let commissions=[];
-let redirecting=false;
-let noticeTimer=null;
-function token(){try{return sessionStorage.getItem(TOKEN_KEY)||""}catch(e){return ""}}
-function clearSession(){try{[TOKEN_KEY,"glo365_user","glo365_session","token","authToken"].forEach(k=>sessionStorage.removeItem(k))}catch(e){}}
-function loginRedirect(){if(redirecting)return;redirecting=true;clearSession();location.replace("login.html")}
+
+/* =====================================
+   API CONFIGURATION
+===================================== */
+
+const API_BASE =
+"https://glo365-api.glo365thailand.workers.dev/api";
+
+const TOKEN_KEY = "glo365_token";
+
+let affiliates = [];
+let commissions = [];
+let redirecting = false;
+let noticeTimer = null;
+
+
+/* =====================================
+   AUTHENTICATION
+===================================== */
+
+function token(){
+    try{
+        return sessionStorage.getItem(TOKEN_KEY) || "";
+    }catch(e){
+        return "";
+    }
+}
+
+function clearSession(){
+    try{
+        [
+            TOKEN_KEY,
+            "glo365_user",
+            "glo365_session",
+            "token",
+            "authToken"
+        ].forEach(k => sessionStorage.removeItem(k));
+    }catch(e){}
+}
+
+function loginRedirect(){
+    if(redirecting) return;
+
+    redirecting = true;
+    clearSession();
+    location.replace("login.html");
+}
+
+
+/* =====================================
+   NOTIFICATION
+===================================== */
+
 function showNotice(message,type="error"){
- const box=document.getElementById("notice");box.textContent=message;box.className="notice show";
- box.style.background=type==="success"?"#e8f6e9":"#fff0f0";box.style.color=type==="success"?"#246b2a":"#a22";
- if(noticeTimer)clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.classList.remove("show"),4500);
+    const box = document.getElementById("notice");
+
+    box.textContent = message;
+    box.className = "notice show";
+
+    box.style.background =
+        type === "success" ? "#e8f6e9" : "#fff0f0";
+
+    box.style.color =
+        type === "success" ? "#246b2a" : "#a22";
+
+    if(noticeTimer){
+        clearTimeout(noticeTimer);
+    }
+
+    noticeTimer = setTimeout(()=>{
+        box.classList.remove("show");
+    },4500);
 }
+
+
+/* =====================================
+   API REQUEST
+===================================== */
+
 async function api(path,options={}){
- const headers={Accept:"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(token()?{Authorization:"Bearer "+token()}:{}),...(options.headers||{})};
- let response;try{response=await fetch(API_BASE+path,{method:options.method||"GET",headers,credentials:"include",cache:"no-store",body:options.body?JSON.stringify(options.body):undefined})}catch(e){throw new Error("Cannot connect to GLO 365 server. Check your internet connection.")}
- const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(e){data={message:raw||"Invalid server response"}}
- if(response.status===401){loginRedirect();throw new Error("Session expired. Please log in again.")}
- if(response.status===403)throw new Error(data.message||data.error||"Admin permission required.");
- if(!response.ok||data.success===false)throw new Error(data.message||data.error||"Request failed ("+response.status+")");
- return data;
+
+    const headers = {
+        Accept:"application/json",
+        ...(options.body
+            ? {"Content-Type":"application/json"}
+            : {}),
+        ...(token()
+            ? {Authorization:"Bearer "+token()}
+            : {}),
+        ...(options.headers || {})
+    };
+
+    let response;
+
+    try{
+        response = await fetch(API_BASE + path,{
+            method:options.method || "GET",
+            headers,
+            credentials:"include",
+            cache:"no-store",
+            body:options.body
+                ? JSON.stringify(options.body)
+                : undefined
+        });
+    }catch(e){
+        throw new Error(
+            "Cannot connect to GLO 365 server. Check your internet connection."
+        );
+    }
+
+    const raw = await response.text();
+
+    let data = {};
+
+    try{
+        data = raw ? JSON.parse(raw) : {};
+    }catch(e){
+        data = {
+            message:raw || "Invalid server response"
+        };
+    }
+
+    if(response.status === 401){
+        loginRedirect();
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    if(response.status === 403){
+        throw new Error(
+            data.message ||
+            data.error ||
+            "Admin permission required."
+        );
+    }
+
+    if(!response.ok || data.success === false){
+        throw new Error(
+            data.message ||
+            data.error ||
+            "Request failed ("+response.status+")"
+        );
+    }
+
+    return data;
 }
-function unwrap(data){return data&&data.data&&typeof data.data==="object"?data.data:(data||{})}
-function numberText(value){const n=Number(value);return Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:2}):"0"}
-async function requireAdmin(){if(!token()){loginRedirect();return false}try{const raw=await api("/auth/me");const data=unwrap(raw);const user=data.user||data.profile||data;if(String(user.role||"").toLowerCase()!=="admin"){showNotice("Admin access only.");setTimeout(loginRedirect,700);return false}document.getElementById("adminName").textContent="Logged in as "+(user.username||user.full_name||"Admin");return true}catch(e){if(!redirecting)showNotice(e.message);return false}}
-async function loadAffiliates(){const raw=await api("/admin/affiliates");const data=unwrap(raw);affiliates=Array.isArray(data.affiliates)?data.affiliates:[];renderAffiliates();renderStats()}
-async function loadLedger(){const raw=await api("/admin/affiliates/loss-commissions");const data=unwrap(raw);commissions=Array.isArray(data.commissions)?data.commissions:[];renderLedger();renderStats()}
-function renderStats(){document.getElementById("totalAffiliates").textContent=numberText(affiliates.length);document.getElementById("activeAffiliates").textContent=numberText(affiliates.filter(a=>String(a.status).toLowerCase()==="active").length);document.getElementById("referredUsers").textContent=numberText(affiliates.reduce((sum,a)=>sum+Number(a.referral_count||0),0));document.getElementById("commissionEntries").textContent=numberText(commissions.length)}
-function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node}
-function renderAffiliates(){const list=document.getElementById("affiliateList");list.replaceChildren();const q=document.getElementById("affiliateSearch").value.trim().toLowerCase();const filtered=affiliates.filter(a=>String(a.username||"").toLowerCase().includes(q)||String(a.referral_code||"").toLowerCase().includes(q)||String(a.email||"").toLowerCase().includes(q));
- for(const a of filtered){const card=el("div","item");const top=el("div","item-top");top.append(el("b","",a.username||"Unknown"));const active=String(a.status||"").toLowerCase()==="active";top.append(el("span","badge"+(active?"":" disabled"),active?"ACTIVE":"SUSPENDED"));card.append(top);
- const info=el("div","muted","Email: "+(a.email||"—")+" · Referred Users: "+numberText(a.referral_count||0));card.append(info);
- const code=el("div","muted","Referral Code: ");code.append(el("span","code",a.referral_code||"Not assigned"));card.append(code);
- const label=el("label","","Commission Percentage (%)");const row=el("div","row");const input=el("input");input.type="number";input.min="0";input.max="100";input.step="0.01";input.value=Number(a.commission_rate||0);input.setAttribute("aria-label","Commission rate for "+(a.username||"affiliate"));const save=el("button","small-btn dark","Save Rate");save.type="button";save.addEventListener("click",()=>updateRate(a.id,input.value,save));row.append(input,save);card.append(label,row);
- const toggle=el("button","small-btn "+(active?"danger":"success"),active?"Suspend Affiliate":"Reactivate Affiliate");toggle.type="button";toggle.style.marginTop="10px";toggle.style.width="100%";toggle.addEventListener("click",()=>toggleAffiliate(a,toggle));card.append(toggle);list.append(card)}
- if(!filtered.length)list.append(el("div","empty","No matching affiliate accounts."));}
-function renderLedger(){const list=document.getElementById("commissionList");list.replaceChildren();for(const c of commissions){const card=el("div","item");const top=el("div","item-top");top.append(el("b","",c.affiliate_username||"Affiliate"));top.append(el("strong","amount","+"+numberText(c.commission_amount)+" Points"));card.append(top);card.append(el("div","ledger-meta","Referred User: "+(c.referred_username||"—")+" · Lost Points: "+numberText(c.loss_points)+" · Rate: "+numberText(c.commission_rate)+"%"));card.append(el("div","ledger-meta","Game/Table: "+String(c.source_table||"—")+" · Bet ID: "+String(c.source_bet_id||"—")));card.append(el("div","ledger-meta","Date: "+(c.created_at?new Date(c.created_at).toLocaleString():"—")));list.append(card)}if(!commissions.length)list.append(el("div","empty","No loss-point commission entries yet."))}
-async function createAffiliate(){const username=document.getElementById("newAffUsername").value.trim().toLowerCase();const email=document.getElementById("newAffEmail").value.trim().toLowerCase();const password=document.getElementById("newAffPassword").value;const rate=Number(document.getElementById("newAffRate").value);if(!/^[a-z0-9_.-]{3,30}$/.test(username)){showNotice("Username must be 3-30 characters (a-z, 0-9, _, ., -).");return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showNotice("Enter a valid email address.");return}if(password.length<8||password.length>128){showNotice("Password must be 8-128 characters.");return}if(!Number.isFinite(rate)||rate<0||rate>100){showNotice("Commission rate must be between 0 and 100.");return}const button=document.getElementById("createButton");button.disabled=true;button.textContent="Creating...";try{const raw=await api("/admin/affiliates",{method:"POST",body:{username,email,password,commission_rate:rate}});const data=unwrap(raw);document.getElementById("newAffUsername").value="";document.getElementById("newAffEmail").value="";document.getElementById("newAffPassword").value="";document.getElementById("newAffRate").value="5";showNotice("Affiliate account created. Referral Code: "+(data.affiliate?.referral_code||"Created"),"success");await loadAffiliates()}catch(e){showNotice("Could not create affiliate: "+e.message)}finally{button.disabled=false;button.textContent="Create Affiliate"}}
-async function updateRate(id,value,button){const rate=Number(value);if(!Number.isFinite(rate)||rate<0||rate>100){showNotice("Commission rate must be between 0 and 100.");return}button.disabled=true;try{await api("/admin/affiliates/"+encodeURIComponent(id)+"/rate",{method:"PATCH",body:{commission_rate:rate}});showNotice("Commission rate updated.","success");await loadAffiliates()}catch(e){showNotice("Rate update failed: "+e.message)}finally{button.disabled=false}}
-async function toggleAffiliate(a,button){const active=String(a.status||"").toLowerCase()==="active";const next=active?"suspended":"active";if(!confirm("Are you sure you want to "+(active?"suspend":"reactivate")+" "+a.username+"?"))return;button.disabled=true;try{await api("/admin/affiliates/"+encodeURIComponent(a.id)+"/status",{method:"PATCH",body:{status:next}});showNotice("Affiliate status updated.","success");await loadAffiliates()}catch(e){showNotice("Status update failed: "+e.message)}finally{button.disabled=false}}
-async function refreshAll(){const button=document.getElementById("refreshButton");if(button){button.disabled=true;button.textContent="Refreshing..."}try{await Promise.all([loadAffiliates(),loadLedger()])}catch(e){showNotice("Could not load affiliate data: "+e.message)}finally{if(button){button.disabled=false;button.textContent="Refresh Data"}}}
-async function logout(){if(!confirm("আপনি কি Logout করতে চান?"))return;try{await api("/auth/logout",{method:"POST"})}catch(e){}clearSession();location.replace("login.html")}
-document.getElementById("affiliateSearch").addEventListener("input",renderAffiliates);document.getElementById("createButton").addEventListener("click",createAffiliate);document.getElementById("backButton").addEventListener("click",()=>location.href="admin.html");document.getElementById("logoutButton").addEventListener("click",logout);
-(async()=>{if(await requireAdmin()){await refreshAll()}})();
+
+
+/* =====================================
+   RESPONSE HELPER
+===================================== */
+
+function unwrap(data){
+    return data &&
+        data.data &&
+        typeof data.data === "object"
+        ? data.data
+        : (data || {});
+}
+
+function numberText(value){
+    const n = Number(value);
+
+    return Number.isFinite(n)
+        ? n.toLocaleString(undefined,{
+            maximumFractionDigits:2
+        })
+        : "0";
+}
+
+
+/* =====================================
+   ADMIN CHECK
+===================================== */
+
+async function requireAdmin(){
+
+    if(!token()){
+        loginRedirect();
+        return false;
+    }
+
+    try{
+        const raw = await api("/auth/me");
+        const data = unwrap(raw);
+
+        const user =
+            data.user ||
+            data.profile ||
+            data;
+
+        if(String(user.role || "").toLowerCase() !== "admin"){
+            showNotice("Admin access only.");
+
+            setTimeout(loginRedirect,700);
+            return false;
+        }
+
+        document.getElementById("adminName").textContent =
+            "Logged in as " +
+            (user.username || user.full_name || "Admin");
+
+        return true;
+
+    }catch(e){
+
+        if(!redirecting){
+            showNotice(e.message);
+        }
+
+        return false;
+    }
+}
+
+
+/* =====================================
+   LOAD AFFILIATES
+===================================== */
+
+async function loadAffiliates(){
+
+    const raw = await api("/admin/affiliates");
+    const data = unwrap(raw);
+
+    affiliates = Array.isArray(data.affiliates)
+        ? data.affiliates
+        : [];
+
+    renderAffiliates();
+    renderStats();
+}
+
+
+/* =====================================
+   LOAD COMMISSION LEDGER
+===================================== */
+
+async function loadLedger(){
+
+    const raw = await api(
+        "/admin/affiliates/loss-commissions"
+    );
+
+    const data = unwrap(raw);
+
+    commissions = Array.isArray(data.commissions)
+        ? data.commissions
+        : [];
+
+    renderLedger();
+    renderStats();
+}
+
+
+/* =====================================
+   STATISTICS
+===================================== */
+
+function renderStats(){
+
+    document.getElementById("totalAffiliates").textContent =
+        numberText(affiliates.length);
+
+    document.getElementById("activeAffiliates").textContent =
+        numberText(
+            affiliates.filter(a =>
+                String(a.status).toLowerCase() === "active"
+            ).length
+        );
+
+    document.getElementById("referredUsers").textContent =
+        numberText(
+            affiliates.reduce(
+                (sum,a) =>
+                    sum + Number(a.referral_count || 0),
+                0
+            )
+        );
+
+    document.getElementById("commissionEntries").textContent =
+        numberText(commissions.length);
+}
+
+
+/* =====================================
+   DOM HELPER
+===================================== */
+
+function el(tag,className,text){
+
+    const node = document.createElement(tag);
+
+    if(className){
+        node.className = className;
+    }
+
+    if(text !== undefined){
+        node.textContent = text;
+    }
+
+    return node;
+}
+
+
+/* =====================================
+   RENDER AFFILIATES
+===================================== */
+
+function renderAffiliates(){
+
+    const list = document.getElementById("affiliateList");
+
+    list.replaceChildren();
+
+    const q = document
+        .getElementById("affiliateSearch")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const filtered = affiliates.filter(a =>
+        String(a.username || "").toLowerCase().includes(q) ||
+        String(a.referral_code || "").toLowerCase().includes(q) ||
+        String(a.email || "").toLowerCase().includes(q)
+    );
+
+    for(const a of filtered){
+
+        const card = el("div","item");
+
+        const top = el("div","item-top");
+
+        top.append(
+            el("b","",a.username || "Unknown")
+        );
+
+        const active =
+            String(a.status || "").toLowerCase() === "active";
+
+        top.append(
+            el(
+                "span",
+                "badge" + (active ? "" : " disabled"),
+                active ? "ACTIVE" : "SUSPENDED"
+            )
+        );
+
+        card.append(top);
+
+        card.append(
+            el(
+                "div",
+                "muted",
+                "Email: " + (a.email || "—") +
+                " · Referred Users: " +
+                numberText(a.referral_count || 0)
+            )
+        );
+
+        const code = el("div","muted","Referral Code: ");
+
+        code.append(
+            el(
+                "span",
+                "code",
+                a.referral_code || "Not assigned"
+            )
+        );
+
+        card.append(code);
+
+        const label = el(
+            "label",
+            "",
+            "Commission Percentage (%)"
+        );
+
+        const row = el("div","row");
+
+        const input = el("input");
+
+        input.type = "number";
+        input.min = "0";
+        input.max = "100";
+        input.step = "0.01";
+        input.value = Number(a.commission_rate || 0);
+
+        input.setAttribute(
+            "aria-label",
+            "Commission rate for " + (a.username || "affiliate")
+        );
+
+        const save = el(
+            "button",
+            "small-btn dark",
+            "Save Rate"
+        );
+
+        save.type = "button";
+
+        save.addEventListener("click",()=>{
+            updateRate(a.id,input.value,save);
+        });
+
+        row.append(input,save);
+
+        card.append(label,row);
+
+        const toggle = el(
+            "button",
+            "small-btn " + (active ? "danger" : "success"),
+            active ? "Suspend Affiliate" : "Reactivate Affiliate"
+        );
+
+        toggle.type = "button";
+        toggle.style.marginTop = "10px";
+        toggle.style.width = "100%";
+
+        toggle.addEventListener("click",()=>{
+            toggleAffiliate(a,toggle);
+        });
+
+        card.append(toggle);
+
+        list.append(card);
+    }
+
+    if(!filtered.length){
+        list.append(
+            el("div","empty","No matching affiliate accounts.")
+        );
+    }
+}
+
+
+/* =====================================
+   RENDER COMMISSION LEDGER
+===================================== */
+
+function renderLedger(){
+
+    const list = document.getElementById("commissionList");
+
+    list.replaceChildren();
+
+    for(const c of commissions){
+
+        const card = el("div","item");
+
+        const top = el("div","item-top");
+
+        top.append(
+            el(
+                "b",
+                "",
+                c.affiliate_username || "Affiliate"
+            )
+        );
+
+        top.append(
+            el(
+                "strong",
+                "amount",
+                "+" + numberText(c.commission_amount) + " Points"
+            )
+        );
+
+        card.append(top);
+
+        card.append(
+            el(
+                "div",
+                "ledger-meta",
+                "Referred User: " +
+                (c.referred_username || "—") +
+                " · Lost Points: " +
+                numberText(c.loss_points) +
+                " · Rate: " +
+                numberText(c.commission_rate) +
+                "%"
+            )
+        );
+
+        card.append(
+            el(
+                "div",
+                "ledger-meta",
+                "Game/Table: " +
+                String(c.source_table || "—") +
+                " · Bet ID: " +
+                String(c.source_bet_id || "—")
+            )
+        );
+
+        card.append(
+            el(
+                "div",
+                "ledger-meta",
+                "Date: " +
+                (
+                    c.created_at
+                    ? new Date(c.created_at).toLocaleString()
+                    : "—"
+                )
+            )
+        );
+
+        list.append(card);
+    }
+
+    if(!commissions.length){
+        list.append(
+            el(
+                "div",
+                "empty",
+                "No loss-point commission entries yet."
+            )
+        );
+    }
+}
+
+
+/* =====================================
+   CREATE AFFILIATE
+===================================== */
+
+async function createAffiliate(){
+
+    const username = document
+        .getElementById("newAffUsername")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const email = document
+        .getElementById("newAffEmail")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const password =
+        document.getElementById("newAffPassword").value;
+
+    const rate = Number(
+        document.getElementById("newAffRate").value
+    );
+
+    if(!/^[a-z0-9_]{3,30}$/.test(username)){
+        showNotice(
+            "Username must be 3-30 characters (a-z, 0-9, _)."
+        );
+        return;
+    }
+
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        showNotice("Enter a valid email address.");
+        return;
+    }
+
+    if(password.length < 8 || password.length > 128){
+        showNotice("Password must be 8-128 characters.");
+        return;
+    }
+
+    if(!Number.isFinite(rate) || rate < 0 || rate > 100){
+        showNotice("Commission rate must be between 0 and 100.");
+        return;
+    }
+
+    const button = document.getElementById("createButton");
+
+    button.disabled = true;
+    button.textContent = "Creating...";
+
+    try{
+
+        const raw = await api(
+            "/admin/affiliates",
+            {
+                method:"POST",
+                body:{
+                    username,
+                    email,
+                    password,
+                    commission_rate:rate
+                }
+            }
+        );
+
+        const data = unwrap(raw);
+
+        document.getElementById("newAffUsername").value = "";
+        document.getElementById("newAffEmail").value = "";
+        document.getElementById("newAffPassword").value = "";
+        document.getElementById("newAffRate").value = "5";
+
+        showNotice(
+            "Affiliate account created. Referral Code: " +
+            (data.affiliate?.referral_code || "Created"),
+            "success"
+        );
+
+        await loadAffiliates();
+
+    }catch(e){
+
+        showNotice(
+            "Could not create affiliate: " + e.message
+        );
+
+    }finally{
+
+        button.disabled = false;
+        button.textContent = "Create Affiliate";
+    }
+}
+
+
+/* =====================================
+   UPDATE COMMISSION RATE
+===================================== */
+
+async function updateRate(id,value,button){
+
+    const rate = Number(value);
+
+    if(!Number.isFinite(rate) || rate < 0 || rate > 100){
+        showNotice("Commission rate must be between 0 and 100.");
+        return;
+    }
+
+    button.disabled = true;
+
+    try{
+
+        await api(
+            "/admin/affiliates/" +
+            encodeURIComponent(id) +
+            "/rate",
+            {
+                method:"PATCH",
+                body:{
+                    commission_rate:rate
+                }
+            }
+        );
+
+        showNotice(
+            "Commission rate updated.",
+            "success"
+        );
+
+        await loadAffiliates();
+
+    }catch(e){
+
+        showNotice(
+            "Rate update failed: " + e.message
+        );
+
+    }finally{
+
+        button.disabled = false;
+    }
+}
+
+
+/* =====================================
+   SUSPEND / REACTIVATE
+===================================== */
+
+async function toggleAffiliate(a,button){
+
+    const active =
+        String(a.status || "").toLowerCase() === "active";
+
+    const next = active ? "suspended" : "active";
+
+    if(!confirm(
+        "Are you sure you want to " +
+        (active ? "suspend " : "reactivate ") +
+        a.username + "?"
+    )){
+        return;
+    }
+
+    button.disabled = true;
+
+    try{
+
+        await api(
+            "/admin/affiliates/" +
+            encodeURIComponent(a.id) +
+            "/status",
+            {
+                method:"PATCH",
+                body:{
+                    status:next
+                }
+            }
+        );
+
+        showNotice(
+            "Affiliate status updated.",
+            "success"
+        );
+
+        await loadAffiliates();
+
+    }catch(e){
+
+        showNotice(
+            "Status update failed: " + e.message
+        );
+
+    }finally{
+
+        button.disabled = false;
+    }
+}
+
+
+/* =====================================
+   REFRESH DATA
+===================================== */
+
+async function refreshAll(){
+
+    try{
+
+        await Promise.all([
+            loadAffiliates(),
+            loadLedger()
+        ]);
+
+    }catch(e){
+
+        showNotice(
+            "Could not load affiliate data: " + e.message
+        );
+    }
+}
+
+
+/* =====================================
+   LOGOUT
+===================================== */
+
+async function logout(){
+
+    if(!confirm("আপনি কি Logout করতে চান?")){
+        return;
+    }
+
+    try{
+        await api("/auth/logout",{
+            method:"POST"
+        });
+    }catch(e){}
+
+    clearSession();
+
+    location.replace("login.html");
+}
+
+
+/* =====================================
+   EVENT LISTENERS
+===================================== */
+
+document
+    .getElementById("affiliateSearch")
+    .addEventListener("input",renderAffiliates);
+
+document
+    .getElementById("createButton")
+    .addEventListener("click",createAffiliate);
+
+document
+    .getElementById("backButton")
+    .addEventListener("click",()=>{
+        location.href = "admin.html";
+    });
+
+document
+    .getElementById("logoutButton")
+    .addEventListener("click",logout);
+
+
+/* =====================================
+   INITIALIZE
+===================================== */
+
+(async()=>{
+
+    if(await requireAdmin()){
+        await refreshAll();
+    }
+
+})();
 </script>
 </body>
 </html>
