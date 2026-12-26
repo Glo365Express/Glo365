@@ -19,14 +19,15 @@ header{background:linear-gradient(125deg,#2196e8,#087acb);padding:19px 16px;disp
 .page-heading{padding:24px 18px 17px}
 .page-heading h2{font-size:25px;font-weight:900}
 .page-heading p{font-size:12px;color:var(--muted);margin-top:7px}
-.wallet-card{margin:0 14px 18px;padding:22px 19px;border-radius:19px;background:linear-gradient(130deg,#123c60,#087acb);color:white;box-shadow:0 10px 25px #087acb20;position:relative;overflow:hidden}
-.wallet-card:after{content:"";position:absolute;width:150px;height:150px;right:-55px;top:-65px;border-radius:50%;background:#ffffff12}
+.wallet-card{margin:0 14px 18px;padding:22px 19px;border-radius:19px;background:linear-gradient(130deg,#123c60,#087acb);color:white;box-shadow:0 10px 25px #087acb20}
 .wallet-top{display:flex;justify-content:space-between;align-items:center}
 .wallet-label{font-size:13px;color:#e2f2ff}
 .wallet-symbol{font-size:25px}
-.wallet-amount{margin-top:13px;font-size:34px;font-weight:900;color:white;overflow-wrap:anywhere}
+.wallet-amount{margin-top:13px;font-size:34px;font-weight:900;color:white}
 .wallet-amount small{font-size:14px;color:#e2f2ff}
 .wallet-note{font-size:11px;color:#d7eaff;margin-top:10px;line-height:1.6}
+.available{margin-top:13px;padding:11px;background:#ffffff18;border-radius:10px;font-size:12px}
+.available strong{font-size:17px;display:block;margin-top:4px}
 .form-card{margin:0 14px 18px;padding:19px 16px;border-radius:17px;background:white;border:1px solid var(--border);box-shadow:0 5px 20px #123c600b}
 .form-title{font-size:19px;font-weight:900;margin-bottom:20px}
 .field{margin-bottom:18px}
@@ -73,7 +74,7 @@ header{background:linear-gradient(125deg,#2196e8,#087acb);padding:19px 16px;disp
 
 <header>
 <div class="logo">GLO <span>365</span></div>
-<div class="balance"><span id="headerBalance">0.00</span> Points</div>
+<div class="balance"><span id="headerBalance">0</span> Points</div>
 </header>
 
 <section class="page-heading">
@@ -86,9 +87,15 @@ header{background:linear-gradient(125deg,#2196e8,#087acb);padding:19px 16px;disp
 <div class="wallet-label">Wallet Balance</div>
 <div class="wallet-symbol">💰</div>
 </div>
-<div class="wallet-amount"><span id="walletBalance">0.00</span> <small>Points</small></div>
+<div class="wallet-amount">
+<span id="walletBalance">0</span> <small>Points</small>
+</div>
 <div class="wallet-note">
-Pending requests do not deduct points. Points are deducted only after Admin approval. Pending amounts are reserved when checking your available balance.
+Pending requests do not deduct points. Admin approval is required before points are deducted.
+</div>
+<div class="available">
+Available Balance
+<strong><span id="availableBalance">0</span> Points</strong>
 </div>
 </section>
 
@@ -97,7 +104,6 @@ Pending requests do not deduct points. Points are deducted only after Admin appr
 
 <div class="field">
 <label>Select Payment Method</label>
-
 <button type="button" class="method-toggle" id="methodToggle" aria-expanded="false">
 <span class="method-toggle-left">
 <span class="method-toggle-icon" id="selectedIcon">＋</span>
@@ -110,7 +116,7 @@ Pending requests do not deduct points. Points are deducted only after Admin appr
 </button>
 
 <div class="methods-panel" id="methodsPanel">
-<div class="methods" id="methodsGrid">
+<div class="methods">
 
 <button type="button" class="method" data-method="Google Pay">
 <span class="method-logo"><img alt="Google Pay" src="https://cdn.simpleicons.org/googlepay/4285F4"></span>
@@ -159,16 +165,18 @@ Pending requests do not deduct points. Points are deducted only after Admin appr
 
 <div class="field">
 <label>Withdrawal Amount (Points)</label>
-<input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter amount">
+<input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter whole Points">
 </div>
 
 <div class="summary">
-<div class="summary-line"><span>Request Amount</span><strong id="requestAmount">0.00</strong></div>
-<div class="summary-line"><span>Processing Fee</span><strong>0.00</strong></div>
-<div class="summary-line final"><span>Total Request</span><strong id="totalAmount">0.00 Points</strong></div>
+<div class="summary-line"><span>Request Amount</span><strong id="requestAmount">0</strong></div>
+<div class="summary-line"><span>Processing Fee</span><strong>0</strong></div>
+<div class="summary-line final"><span>Total Request</span><strong id="totalAmount">0 Points</strong></div>
 </div>
 
-<button class="submit-btn" id="submitBtn" type="button">SUBMIT WITHDRAW REQUEST →</button>
+<button class="submit-btn" id="submitBtn" type="button" disabled>
+SUBMIT WITHDRAW REQUEST →
+</button>
 </section>
 
 <a class="history-link" href="withdraw-records.html">
@@ -177,9 +185,8 @@ Pending requests do not deduct points. Points are deducted only after Admin appr
 
 <div class="notice">
 <strong>⚠ DEMO MODE NOTICE</strong><br>
-এই পেজটি GLO 365-এর DEMO points system ব্যবহার করে। Request Pending থাকলে পয়েন্ট Wallet-এ থাকবে। Admin Approve করলেই পয়েন্ট কাটা হবে। Reject করলে কোনো পয়েন্ট কাটা হবে না। কোনো বাস্তব অর্থ পাঠানো হয় না।
-<br><br>
-Card Number, CVV, PIN বা OTP কখনো এখানে দেবেন না।
+এটি GLO 365-এর DEMO Points System। Pending Request করলে Points কাটা হবে না, তবে অন্য Request-এর জন্য Reserved থাকবে। Admin Approve করলে Points কাটা হবে। Reject করলে Points কাটা হবে না।<br><br>
+Card Number, CVV, PIN বা OTP কখনো দেবেন না।
 </div>
 
 <button class="back-btn" onclick="location.href='profile.html'">← Back to Profile</button>
@@ -190,213 +197,283 @@ Card Number, CVV, PIN বা OTP কখনো এখানে দেবেন �
 <script>
 "use strict";
 
-const API_BASE_URL="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
+const API_BASE_URL = "https://glo365-api.glo365thailand.workers.dev/api";
+const TOKEN_KEY = "glo365_token";
 
-let currentUser=null,wallet=0,requests=[],selectedMethod="",busy=false;
+let currentUser = null;
+let wallet = 0;
+let available = 0;
+let selectedMethod = "";
+let busy = false;
 
-const methodDetails={
- "Google Pay":{code:"GPay",label:"Google Pay ID / UPI ID",placeholder:"Enter your Google Pay ID or UPI ID"},
- "PayPal":{code:"PP",label:"PayPal Email",placeholder:"Enter your PayPal email"},
- "bKash":{code:"bK",label:"bKash Account Number",placeholder:"Enter your bKash number"},
- "Nagad":{code:"NG",label:"Nagad Account Number",placeholder:"Enter your Nagad number"},
- "Binance":{code:"BNB",label:"Binance Pay ID",placeholder:"Enter your Binance Pay ID"},
- "RedotPay":{code:"RP",label:"RedotPay Account ID",placeholder:"Enter your RedotPay account ID"},
- "Bank Transfer":{code:"BANK",label:"Bank Account Details",placeholder:"Enter bank name and account details"}
+const methodDetails = {
+ "Google Pay": {
+  code:"GPay",
+  label:"Google Pay ID / UPI ID",
+  placeholder:"Enter your Google Pay ID or UPI ID"
+ },
+ "PayPal": {
+  code:"PP",
+  label:"PayPal Email",
+  placeholder:"Enter your PayPal email"
+ },
+ "bKash": {
+  code:"bK",
+  label:"bKash Account Number",
+  placeholder:"Enter your bKash number"
+ },
+ "Nagad": {
+  code:"NG",
+  label:"Nagad Account Number",
+  placeholder:"Enter your Nagad number"
+ },
+ "Binance": {
+  code:"BNB",
+  label:"Binance Pay ID",
+  placeholder:"Enter your Binance Pay ID"
+ },
+ "RedotPay": {
+  code:"RP",
+  label:"RedotPay Account ID",
+  placeholder:"Enter your RedotPay account ID"
+ },
+ "Bank Transfer": {
+  code:"BANK",
+  label:"Bank Account Details",
+  placeholder:"Enter bank name and account details"
+ }
 };
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 let toastTimer;
 
-function showToast(message){
- const toast=$("toast");
- toast.textContent=message;
- toast.style.display="block";
+function showToast(message) {
+ const toast = $("toast");
+ toast.textContent = message;
+ toast.style.display = "block";
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>toast.style.display="none",3500);
+ toastTimer = setTimeout(() => {
+  toast.style.display = "none";
+ }, 3500);
 }
 
-function getToken(){return sessionStorage.getItem(TOKEN_KEY)||""}
+function getToken() {
+ return sessionStorage.getItem(TOKEN_KEY) || "";
+}
 
-async function api(path,options={}){
- const token=getToken();
- const headers={...(options.headers||{})};
- if(token)headers.Authorization="Bearer "+token;
- if(options.body!==undefined)headers["Content-Type"]="application/json";
+async function api(path, options = {}) {
+ const token = getToken();
 
- const response=await fetch(API_BASE_URL+path,{
-  ...options,headers,credentials:"include",cache:"no-store"
+ const headers = {
+  ...(options.headers || {}),
+  Authorization: "Bearer " + token
+ };
+
+ if (options.body !== undefined) {
+  headers["Content-Type"] = "application/json";
+ }
+
+ const response = await fetch(API_BASE_URL + path, {
+  ...options,
+  headers,
+  credentials: "include",
+  cache: "no-store"
  });
 
- let data={};
- try{data=await response.json()}catch(e){}
+ let data = {};
 
- if(response.status===401){
+ try {
+  data = await response.json();
+ } catch {}
+
+ if (response.status === 401) {
   sessionStorage.removeItem(TOKEN_KEY);
   location.replace("login.html");
   throw new Error("Your session has expired.");
  }
 
- if(!response.ok||data.success===false)
-  throw new Error(data.message||data.error||"Server request failed.");
+ if (!response.ok || data.success === false) {
+  throw new Error(
+   data.message || data.error || "Server request failed."
+  );
+ }
 
  return data;
 }
 
-function availableBalance(){
- const pendingReserved=requests.reduce((sum,item)=>
-  String(item.status||"pending").toLowerCase()==="pending"&&item.points_deducted!==true
-  ?sum+(Number(item.amount)||0):sum,0);
-
- return Math.max(0,wallet-pendingReserved);
+function renderWallet() {
+ $("walletBalance").textContent = wallet.toLocaleString("en-US");
+ $("headerBalance").textContent = wallet.toLocaleString("en-US");
+ $("availableBalance").textContent = available.toLocaleString("en-US");
 }
 
-function renderWallet(){
- $("walletBalance").textContent=wallet.toFixed(2);
- $("headerBalance").textContent=wallet.toFixed(2);
-}
+function calculate() {
+ const amount = Math.max(
+  0,
+  Number($("amount").value) || 0
+ );
 
-function calculate(){
- const amount=Math.max(0,Number($("amount").value)||0);
- $("requestAmount").textContent=amount.toFixed(2);
- $("totalAmount").textContent=amount.toFixed(2)+" Points";
+ $("requestAmount").textContent = amount.toLocaleString("en-US");
+ $("totalAmount").textContent = amount.toLocaleString("en-US") + " Points";
+
  return amount;
 }
 
-async function loadData(){
- const [me,walletData,history]=await Promise.all([
+async function loadData() {
+ const [me, withdrawal] = await Promise.all([
   api("/auth/me"),
-  api("/wallet"),
-  api("/withdrawals/me")
+  api("/withdrawal")
  ]);
 
- currentUser=me.user||null;
+ currentUser = me.user || null;
 
- if(!currentUser)throw new Error("User profile was not returned.");
+ if (!currentUser) {
+  throw new Error("User profile was not returned.");
+ }
 
- if(currentUser.status&&String(currentUser.status).toLowerCase()!=="active")
+ if (
+  currentUser.status &&
+  String(currentUser.status).toLowerCase() !== "active"
+ ) {
   throw new Error("Your account is not active.");
+ }
 
- wallet=Number(walletData.balance||0);
- if(!Number.isFinite(wallet)||wallet<0)wallet=0;
+ wallet = Number(withdrawal.balance || 0);
+ available = Number(withdrawal.available_balance || 0);
 
- requests=Array.isArray(history.requests)?history.requests:[];
+ if (!Number.isFinite(wallet) || wallet < 0) wallet = 0;
+ if (!Number.isFinite(available) || available < 0) available = 0;
 
  renderWallet();
- calculate();
- $("submitBtn").disabled=false;
+ $("submitBtn").disabled = false;
 }
 
-function selectMethod(button){
- document.querySelectorAll(".method").forEach(item=>item.classList.remove("active"));
+function selectMethod(button) {
+ document.querySelectorAll(".method").forEach(item => {
+  item.classList.remove("active");
+ });
+
  button.classList.add("active");
+ selectedMethod = button.dataset.method;
 
- selectedMethod=button.dataset.method;
+ const details = methodDetails[selectedMethod];
 
- const details=methodDetails[selectedMethod];
-
- $("selectedMethodName").textContent=selectedMethod;
- $("selectedIcon").textContent=details.code;
- $("methodHelp").textContent="Selected: "+selectedMethod;
- $("accountLabel").textContent=details.label;
- $("account").placeholder=details.placeholder;
+ $("selectedMethodName").textContent = selectedMethod;
+ $("selectedIcon").textContent = details.code;
+ $("methodHelp").textContent = "Selected: " + selectedMethod;
+ $("accountLabel").textContent = details.label;
+ $("account").placeholder = details.placeholder;
 
  $("methodsPanel").classList.remove("show");
  $("methodToggle").classList.remove("open");
- $("methodToggle").setAttribute("aria-expanded","false");
+ $("methodToggle").setAttribute("aria-expanded", "false");
 }
 
-$("methodToggle").addEventListener("click",()=>{
- const open=$("methodsPanel").classList.toggle("show");
- $("methodToggle").classList.toggle("open",open);
- $("methodToggle").setAttribute("aria-expanded",String(open));
+$("methodToggle").addEventListener("click", () => {
+ const open = $("methodsPanel").classList.toggle("show");
+
+ $("methodToggle").classList.toggle("open", open);
+ $("methodToggle").setAttribute("aria-expanded", String(open));
 });
 
-document.querySelectorAll(".method").forEach(button=>
- button.addEventListener("click",()=>selectMethod(button))
-);
+document.querySelectorAll(".method").forEach(button => {
+ button.addEventListener("click", () => selectMethod(button));
+});
 
-$("amount").addEventListener("input",calculate);
+$("amount").addEventListener("input", calculate);
 
-function resetForm(){
- $("account").value="";
- $("amount").value="";
+function resetForm() {
+ $("account").value = "";
+ $("amount").value = "";
  calculate();
- selectedMethod="";
 
- $("selectedMethodName").textContent="Choose a payment method";
- $("selectedIcon").textContent="＋";
- $("methodHelp").textContent="Select the method you want to use.";
- $("accountLabel").textContent="Account Number / ID";
- $("account").placeholder="Select a payment method first";
+ selectedMethod = "";
 
- document.querySelectorAll(".method").forEach(item=>item.classList.remove("active"));
+ $("selectedMethodName").textContent = "Choose a payment method";
+ $("selectedIcon").textContent = "＋";
+ $("methodHelp").textContent = "Select the method you want to use.";
+ $("accountLabel").textContent = "Account Number / ID";
+ $("account").placeholder = "Select a payment method first";
+
+ document.querySelectorAll(".method").forEach(item => {
+  item.classList.remove("active");
+ });
 }
 
-$("submitBtn").addEventListener("click",async()=>{
- if(busy)return;
+$("submitBtn").addEventListener("click", async () => {
+ if (busy) return;
 
- const account=$("account").value.trim();
- const amount=Number($("amount").value);
+ const account = $("account").value.trim();
+ const amount = Number($("amount").value);
 
- if(!selectedMethod){
+ if (!selectedMethod) {
   showToast("Please select a payment method.");
   $("methodsPanel").classList.add("show");
   $("methodToggle").classList.add("open");
-  $("methodToggle").setAttribute("aria-expanded","true");
+  $("methodToggle").setAttribute("aria-expanded", "true");
   return;
  }
 
- if(!account){
+ if (!account) {
   showToast("Please enter your account details.");
   return;
  }
 
- if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100){
-  showToast("Please enter a valid withdrawal amount.");
+ if (
+  !Number.isSafeInteger(amount) ||
+  amount <= 0
+ ) {
+  showToast("Please enter a valid whole number of Points.");
   return;
  }
 
- if(amount>availableBalance()){
+ if (amount > available) {
   showToast("Insufficient available balance.");
   return;
  }
 
- busy=true;
- $("submitBtn").disabled=true;
- $("submitBtn").textContent="SUBMITTING...";
+ busy = true;
+ $("submitBtn").disabled = true;
+ $("submitBtn").textContent = "SUBMITTING...";
 
- try{
-  await api("/withdrawals",{
-   method:"POST",
-   body:JSON.stringify({amount,method:selectedMethod,account})
+ try {
+  const result = await api("/withdrawal/request", {
+   method: "POST",
+   body: JSON.stringify({
+    amount,
+    method: selectedMethod,
+    account
+   })
   });
 
   resetForm();
   await loadData();
 
-  showToast("Request submitted. Points remain in your wallet until Admin Approval.");
+  showToast(
+   result.message ||
+   "Withdrawal request submitted successfully."
+  );
 
- }catch(error){
-  showToast(error.message||"Could not submit withdrawal request.");
- }finally{
-  busy=false;
-  $("submitBtn").textContent="SUBMIT WITHDRAW REQUEST →";
-  $("submitBtn").disabled=!currentUser;
+ } catch (error) {
+  showToast(error.message || "Could not submit withdrawal request.");
+ } finally {
+  busy = false;
+  $("submitBtn").textContent = "SUBMIT WITHDRAW REQUEST →";
+  $("submitBtn").disabled = !currentUser;
  }
 });
 
-async function initialize(){
- if(!getToken()){
+async function initialize() {
+ if (!getToken()) {
   location.replace("login.html");
   return;
  }
 
- try{
+ try {
   await loadData();
- }catch(error){
+ } catch (error) {
   showToast(error.message);
-  $("submitBtn").disabled=true;
+  $("submitBtn").disabled = true;
  }
 }
 
