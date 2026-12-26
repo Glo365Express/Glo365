@@ -47,10 +47,9 @@ export async function handleAffiliateRoutes(request, env, url) {
     }, denied.status || 403);
   }
 
-  const affiliateId = auth.user.id;
+  const affiliateId = String(auth.user.id);
 
   try {
-    // GET /api/affiliate/dashboard
     if (path === "/api/affiliate/dashboard") {
       const [
         referralCount,
@@ -61,7 +60,7 @@ export async function handleAffiliateRoutes(request, env, url) {
         env.DB.prepare(`
           SELECT COUNT(*) AS total
           FROM users
-          WHERE referred_by = ?
+          WHERE referred_by_user_id = ?
         `).bind(affiliateId).first(),
 
         env.DB.prepare(`
@@ -111,7 +110,6 @@ export async function handleAffiliateRoutes(request, env, url) {
       });
     }
 
-    // GET /api/affiliate/referrals
     if (path === "/api/affiliate/referrals") {
       const limit = getLimit(url.searchParams.get("limit"));
       const offset = Math.max(
@@ -127,15 +125,15 @@ export async function handleAffiliateRoutes(request, env, url) {
             status,
             created_at
           FROM users
-          WHERE referred_by = ?
-          ORDER BY id DESC
+          WHERE referred_by_user_id = ?
+          ORDER BY created_at DESC
           LIMIT ? OFFSET ?
         `).bind(affiliateId, limit, offset).all(),
 
         env.DB.prepare(`
           SELECT COUNT(*) AS total
           FROM users
-          WHERE referred_by = ?
+          WHERE referred_by_user_id = ?
         `).bind(affiliateId).first()
       ]);
 
@@ -150,7 +148,6 @@ export async function handleAffiliateRoutes(request, env, url) {
       });
     }
 
-    // GET /api/affiliate/commissions
     if (path === "/api/affiliate/commissions") {
       const limit = getLimit(url.searchParams.get("limit"));
       const offset = Math.max(
@@ -170,7 +167,7 @@ export async function handleAffiliateRoutes(request, env, url) {
             'regular' AS commission_type
           FROM affiliate_commissions
           WHERE affiliate_id = ?
-          ORDER BY id DESC
+          ORDER BY created_at DESC
           LIMIT ? OFFSET ?
         `).bind(affiliateId, limit, offset).all(),
 
@@ -187,7 +184,7 @@ export async function handleAffiliateRoutes(request, env, url) {
             'loss' AS commission_type
           FROM affiliate_loss_commissions
           WHERE affiliate_id = ?
-          ORDER BY id DESC
+          ORDER BY created_at DESC
           LIMIT ? OFFSET ?
         `).bind(affiliateId, limit, offset).all()
       ]);
