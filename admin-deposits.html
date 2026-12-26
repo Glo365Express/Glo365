@@ -1,56 +1,883 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2196e8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2196e8">
 <title>GLO 365 - Admin Deposits</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#f0f7fd;color:#18334d;min-height:100vh}.app{max-width:650px;min-height:100vh;margin:auto;background:#fff;padding-bottom:35px;box-shadow:0 0 25px #163c5c0b}header{background:linear-gradient(120deg,#1687d5,#2196e8);padding:20px 16px;display:flex;justify-content:space-between;align-items:center}.logo{font-size:25px;font-weight:900;color:#fff}.logo span{color:#d9f0ff}.admin-label{background:#ffffff20;border:1px solid #ffffff45;color:#fff;padding:8px 11px;border-radius:20px;font-size:10px;font-weight:bold}.heading{padding:23px 16px 15px}.heading h2{font-size:24px;font-weight:900;color:#167fc4}.heading p{font-size:12px;color:#8195a8;margin-top:7px;line-height:1.6}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 13px 15px}.stat{background:#fff;border:1px solid #dcecf8;border-radius:13px;padding:15px;box-shadow:0 3px 12px #173c5b08}.stat small{font-size:11px;color:#8195a8}.stat strong{display:block;font-size:25px;margin-top:7px;color:#1687d5}.section{margin:13px;padding:15px;background:#fff;border:1px solid #dcecf8;border-radius:14px;box-shadow:0 3px 14px #173c5b08}.section h3{font-size:16px;margin-bottom:13px;color:#167fc4}input,select,textarea{width:100%;min-height:45px;padding:11px 12px;border-radius:9px;border:1px solid #cbdfee;background:#f7fbff;color:#193b56;outline:none;font-size:13px}textarea{min-height:80px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:#2196e8;box-shadow:0 0 0 3px #2196e817}label{display:block;font-size:11px;font-weight:bold;color:#526f87;margin:12px 0 7px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}.notice{display:none;margin:12px 13px;padding:12px;background:#eff8ff;border:1px solid #cce7fa;color:#2878aa;border-radius:10px;font-size:12px;line-height:1.6}.empty{padding:20px 10px;text-align:center;color:#8b9eaf;font-size:12px;line-height:1.7}.primary-btn{width:100%;border:0;background:linear-gradient(100deg,#1687d5,#2196e8);color:white;padding:13px;border-radius:9px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 12px #1687d526}.primary-btn:disabled{opacity:.5;cursor:not-allowed}.method-search-area{margin-top:13px}.method-search-area label{margin-top:0}.method-hint{font-size:10px;color:#8195a8;margin-top:8px;line-height:1.6}.method-card,.request-card{background:#f7fbff;border:1px solid #d8e9f6;border-radius:12px;padding:14px;margin-top:11px}.method-top,.request-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.method-info{display:flex;align-items:center;gap:11px;min-width:0}.method-logo{width:43px;height:43px;min-width:43px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:white}.method-name{font-size:14px;font-weight:900;color:#294760;overflow-wrap:anywhere}.method-sub{font-size:10px;color:#8195a8;margin-top:5px;overflow-wrap:anywhere}.badge{font-size:9px;padding:6px 8px;border-radius:20px;background:#e4f8ed;color:#16884b;white-space:nowrap}.badge.off{background:#fff0f1;color:#d34c5e}.actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.actions button{flex:1;min-width:75px;border:0;padding:10px 7px;border-radius:8px;font-size:10px;font-weight:bold;cursor:pointer}.edit-btn{background:#dceeff;color:#167fc4}.toggle-btn{background:#dff5e9;color:#16884b}.delete-btn{background:#ffebed;color:#d34c5e}.username{font-size:15px;font-weight:900;color:#294760;overflow-wrap:anywhere}.status{padding:6px 9px;border-radius:20px;font-size:9px;font-weight:900;background:#fff5dc;color:#a87613;white-space:nowrap}.status.approved{background:#e4f8ed;color:#16884b}.status.rejected{background:#fff0f1;color:#d34c5e}.details{margin-top:12px;font-size:11px;line-height:2;color:#71869a;overflow-wrap:anywhere}.details strong{color:#294760}.amount{font-size:23px;font-weight:900;color:#1687d5;margin-top:10px}.request-actions{display:flex;gap:8px;margin-top:13px}.request-actions button{flex:1;border:0;padding:11px 8px;border-radius:9px;font-size:11px;font-weight:900;cursor:pointer}.approve-btn{background:#dff5e9;color:#16884b}.reject-btn{background:#ffebed;color:#d34c5e}.modal{display:none;position:fixed;inset:0;z-index:100;background:#102b42a8;padding:15px;align-items:center;justify-content:center}.modal-box{width:100%;max-width:420px;background:#fff;border:1px solid #d8e9f6;border-radius:15px;padding:19px;max-height:90vh;overflow-y:auto;box-shadow:0 15px 45px #102b4230}.modal-title{font-size:19px;font-weight:900;color:#167fc4;margin-bottom:9px}.modal-subtitle{font-size:11px;line-height:1.7;color:#71869a;margin-bottom:15px}.modal-actions{display:flex;gap:9px;margin-top:16px}.modal-actions button{flex:1;border:0;border-radius:9px;padding:12px 8px;font-weight:bold;cursor:pointer}.confirm-btn{background:#1687d5;color:white}.cancel-btn{background:#eaf3fa;color:#42647d}.warning{background:#eff8ff;color:#526f87;border:1px solid #d1eaff;border-radius:9px;padding:11px;font-size:10px;line-height:1.7;margin-top:12px}.switch-row{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:12px;color:#526f87}.switch-row input{width:18px;min-height:18px;accent-color:#2196e8}.back-btn{display:block;width:100%;margin:15px auto 0;padding:12px 20px;background:#eff7fd;color:#2678ad;border:1px solid #cbdfee;border-radius:9px;font-size:12px;font-weight:bold;cursor:pointer}@media(max-width:360px){.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:21px}}
-</style></head>
-<body><div class="app">
-<header><div class="logo">GLO <span>365</span></div><div class="admin-label">ADMIN PANEL</div></header>
-<div class="heading"><h2>Deposit Management</h2><p>Manage payment methods and review user deposit requests.</p></div>
-<div id="notice" class="notice"></div>
-<div class="stats"><div class="stat"><small>Total Requests</small><strong id="totalRequests">0</strong></div><div class="stat"><small>Pending Requests</small><strong id="pendingRequests">0</strong></div><div class="stat"><small>Approved Requests</small><strong id="approvedRequests">0</strong></div><div class="stat"><small>Rejected Requests</small><strong id="rejectedRequests">0</strong></div></div>
-<div class="section"><h3>Payment Method Management</h3><p style="font-size:11px;color:#8195a8;line-height:1.7;margin-bottom:13px">Payment Method সার্ভারে সংরক্ষণ করুন। সব মেথড লুকানো থাকবে; Search করে বের করুন।</p><button class="primary-btn" type="button" onclick="openMethodModal()">＋ Add Payment Method</button><div class="method-search-area"><label for="methodSearch">Search Saved Methods</label><input type="search" id="methodSearch" placeholder="Search bKash, Nagad, Binance, account number..."><div class="method-hint">Search না করলে কোনো মেথড দেখানো হবে না। একই মেথডের একাধিক অ্যাকাউন্ট যোগ করা যাবে।</div></div><div id="methodList"><div class="empty">Search করে সংরক্ষিত Payment Method খুঁজুন।</div></div></div>
-<div class="section"><h3>Search Deposit Requests</h3><input type="search" id="searchInput" placeholder="Search username, request ID or transaction ID"><div class="filters"><div><label>Filter Status</label><select id="statusFilter"><option value="all">All Requests</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div><div><label>Payment Method</label><select id="methodFilter"><option value="all">All Methods</option></select></div></div></div>
-<div class="section"><h3>Deposit Requests</h3><div id="requestList"><div class="empty">Loading...</div></div></div>
-<div class="section"><div class="warning"><strong>Important:</strong><br>Approve করার আগে Transaction ID ও Payment Amount নিজে যাচাই করুন। একই Request দ্বিতীয়বার Approve করা যাবে না। Approve হলে সার্ভারের PostgreSQL transaction-এর মাধ্যমে DEMO wallet balance ও transaction history একসঙ্গে আপডেট হবে। Card Number, CVV, PIN বা OTP সংগ্রহ করবেন না।</div><button class="back-btn" onclick="location.href='admin.html'">← Back to Dashboard</button><button class="back-btn" onclick="logout()">Logout</button></div>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f7fd;color:#18334d;min-height:100vh}
+.app{max-width:650px;min-height:100vh;margin:auto;background:#fff;padding-bottom:35px}
+header{background:linear-gradient(120deg,#1687d5,#2196e8);padding:20px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;color:#fff}
+.logo span{color:#d9f0ff}
+.admin-label{background:#ffffff20;border:1px solid #ffffff45;color:#fff;padding:8px 11px;border-radius:20px;font-size:10px;font-weight:bold}
+.heading{padding:23px 16px 15px}
+.heading h2{font-size:24px;color:#167fc4}
+.heading p{font-size:12px;color:#8195a8;margin-top:7px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 13px 15px}
+.stat,.section{background:#fff;border:1px solid #dcecf8;border-radius:13px;padding:15px}
+.stat small{font-size:11px;color:#8195a8}
+.stat strong{display:block;font-size:25px;margin-top:7px;color:#1687d5}
+.section{margin:13px;box-shadow:0 3px 14px #173c5b08}
+.section h3{font-size:16px;margin-bottom:13px;color:#167fc4}
+input,select,textarea{width:100%;min-height:44px;padding:11px 12px;border-radius:9px;border:1px solid #cbdfee;background:#f7fbff;color:#193b56;font-size:13px}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:11px;font-weight:bold;color:#526f87;margin:12px 0 7px}
+.notice{display:none;margin:12px 13px;padding:12px;background:#eff8ff;border:1px solid #cce7fa;color:#2878aa;border-radius:10px;font-size:12px}
+.empty{padding:20px 10px;text-align:center;color:#8b9eaf;font-size:12px;line-height:1.7}
+.primary-btn,.confirm-btn{border:0;background:#1687d5;color:white;padding:13px;border-radius:9px;font-weight:bold;cursor:pointer}
+.primary-btn{width:100%}
+.method-card,.request-card{background:#f7fbff;border:1px solid #d8e9f6;border-radius:12px;padding:14px;margin-top:11px}
+.method-top,.request-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.method-name,.username{font-size:14px;font-weight:900;color:#294760;overflow-wrap:anywhere}
+.method-sub{font-size:10px;color:#8195a8;margin-top:5px;line-height:1.6}
+.badge,.status{font-size:9px;padding:6px 8px;border-radius:20px;background:#e4f8ed;color:#16884b;white-space:nowrap}
+.badge.off,.status.rejected{background:#fff0f1;color:#d34c5e}
+.status{background:#fff5dc;color:#a87613}
+.status.approved{background:#e4f8ed;color:#16884b}
+.actions,.request-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.actions button,.request-actions button{flex:1;min-width:75px;border:0;padding:10px 7px;border-radius:8px;font-size:10px;font-weight:bold;cursor:pointer}
+.edit-btn{background:#dceeff;color:#167fc4}
+.toggle-btn,.approve-btn{background:#dff5e9;color:#16884b}
+.delete-btn,.reject-btn{background:#ffebed;color:#d34c5e}
+.details{margin-top:12px;font-size:11px;line-height:2;color:#71869a;overflow-wrap:anywhere}
+.details strong{color:#294760}
+.amount{font-size:22px;font-weight:900;color:#1687d5;margin-top:10px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:#102b42a8;padding:15px;align-items:center;justify-content:center}
+.modal-box{width:100%;max-width:420px;background:#fff;border-radius:15px;padding:19px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:19px;font-weight:900;color:#167fc4;margin-bottom:9px}
+.modal-subtitle{font-size:11px;line-height:1.7;color:#71869a;margin-bottom:15px}
+.modal-actions{display:flex;gap:9px;margin-top:16px}
+.modal-actions button{flex:1;border:0;border-radius:9px;padding:12px 8px;font-weight:bold;cursor:pointer}
+.cancel-btn{background:#eaf3fa;color:#42647d}
+.warning{background:#eff8ff;color:#526f87;border:1px solid #d1eaff;border-radius:9px;padding:11px;font-size:10px;line-height:1.7;margin-top:12px}
+.switch-row{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:12px}
+.switch-row input{width:18px;min-height:18px}
+.back-btn{display:block;width:100%;margin:15px auto 0;padding:12px;background:#eff7fd;color:#2678ad;border:1px solid #cbdfee;border-radius:9px;font-size:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">GLO <span>365</span></div>
+  <div class="admin-label">ADMIN PANEL</div>
+</header>
+
+<div class="heading">
+  <h2>Deposit Management</h2>
+  <p>Payment Methods, Point Rates এবং Deposit Requests পরিচালনা করুন।</p>
 </div>
-<!-- METHOD MODAL --><div class="modal" id="methodModal"><div class="modal-box"><div class="modal-title" id="methodModalTitle">Add Payment Method</div><div class="modal-subtitle">একই মেথডের একাধিক আলাদা অ্যাকাউন্ট যোগ করতে পারবেন।</div><label>Choose Payment Method *</label><select id="methodPreset"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option><option value="Binance">Binance</option><option value="RedotPay">RedotPay</option><option value="PayPal">PayPal</option><option value="Google Pay">Google Pay</option><option value="Bank Transfer">Bank Transfer</option><option value="Custom">Custom Method</option></select><div id="customNameWrap" style="display:none"><label>Custom Method Name *</label><input id="customMethodName" maxlength="60" placeholder="Enter method name"></div><div style="display:flex;align-items:center;gap:10px;margin-top:15px;background:#eff8ff;padding:12px;border-radius:10px"><div id="previewLogo" class="method-logo" style="background:#d51b72">bK</div><div><div id="previewName" class="method-name">bKash</div><div id="previewCurrency" class="method-sub">BDT</div></div></div><label>Account Label (Optional)</label><input id="methodLabel" maxlength="60" placeholder="Example: Personal / Business / Wallet 2"><label>Payment Account / Wallet ID</label><input id="methodAccount" maxlength="150" placeholder="Payment number or wallet ID"><label>Currency</label><select id="methodCurrency"><option value="BDT">BDT</option><option value="USDT">USDT</option><option value="USD">USD</option><option value="INR">INR</option><option value="Other">Other</option></select><label>Payment Instructions</label><textarea id="methodInstructions" maxlength="1000" placeholder="Payment instructions for users"></textarea><label class="switch-row"><input type="checkbox" id="methodActive" checked> Active</label><div class="warning">Card Number, CVV, PIN বা OTP কখনো চাইবেন না।</div><div class="modal-actions"><button class="cancel-btn" type="button" onclick="closeMethodModal()">Cancel</button><button class="confirm-btn" type="button" id="saveMethodBtn">Save Method</button></div></div></div>
-<!-- APPROVE MODAL --><div class="modal" id="approveModal"><div class="modal-box"><div class="modal-title">Approve Deposit</div><div class="modal-subtitle" id="approveInfo"></div><label>Points to Credit</label><input type="number" id="creditPoints" min="0.01" step="0.01" placeholder="Enter points"><div class="modal-actions"><button class="cancel-btn" onclick="closeApprove()">Cancel</button><button class="confirm-btn" id="confirmApprove">Confirm Approval</button></div></div></div>
-<!-- REJECT MODAL --><div class="modal" id="rejectModal"><div class="modal-box"><div class="modal-title">Reject Deposit</div><div class="modal-subtitle" id="rejectInfo"></div><label>Rejection Reason</label><input id="rejectReason" maxlength="200" placeholder="Enter reason"><div class="modal-actions"><button class="cancel-btn" onclick="closeReject()">Cancel</button><button class="confirm-btn" id="confirmReject">Confirm Reject</button></div></div></div>
+
+<div id="notice" class="notice"></div>
+
+<div class="stats">
+  <div class="stat"><small>Total Requests</small><strong id="totalRequests">0</strong></div>
+  <div class="stat"><small>Pending Requests</small><strong id="pendingRequests">0</strong></div>
+  <div class="stat"><small>Approved Requests</small><strong id="approvedRequests">0</strong></div>
+  <div class="stat"><small>Rejected Requests</small><strong id="rejectedRequests">0</strong></div>
+</div>
+
+<div class="section">
+  <h3>Payment Method Management</h3>
+  <p class="method-sub">প্রতিটি Payment Method-এর Currency এবং Point Rate আলাদা করে সেট করুন।</p>
+  <button class="primary-btn" type="button" onclick="openMethodModal()">＋ Add Payment Method</button>
+
+  <label for="methodSearch">Search Saved Methods</label>
+  <input type="search" id="methodSearch" placeholder="Search bKash, Nagad, Binance...">
+  <div id="methodList"><div class="empty">Search করে Payment Method খুঁজুন।</div></div>
+</div>
+
+<div class="section">
+  <h3>Search Deposit Requests</h3>
+  <input type="search" id="searchInput" placeholder="Username, request ID or transaction ID">
+  <div class="filters">
+    <div>
+      <label>Filter Status</label>
+      <select id="statusFilter">
+        <option value="all">All Requests</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+    <div>
+      <label>Payment Method</label>
+      <select id="methodFilter"><option value="all">All Methods</option></select>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Deposit Requests</h3>
+  <div id="requestList"><div class="empty">Loading...</div></div>
+</div>
+
+<div class="section">
+  <div class="warning">
+    Approve করার আগে Transaction ID ও Payment Amount যাচাই করুন।
+    একই Request দ্বিতীয়বার Approve করা যাবে না।
+    Approve হলে DEMO Wallet ও Transaction History আপডেট হবে।
+    Card Number, CVV, PIN বা OTP সংগ্রহ করবেন না।
+  </div>
+  <button class="back-btn" onclick="location.href='admin.html'">← Back to Dashboard</button>
+  <button class="back-btn" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<!-- PAYMENT METHOD MODAL -->
+<div class="modal" id="methodModal">
+<div class="modal-box">
+  <div class="modal-title" id="methodModalTitle">Add Payment Method</div>
+  <div class="modal-subtitle">প্রতিটি অ্যাকাউন্টের জন্য আলাদা Rate সেট করুন।</div>
+
+  <label>Choose Payment Method</label>
+  <select id="methodPreset">
+    <option value="bKash">bKash</option>
+    <option value="Nagad">Nagad</option>
+    <option value="Rocket">Rocket</option>
+    <option value="Binance">Binance</option>
+    <option value="RedotPay">RedotPay</option>
+    <option value="PayPal">PayPal</option>
+    <option value="Google Pay">Google Pay</option>
+    <option value="Bank Transfer">Bank Transfer</option>
+    <option value="Custom">Custom Method</option>
+  </select>
+
+  <div id="customNameWrap" style="display:none">
+    <label>Custom Method Name</label>
+    <input id="customMethodName" maxlength="60" placeholder="Method name">
+  </div>
+
+  <label>Account Label</label>
+  <input id="methodLabel" maxlength="60" placeholder="Personal / Business">
+
+  <label>Payment Account / Wallet ID</label>
+  <input id="methodAccount" maxlength="150" placeholder="Payment number or wallet ID">
+
+  <label>Currency</label>
+  <select id="methodCurrency">
+    <option value="THB">THB - Thai Baht</option>
+    <option value="BDT">BDT - Bangladeshi Taka</option>
+    <option value="INR">INR - Indian Rupee</option>
+    <option value="SAR">SAR - Saudi Riyal</option>
+    <option value="USD">USD - US Dollar</option>
+    <option value="USDT">USDT</option>
+    <option value="AED">AED</option>
+    <option value="PKR">PKR</option>
+    <option value="MYR">MYR</option>
+    <option value="GBP">GBP</option>
+    <option value="EUR">EUR</option>
+  </select>
+
+  <label>Deposit Amount for Rate</label>
+  <input type="number" id="rateAmount" min="0.01" step="0.01" placeholder="Example: 300">
+
+  <label>Points for This Amount</label>
+  <input type="number" id="ratePoints" min="0.01" step="0.01" placeholder="Example: 100">
+
+  <div class="warning" id="ratePreview">
+    উদাহরণ: 300 BDT = 100 Points
+  </div>
+
+  <label>Payment Instructions</label>
+  <textarea id="methodInstructions" maxlength="1000" placeholder="Payment instructions"></textarea>
+
+  <label class="switch-row">
+    <input type="checkbox" id="methodActive" checked>
+    Active
+  </label>
+
+  <div class="warning">Card Number, CVV, PIN বা OTP কখনো চাইবেন না।</div>
+
+  <div class="modal-actions">
+    <button class="cancel-btn" type="button" onclick="closeMethodModal()">Cancel</button>
+    <button class="confirm-btn" type="button" id="saveMethodBtn">Save Method</button>
+  </div>
+</div>
+</div>
+
+<!-- APPROVE MODAL -->
+<div class="modal" id="approveModal">
+<div class="modal-box">
+  <div class="modal-title">Approve Deposit</div>
+  <div class="modal-subtitle" id="approveInfo"></div>
+  <label>Suggested Points</label>
+  <input type="number" id="creditPoints" min="0.01" step="0.01">
+  <div class="warning">Suggested Points Rate অনুযায়ী হিসাব করা হয়েছে। প্রয়োজনে Admin পরিবর্তন করতে পারবেন।</div>
+  <div class="modal-actions">
+    <button class="cancel-btn" onclick="closeApprove()">Cancel</button>
+    <button class="confirm-btn" id="confirmApprove">Confirm Approval</button>
+  </div>
+</div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal" id="rejectModal">
+<div class="modal-box">
+  <div class="modal-title">Reject Deposit</div>
+  <div class="modal-subtitle" id="rejectInfo"></div>
+  <label>Rejection Reason</label>
+  <input id="rejectReason" maxlength="200" placeholder="Enter reason">
+  <div class="modal-actions">
+    <button class="cancel-btn" onclick="closeReject()">Cancel</button>
+    <button class="confirm-btn" id="confirmReject">Confirm Reject</button>
+  </div>
+</div>
+</div>
+
 <script>
 "use strict";
-const API_BASE_URL="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
-let methods=[],deposits=[],editingMethodId=null,selectedRequestId=null,noticeTimer=null;
-const PRESETS={"bKash":{name:"bKash",short:"bK",color:"#d51b72",currency:"BDT"},"Nagad":{name:"Nagad",short:"N",color:"#f58220",currency:"BDT"},"Rocket":{name:"Rocket",short:"R",color:"#8b45a8",currency:"BDT"},"Binance":{name:"Binance",short:"B",color:"#d9a400",currency:"USDT"},"RedotPay":{name:"RedotPay",short:"R",color:"#df3154",currency:"USDT"},"PayPal":{name:"PayPal",short:"P",color:"#1769aa",currency:"USD"},"Google Pay":{name:"Google Pay",short:"G",color:"#4285f4",currency:"USD"},"Bank Transfer":{name:"Bank Transfer",short:"BK",color:"#287c65",currency:"BDT"}};
-function token(){return sessionStorage.getItem(TOKEN_KEY)||""}
-async function api(path,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(token())headers.Authorization="Bearer "+token();const response=await fetch(API_BASE_URL+path,{...options,headers,credentials:"include"});let data={};try{data=await response.json()}catch(e){}if(!response.ok||data.success===false)throw new Error(data.message||"Server request failed ("+response.status+")");return data}
-function notify(message){const box=document.getElementById("notice");box.textContent=message;box.style.display="block";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>box.style.display="none",4500)}
-async function requireAdmin(){if(!token()){location.replace("login.html");return false}try{const data=await api("/auth/me");if(!data.user||data.user.role!=="admin"){notify("Admin access required.");setTimeout(()=>location.replace("login.html"),900);return false}return true}catch(e){sessionStorage.removeItem(TOKEN_KEY);location.replace("login.html");return false}}
-async function logout(){try{await api("/auth/logout",{method:"POST",body:"{}"})}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.href="login.html"}
-function logoInfo(method){return PRESETS[method.preset]||{short:(method.name||"CM").slice(0,2).toUpperCase(),color:"#287eae"}}
-async function loadMethods(){const q=document.getElementById("methodSearch").value.trim();if(!q){methods=[];renderMethods();return}const data=await api("/admin/payment-methods?q="+encodeURIComponent(q));methods=Array.isArray(data.methods)?data.methods:[];renderMethods()}
-function renderMethods(){const list=document.getElementById("methodList");list.replaceChildren();const query=document.getElementById("methodSearch").value.trim();if(!query){const e=document.createElement("div");e.className="empty";e.textContent="সার্ভারে সংরক্ষিত মেথড দেখতে Search করুন।";list.append(e);return}if(!methods.length){const e=document.createElement("div");e.className="empty";e.textContent="কোনো Payment Method পাওয়া যায়নি।";list.append(e);return}methods.forEach(m=>{const info=logoInfo(m),card=document.createElement("div");card.className="method-card";const top=document.createElement("div");top.className="method-top";const left=document.createElement("div");left.className="method-info";const logo=document.createElement("div");logo.className="method-logo";logo.style.background=info.color;logo.textContent=info.short;const text=document.createElement("div"),name=document.createElement("div"),sub=document.createElement("div");name.className="method-name";name.textContent=m.name;sub.className="method-sub";sub.textContent=(m.label?m.label+" · ":"")+(m.currency||"BDT")+" · "+(m.account||"Account not set");text.append(name,sub);left.append(logo,text);const badge=document.createElement("span");badge.className="badge"+(m.active?"":" off");badge.textContent=m.active?"ACTIVE":"INACTIVE";top.append(left,badge);card.append(top);const ins=document.createElement("div");ins.className="details";ins.textContent=m.instructions||"No instructions";card.append(ins);const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button");edit.className="edit-btn";edit.textContent="Edit";edit.onclick=()=>openMethodModal(m.id);const toggle=document.createElement("button");toggle.className="toggle-btn";toggle.textContent=m.active?"Deactivate":"Activate";toggle.onclick=()=>toggleMethod(m.id,!m.active);const del=document.createElement("button");del.className="delete-btn";del.textContent="Delete";del.onclick=()=>deleteMethod(m.id);actions.append(edit,toggle,del);card.append(actions);list.append(card)})}
-function renderMethodFilter(){const select=document.getElementById("methodFilter"),current=select.value||"all";select.replaceChildren();const all=document.createElement("option");all.value="all";all.textContent="All Methods";select.append(all);[...new Set(deposits.map(x=>x.method).filter(Boolean))].forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;select.append(o)});select.value=[...select.options].some(x=>x.value===current)?current:"all"}
-function updatePreview(){const preset=document.getElementById("methodPreset").value,custom=preset==="Custom";document.getElementById("customNameWrap").style.display=custom?"block":"none";const info=PRESETS[preset]||{short:(document.getElementById("customMethodName").value||"CM").slice(0,2).toUpperCase(),color:"#287eae",currency:document.getElementById("methodCurrency").value};document.getElementById("previewLogo").textContent=info.short;document.getElementById("previewLogo").style.background=info.color;document.getElementById("previewName").textContent=custom?(document.getElementById("customMethodName").value.trim()||"Custom Method"):info.name;document.getElementById("previewCurrency").textContent=info.currency;if(!custom)document.getElementById("methodCurrency").value=info.currency}
-function openMethodModal(id){editingMethodId=id||null;const m=id?methods.find(x=>String(x.id)===String(id)):null;document.getElementById("methodModalTitle").textContent=m?"Edit Payment Method":"Add Payment Method";document.getElementById("methodPreset").value=m?.preset||"bKash";document.getElementById("customMethodName").value=m?.preset==="Custom"?(m.name||""):"";document.getElementById("methodLabel").value=m?.label||"";document.getElementById("methodAccount").value=m?.account||"";document.getElementById("methodCurrency").value=m?.currency||"BDT";document.getElementById("methodInstructions").value=m?.instructions||"";document.getElementById("methodActive").checked=m?!!m.active:true;updatePreview();document.getElementById("methodModal").style.display="flex"}
-function closeMethodModal(){document.getElementById("methodModal").style.display="none";editingMethodId=null}
-async function saveMethod(){const preset=document.getElementById("methodPreset").value,name=preset==="Custom"?document.getElementById("customMethodName").value.trim():PRESETS[preset]?.name;if(!name){notify("Payment Method name দিন।");return}const body={preset,name,label:document.getElementById("methodLabel").value.trim(),account:document.getElementById("methodAccount").value.trim(),currency:document.getElementById("methodCurrency").value,instructions:document.getElementById("methodInstructions").value.trim(),active:document.getElementById("methodActive").checked};const btn=document.getElementById("saveMethodBtn");btn.disabled=true;btn.textContent="Saving...";try{await api(editingMethodId?"/admin/payment-methods/"+editingMethodId:"/admin/payment-methods",{method:editingMethodId?"PUT":"POST",body:JSON.stringify(body)});closeMethodModal();document.getElementById("methodSearch").value=name;await loadMethods();notify("Payment Method saved on server.")}catch(e){notify(e.message)}finally{btn.disabled=false;btn.textContent="Save Method"}}
-async function toggleMethod(id,active){try{await api("/admin/payment-methods/"+id+"/status",{method:"PATCH",body:JSON.stringify({active})});await loadMethods();notify("Payment Method status updated.")}catch(e){notify(e.message)}}
-async function deleteMethod(id){const m=methods.find(x=>String(x.id)===String(id));if(!m||!confirm(m.name+" ("+(m.account||"No account")+") Delete করবেন?"))return;try{await api("/admin/payment-methods/"+id,{method:"DELETE"});await loadMethods();notify("Payment Method deleted from server.")}catch(e){notify(e.message)}}
-function getStatus(r){return String(r.status||"pending").toLowerCase()}function formatDate(v){const d=new Date(v);return Number.isNaN(d.getTime())?"Unavailable":d.toLocaleString("en-GB")}function maskAccount(v){const s=String(v||"");return s.length<=4?"••••":"••••••"+s.slice(-4)}
-function renderStats(stats={}){document.getElementById("totalRequests").textContent=stats.total??deposits.length;document.getElementById("pendingRequests").textContent=stats.pending??0;document.getElementById("approvedRequests").textContent=stats.approved??0;document.getElementById("rejectedRequests").textContent=stats.rejected??0}
-function createRequestCard(r){const card=document.createElement("div");card.className="request-card";const top=document.createElement("div"),username=document.createElement("div"),status=document.createElement("span");top.className="request-top";username.className="username";username.textContent=r.username||"Unknown User";status.className="status";const state=getStatus(r);if(state==="approved")status.classList.add("approved");if(state==="rejected")status.classList.add("rejected");status.textContent=state.toUpperCase();top.append(username,status);const details=document.createElement("div");details.className="details";[["Request ID",r.id],["Payment Method",r.method],["Payment Account",r.payment_account],["Currency",r.currency||"BDT"],["Sender Account",maskAccount(r.sender_account)],["Transaction ID",r.transaction_id],["Request Date",formatDate(r.created_at)],...(r.reviewed_at?[["Reviewed At",formatDate(r.reviewed_at)]]:[]),...(r.reviewed_by?[["Reviewed By",r.reviewed_by]]:[]),...(r.rejection_reason?[["Rejection Reason",r.rejection_reason]]:[])].forEach(([k,v])=>{const line=document.createElement("div"),strong=document.createElement("strong");strong.textContent=k+": ";line.append(strong,document.createTextNode(String(v??"—")));details.append(line)});const amount=document.createElement("div");amount.className="amount";amount.textContent=Number(r.amount||0).toFixed(2)+" "+(r.currency||"BDT");card.append(top,details,amount);if(state==="approved"){const credited=document.createElement("div");credited.className="details";credited.style.color="#16884b";credited.textContent="Credited Points: "+Number(r.credited_points||0).toFixed(2);card.append(credited)}if(state==="pending"){const actions=document.createElement("div");actions.className="request-actions";const a=document.createElement("button"),b=document.createElement("button");a.className="approve-btn";a.textContent="✓ Approve";a.onclick=()=>openApprove(r.id);b.className="reject-btn";b.textContent="✕ Reject";b.onclick=()=>openReject(r.id);actions.append(a,b);card.append(actions)}return card}
-async function renderRequests(){const list=document.getElementById("requestList");list.replaceChildren();list.innerHTML='<div class="empty">Loading deposit requests...</div>';const search=document.getElementById("searchInput").value.trim(),status=document.getElementById("statusFilter").value;try{const data=await api("/admin/deposits?status="+encodeURIComponent(status)+"&search="+encodeURIComponent(search));deposits=Array.isArray(data.requests)?data.requests:[];renderStats(data.stats||{});renderMethodFilter();list.replaceChildren();if(!deposits.length){const e=document.createElement("div");e.className="empty";e.textContent="No deposit requests found.";list.append(e);return}deposits.forEach(r=>list.append(createRequestCard(r)))}catch(e){list.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent=e.message;list.append(empty)}}
-function openApprove(id){const r=deposits.find(x=>String(x.id)===String(id));if(!r||getStatus(r)!=="pending"){notify("Request আর Pending নেই।");renderRequests();return}selectedRequestId=id;document.getElementById("approveInfo").textContent="User: "+r.username+" | "+r.method+" | "+r.amount+" "+(r.currency||"BDT");document.getElementById("creditPoints").value="";document.getElementById("approveModal").style.display="flex"}
-function closeApprove(){document.getElementById("approveModal").style.display="none";selectedRequestId=null}
-document.getElementById("confirmApprove").onclick=async()=>{if(!selectedRequestId)return;const points=Number(document.getElementById("creditPoints").value);if(!Number.isFinite(points)||points<=0||Math.round(points*100)!==points*100){notify("সঠিক Points লিখুন।");return}const btn=document.getElementById("confirmApprove");btn.disabled=true;btn.textContent="Processing...";try{await api("/admin/deposits/"+selectedRequestId+"/approve",{method:"POST",body:JSON.stringify({points})});closeApprove();notify("Deposit approved. Server wallet and transaction history updated.");await renderRequests()}catch(e){notify(e.message);await renderRequests()}finally{btn.disabled=false;btn.textContent="Confirm Approval"}};
-function openReject(id){const r=deposits.find(x=>String(x.id)===String(id));if(!r||getStatus(r)!=="pending"){notify("Request আর Pending নেই।");return}selectedRequestId=id;document.getElementById("rejectInfo").textContent="Reject deposit from "+r.username+"?";document.getElementById("rejectReason").value="";document.getElementById("rejectModal").style.display="flex"}
-function closeReject(){document.getElementById("rejectModal").style.display="none";selectedRequestId=null}
-document.getElementById("confirmReject").onclick=async()=>{if(!selectedRequestId)return;const reason=document.getElementById("rejectReason").value.trim();if(!reason){notify("Rejection reason লিখুন।");return}const btn=document.getElementById("confirmReject");btn.disabled=true;btn.textContent="Processing...";try{await api("/admin/deposits/"+selectedRequestId+"/reject",{method:"POST",body:JSON.stringify({reason})});closeReject();notify("Deposit request rejected.");await renderRequests()}catch(e){notify(e.message)}finally{btn.disabled=false;btn.textContent="Confirm Reject"}};
-["methodModal","approveModal","rejectModal"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(e.target!==e.currentTarget)return;if(id==="methodModal")closeMethodModal();if(id==="approveModal")closeApprove();if(id==="rejectModal")closeReject()}));
-document.getElementById("methodPreset").addEventListener("change",updatePreview);document.getElementById("customMethodName").addEventListener("input",updatePreview);document.getElementById("saveMethodBtn").addEventListener("click",saveMethod);document.getElementById("methodSearch").addEventListener("input",()=>loadMethods().catch(e=>notify(e.message)));document.getElementById("searchInput").addEventListener("input",()=>renderRequests());document.getElementById("statusFilter").addEventListener("change",renderRequests);document.getElementById("methodFilter").addEventListener("change",()=>{const value=document.getElementById("methodFilter").value;document.getElementById("searchInput").value=value==="all"?"":value;renderRequests()});
-(async()=>{if(await requireAdmin()){await renderRequests();renderMethods()}})();
-</script></body></html>
+
+const API_BASE_URL = "https://glo365-api.glo365thailand.workers.dev/api";
+const TOKEN_KEY = "glo365_token";
+
+let methods = [];
+let deposits = [];
+let editingMethodId = null;
+let selectedRequestId = null;
+let noticeTimer = null;
+
+const PRESETS = {
+  bKash: {name:"bKash", currency:"BDT"},
+  Nagad: {name:"Nagad", currency:"BDT"},
+  Rocket: {name:"Rocket", currency:"BDT"},
+  Binance: {name:"Binance", currency:"USDT"},
+  RedotPay: {name:"RedotPay", currency:"USDT"},
+  PayPal: {name:"PayPal", currency:"USD"},
+  "Google Pay": {name:"Google Pay", currency:"USD"},
+  "Bank Transfer": {name:"Bank Transfer", currency:"THB"}
+};
+
+function token() {
+  return sessionStorage.getItem(TOKEN_KEY) || "";
+}
+
+async function api(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+
+  if (token()) headers.Authorization = "Bearer " + token();
+
+  const response = await fetch(API_BASE_URL + path, {
+    ...options,
+    headers,
+    credentials: "include"
+  });
+
+  let data = {};
+  try { data = await response.json(); } catch {}
+
+  if (!response.ok || data.success === false) {
+    throw new Error(data.message || "Server request failed.");
+  }
+
+  return data;
+}
+
+function notify(message) {
+  const box = document.getElementById("notice");
+  box.textContent = message;
+  box.style.display = "block";
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => box.style.display = "none", 4500);
+}
+
+async function requireAdmin() {
+  if (!token()) {
+    location.replace("login.html");
+    return false;
+  }
+
+  try {
+    const data = await api("/auth/me");
+    if (!data.user || data.user.role !== "admin") {
+      notify("Admin access required.");
+      setTimeout(() => location.replace("login.html"), 900);
+      return false;
+    }
+    return true;
+  } catch {
+    sessionStorage.removeItem(TOKEN_KEY);
+    location.replace("login.html");
+    return false;
+  }
+}
+
+async function logout() {
+  try {
+    await api("/auth/logout", {method:"POST", body:"{}"});
+  } catch {}
+  sessionStorage.removeItem(TOKEN_KEY);
+  location.href = "login.html";
+}
+
+function getStatus(r) {
+  return String(r.status || "pending").toLowerCase();
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Unavailable" : date.toLocaleString("en-GB");
+}
+
+function maskAccount(value) {
+  const text = String(value || "");
+  return text.length <= 4 ? "••••" : "••••••" + text.slice(-4);
+}
+
+function logoText(method) {
+  return String(method.name || "PM").slice(0, 2).toUpperCase();
+}
+
+async function loadMethods() {
+  const q = document.getElementById("methodSearch").value.trim();
+
+  if (!q) {
+    methods = [];
+    renderMethods();
+    return;
+  }
+
+  const data = await api("/admin/payment-methods?q=" + encodeURIComponent(q));
+  methods = Array.isArray(data.methods) ? data.methods : [];
+  renderMethods();
+}
+
+function renderMethods() {
+  const list = document.getElementById("methodList");
+  list.replaceChildren();
+
+  if (!document.getElementById("methodSearch").value.trim()) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Saved Method দেখতে Search করুন।";
+    list.append(empty);
+    return;
+  }
+
+  if (!methods.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "কোনো Payment Method পাওয়া যায়নি।";
+    list.append(empty);
+    return;
+  }
+
+  methods.forEach(method => {
+    const card = document.createElement("div");
+    card.className = "method-card";
+
+    const top = document.createElement("div");
+    top.className = "method-top";
+
+    const info = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "method-name";
+    name.textContent = method.name;
+
+    const sub = document.createElement("div");
+    sub.className = "method-sub";
+    sub.textContent =
+      (method.label ? method.label + " · " : "") +
+      (method.currency || "") + " · " +
+      (method.account || "Account not set");
+
+    info.append(name, sub);
+
+    const badge = document.createElement("span");
+    badge.className = "badge" + (method.active ? "" : " off");
+    badge.textContent = method.active ? "ACTIVE" : "INACTIVE";
+
+    top.append(info, badge);
+    card.append(top);
+
+    const rate = document.createElement("div");
+    rate.className = "details";
+    rate.textContent =
+      "Rate: " + Number(method.rate_amount).toLocaleString() +
+      " " + method.currency + " = " +
+      Number(method.rate_points).toLocaleString() + " Points";
+
+    card.append(rate);
+
+    const instructions = document.createElement("div");
+    instructions.className = "details";
+    instructions.textContent = method.instructions || "No instructions";
+    card.append(instructions);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.className = "edit-btn";
+    edit.textContent = "Edit";
+    edit.onclick = () => openMethodModal(method.id);
+
+    const toggle = document.createElement("button");
+    toggle.className = "toggle-btn";
+    toggle.textContent = method.active ? "Deactivate" : "Activate";
+    toggle.onclick = () => toggleMethod(method.id, !method.active);
+
+    const del = document.createElement("button");
+    del.className = "delete-btn";
+    del.textContent = "Delete";
+    del.onclick = () => deleteMethod(method.id);
+
+    actions.append(edit, toggle, del);
+    card.append(actions);
+    list.append(card);
+  });
+}
+
+function updateRatePreview() {
+  const amount = Number(document.getElementById("rateAmount").value);
+  const points = Number(document.getElementById("ratePoints").value);
+  const currency = document.getElementById("methodCurrency").value;
+
+  document.getElementById("ratePreview").textContent =
+    amount > 0 && points > 0
+      ? amount + " " + currency + " = " + points + " Points"
+      : "Deposit Amount এবং Points লিখুন।";
+}
+
+function updatePreview() {
+  const preset = document.getElementById("methodPreset").value;
+  const custom = preset === "Custom";
+
+  document.getElementById("customNameWrap").style.display =
+    custom ? "block" : "none";
+
+  if (!custom && PRESETS[preset]) {
+    document.getElementById("methodCurrency").value = PRESETS[preset].currency;
+  }
+
+  updateRatePreview();
+}
+
+function openMethodModal(id) {
+  editingMethodId = id || null;
+  const method = id
+    ? methods.find(item => String(item.id) === String(id))
+    : null;
+
+  document.getElementById("methodModalTitle").textContent =
+    method ? "Edit Payment Method" : "Add Payment Method";
+
+  document.getElementById("methodPreset").value = method?.preset || "bKash";
+  document.getElementById("customMethodName").value =
+    method?.preset === "Custom" ? method.name : "";
+
+  document.getElementById("methodLabel").value = method?.label || "";
+  document.getElementById("methodAccount").value = method?.account || "";
+  document.getElementById("methodCurrency").value = method?.currency || "BDT";
+  document.getElementById("rateAmount").value = method?.rate_amount ?? "";
+  document.getElementById("ratePoints").value = method?.rate_points ?? "";
+  document.getElementById("methodInstructions").value = method?.instructions || "";
+  document.getElementById("methodActive").checked = method ? !!method.active : true;
+
+  updatePreview();
+  document.getElementById("methodModal").style.display = "flex";
+}
+
+function closeMethodModal() {
+  document.getElementById("methodModal").style.display = "none";
+  editingMethodId = null;
+}
+
+async function saveMethod() {
+  const preset = document.getElementById("methodPreset").value;
+  const name = preset === "Custom"
+    ? document.getElementById("customMethodName").value.trim()
+    : PRESETS[preset]?.name;
+
+  const rateAmount = Number(document.getElementById("rateAmount").value);
+  const ratePoints = Number(document.getElementById("ratePoints").value);
+
+  if (!name) {
+    notify("Payment Method name দিন।");
+    return;
+  }
+
+  if (
+    !Number.isFinite(rateAmount) || rateAmount <= 0 ||
+    !Number.isFinite(ratePoints) || ratePoints <= 0
+  ) {
+    notify("সঠিক Rate Amount এবং Points লিখুন।");
+    return;
+  }
+
+  const body = {
+    preset,
+    name,
+    label: document.getElementById("methodLabel").value.trim(),
+    account: document.getElementById("methodAccount").value.trim(),
+    currency: document.getElementById("methodCurrency").value,
+    rateAmount,
+    ratePoints,
+    instructions: document.getElementById("methodInstructions").value.trim(),
+    active: document.getElementById("methodActive").checked
+  };
+
+  const button = document.getElementById("saveMethodBtn");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const path = editingMethodId
+      ? "/admin/payment-methods/" + editingMethodId
+      : "/admin/payment-methods";
+
+    await api(path, {
+      method: editingMethodId ? "PUT" : "POST",
+      body: JSON.stringify(body)
+    });
+
+    closeMethodModal();
+    document.getElementById("methodSearch").value = name;
+    await loadMethods();
+    notify("Payment Method saved.");
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Method";
+  }
+}
+
+async function toggleMethod(id, active) {
+  try {
+    await api("/admin/payment-methods/" + id + "/status", {
+      method: "PATCH",
+      body: JSON.stringify({active})
+    });
+    await loadMethods();
+    notify("Payment Method status updated.");
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
+async function deleteMethod(id) {
+  const method = methods.find(item => String(item.id) === String(id));
+  if (!method || !confirm(method.name + " Delete করবেন?")) return;
+
+  try {
+    await api("/admin/payment-methods/" + id, {method:"DELETE"});
+    await loadMethods();
+    notify("Payment Method deleted.");
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
+function renderStats(stats = {}) {
+  document.getElementById("totalRequests").textContent = stats.total ?? deposits.length;
+  document.getElementById("pendingRequests").textContent = stats.pending ?? 0;
+  document.getElementById("approvedRequests").textContent = stats.approved ?? 0;
+  document.getElementById("rejectedRequests").textContent = stats.rejected ?? 0;
+}
+
+function renderMethodFilter() {
+  const select = document.getElementById("methodFilter");
+  const current = select.value || "all";
+  select.replaceChildren();
+
+  const all = document.createElement("option");
+  all.value = "all";
+  all.textContent = "All Methods";
+  select.append(all);
+
+  [...new Set(deposits.map(item => item.method).filter(Boolean))].forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    select.append(option);
+  });
+
+  select.value = [...select.options].some(item => item.value === current)
+    ? current : "all";
+}
+
+function createRequestCard(r) {
+  const card = document.createElement("div");
+  card.className = "request-card";
+
+  const top = document.createElement("div");
+  top.className = "request-top";
+
+  const username = document.createElement("div");
+  username.className = "username";
+  username.textContent = r.username || "Unknown User";
+
+  const status = document.createElement("span");
+  const state = getStatus(r);
+  status.className = "status";
+  if (state === "approved") status.classList.add("approved");
+  if (state === "rejected") status.classList.add("rejected");
+  status.textContent = state.toUpperCase();
+
+  top.append(username, status);
+  card.append(top);
+
+  const details = document.createElement("div");
+  details.className = "details";
+
+  const rows = [
+    ["Request ID", r.id],
+    ["Payment Method", r.method],
+    ["Payment Account", maskAccount(r.payment_account)],
+    ["Currency", r.currency],
+    ["Sender Account", maskAccount(r.sender_account)],
+    ["Transaction ID", r.transaction_id],
+    ["Request Date", formatDate(r.created_at)],
+    ["Point Rate", Number(r.rate_amount).toLocaleString() + " " +
+      r.currency + " = " + Number(r.rate_points).toLocaleString() + " Points"],
+    ["Suggested Points", Number(r.suggested_points || 0).toFixed(2)]
+  ];
+
+  if (r.reviewed_at) rows.push(["Reviewed At", formatDate(r.reviewed_at)]);
+  if (r.reviewed_by) rows.push(["Reviewed By", r.reviewed_by]);
+  if (r.rejection_reason) rows.push(["Rejection Reason", r.rejection_reason]);
+
+  rows.forEach(([key, value]) => {
+    const line = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = key + ": ";
+    line.append(strong, document.createTextNode(String(value ?? "—")));
+    details.append(line);
+  });
+
+  card.append(details);
+
+  const amount = document.createElement("div");
+  amount.className = "amount";
+  amount.textContent =
+    Number(r.amount || 0).toFixed(2) + " " + (r.currency || "");
+  card.append(amount);
+
+  if (state === "approved") {
+    const credited = document.createElement("div");
+    credited.className = "details";
+    credited.style.color = "#16884b";
+    credited.textContent =
+      "Credited Points: " + Number(r.credited_points || 0).toFixed(2);
+    card.append(credited);
+  }
+
+  if (state === "pending") {
+    const actions = document.createElement("div");
+    actions.className = "request-actions";
+
+    const approve = document.createElement("button");
+    approve.className = "approve-btn";
+    approve.textContent = "✓ Approve";
+    approve.onclick = () => openApprove(r.id);
+
+    const reject = document.createElement("button");
+    reject.className = "reject-btn";
+    reject.textContent = "✕ Reject";
+    reject.onclick = () => openReject(r.id);
+
+    actions.append(approve, reject);
+    card.append(actions);
+  }
+
+  return card;
+}
+
+async function renderRequests() {
+  const list = document.getElementById("requestList");
+  list.innerHTML = '<div class="empty">Loading deposit requests...</div>';
+
+  const search = document.getElementById("searchInput").value.trim();
+  const status = document.getElementById("statusFilter").value;
+
+  try {
+    const data = await api(
+      "/admin/deposits?status=" + encodeURIComponent(status) +
+      "&search=" + encodeURIComponent(search)
+    );
+
+    deposits = Array.isArray(data.requests) ? data.requests : [];
+    renderStats(data.stats || {});
+    renderMethodFilter();
+
+    list.replaceChildren();
+
+    const methodFilter = document.getElementById("methodFilter").value;
+    const visible = methodFilter === "all"
+      ? deposits
+      : deposits.filter(item => item.method === methodFilter);
+
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No deposit requests found.";
+      list.append(empty);
+      return;
+    }
+
+    visible.forEach(item => list.append(createRequestCard(item)));
+  } catch (error) {
+    list.innerHTML = "";
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = error.message;
+    list.append(empty);
+  }
+}
+
+function openApprove(id) {
+  const request = deposits.find(item => String(item.id) === String(id));
+
+  if (!request || getStatus(request) !== "pending") {
+    notify("Request আর Pending নেই।");
+    renderRequests();
+    return;
+  }
+
+  selectedRequestId = id;
+
+  document.getElementById("approveInfo").textContent =
+    "User: " + request.username + " | " +
+    request.method + " | " +
+    request.amount + " " + request.currency;
+
+  document.getElementById("creditPoints").value =
+    Number(request.suggested_points || 0).toFixed(2);
+
+  document.getElementById("approveModal").style.display = "flex";
+}
+
+function closeApprove() {
+  document.getElementById("approveModal").style.display = "none";
+  selectedRequestId = null;
+}
+
+document.getElementById("confirmApprove").onclick = async () => {
+  if (!selectedRequestId) return;
+
+  const points = Number(document.getElementById("creditPoints").value);
+
+  if (
+    !Number.isFinite(points) ||
+    points <= 0 ||
+    points > 1000000000 ||
+    Math.round(points * 100) !== points * 100
+  ) {
+    notify("সঠিক Points লিখুন।");
+    return;
+  }
+
+  const button = document.getElementById("confirmApprove");
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  try {
+    await api("/admin/deposits/" + selectedRequestId + "/approve", {
+      method: "POST",
+      body: JSON.stringify({points})
+    });
+
+    closeApprove();
+    notify("Deposit approved. Wallet updated.");
+    await renderRequests();
+  } catch (error) {
+    notify(error.message);
+    await renderRequests();
+  } finally {
+    button.disabled = false;
+    button.textContent = "Confirm Approval";
+  }
+};
+
+function openReject(id) {
+  const request = deposits.find(item => String(item.id) === String(id));
+
+  if (!request || getStatus(request) !== "pending") {
+    notify("Request আর Pending নেই।");
+    return;
+  }
+
+  selectedRequestId = id;
+  document.getElementById("rejectInfo").textContent =
+    "Reject deposit from " + request.username + "?";
+  document.getElementById("rejectReason").value = "";
+  document.getElementById("rejectModal").style.display = "flex";
+}
+
+function closeReject() {
+  document.getElementById("rejectModal").style.display = "none";
+  selectedRequestId = null;
+}
+
+document.getElementById("confirmReject").onclick = async () => {
+  if (!selectedRequestId) return;
+
+  const reason = document.getElementById("rejectReason").value.trim();
+  if (!reason) {
+    notify("Rejection reason লিখুন।");
+    return;
+  }
+
+  const button = document.getElementById("confirmReject");
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  try {
+    await api("/admin/deposits/" + selectedRequestId + "/reject", {
+      method: "POST",
+      body: JSON.stringify({reason})
+    });
+
+    closeReject();
+    notify("Deposit request rejected.");
+    await renderRequests();
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Confirm Reject";
+  }
+};
+
+["methodModal", "approveModal", "rejectModal"].forEach(id => {
+  document.getElementById(id).addEventListener("click", event => {
+    if (event.target !== event.currentTarget) return;
+    if (id === "methodModal") closeMethodModal();
+    if (id === "approveModal") closeApprove();
+    if (id === "rejectModal") closeReject();
+  });
+});
+
+document.getElementById("methodPreset").addEventListener("change", updatePreview);
+document.getElementById("rateAmount").addEventListener("input", updateRatePreview);
+document.getElementById("ratePoints").addEventListener("input", updateRatePreview);
+document.getElementById("methodCurrency").addEventListener("change", updateRatePreview);
+document.getElementById("customMethodName").addEventListener("input", updatePreview);
+document.getElementById("saveMethodBtn").addEventListener("click", saveMethod);
+
+document.getElementById("methodSearch").addEventListener("input", () => {
+  loadMethods().catch(error => notify(error.message));
+});
+
+document.getElementById("searchInput").addEventListener("input", renderRequests);
+document.getElementById("statusFilter").addEventListener("change", renderRequests);
+document.getElementById("methodFilter").addEventListener("change", renderRequests);
+
+(async () => {
+  if (await requireAdmin()) {
+    await renderRequests();
+    renderMethods();
+  }
+})();
+</script>
+</body>
+</html>
