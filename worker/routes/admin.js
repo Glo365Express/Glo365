@@ -114,9 +114,9 @@ export async function handleAdminRoutes(request, env, url) {
     }
 
     // GET /api/admin/users
-    // Optional: ?search=username
     if (path === "/api/admin/users") {
       const limit = getLimit(url.searchParams.get("limit"));
+
       const offset = Math.max(
         0,
         Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0
@@ -135,7 +135,7 @@ export async function handleAdminRoutes(request, env, url) {
           u.status,
           u.balance,
           u.referral_code,
-          u.referred_by,
+          u.referred_by_user_id,
           u.created_at,
           p.full_name,
           p.avatar
@@ -157,7 +157,7 @@ export async function handleAdminRoutes(request, env, url) {
       }
 
       query += `
-        ORDER BY u.id DESC
+        ORDER BY u.created_at DESC
         LIMIT ? OFFSET ?
       `;
 
@@ -197,12 +197,13 @@ export async function handleAdminRoutes(request, env, url) {
     }
 
     // GET /api/admin/users/:id
-    const userMatch = path.match(/^\/api\/admin\/users\/(\d+)$/);
+    // Supports TEXT and UUID user IDs.
+    const userMatch = path.match(/^\/api\/admin\/users\/([^/]+)$/);
 
     if (userMatch) {
-      const targetId = Number(userMatch[1]);
+      const targetId = decodeURIComponent(userMatch[1]);
 
-      if (!Number.isSafeInteger(targetId) || targetId <= 0) {
+      if (!targetId || targetId.length > 128) {
         return json({
           success: false,
           message: "Invalid user ID."
@@ -218,7 +219,7 @@ export async function handleAdminRoutes(request, env, url) {
           u.status,
           u.balance,
           u.referral_code,
-          u.referred_by,
+          u.referred_by_user_id,
           u.commission_rate,
           u.subadmin_owner_id,
           u.created_at,
@@ -270,7 +271,7 @@ export async function handleAdminRoutes(request, env, url) {
         },
         protected: (
           user.role === "admin" &&
-          String(user.username).toLowerCase() === "adminglo365"
+          String(user.username).toLowerCase() === "chawdree"
         )
       });
     }
@@ -281,6 +282,8 @@ export async function handleAdminRoutes(request, env, url) {
     }, 404);
 
   } catch (error) {
+    console.error("Admin route error:", error);
+
     return json({
       success: false,
       message: "Unable to load Admin information."
