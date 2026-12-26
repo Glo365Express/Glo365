@@ -1,4 +1,3 @@
-
 -- GLO 365 - Additive schema migration
 -- Existing TEXT user IDs and records are preserved.
 PRAGMA foreign_keys = ON;
