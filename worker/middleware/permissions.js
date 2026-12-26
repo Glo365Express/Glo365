@@ -3,6 +3,8 @@
  * GLO 365
  * Role & Permission Middleware
  * Cloudflare Workers + D1
+ *
+ * Supports TEXT / UUID user IDs.
  */
 
 import {
@@ -34,23 +36,22 @@ export const MODERATOR_PERMISSIONS = Object.freeze([
   "manage_support"
 ]);
 
-/**
- * Check whether a role is valid.
- */
+function validUserId(userId) {
+  return (
+    typeof userId === "string" &&
+    userId.trim().length > 0 &&
+    userId.length <= 100
+  );
+}
+
 export function isValidRole(role) {
   return Object.values(ROLES).includes(role);
 }
 
-/**
- * Check whether a status is valid.
- */
 export function isValidUserStatus(status) {
   return Object.values(USER_STATUSES).includes(status);
 }
 
-/**
- * Check whether a user is the Primary Admin.
- */
 export function isPrimaryAdmin(user) {
   return Boolean(
     user &&
@@ -59,9 +60,6 @@ export function isPrimaryAdmin(user) {
   );
 }
 
-/**
- * Prevent modifying the Primary Admin account.
- */
 export function protectPrimaryAdmin(targetUser) {
   if (isPrimaryAdmin(targetUser)) {
     return {
@@ -74,51 +72,30 @@ export function protectPrimaryAdmin(targetUser) {
   return null;
 }
 
-/**
- * Require normal authenticated user.
- */
 export function requireUser(auth) {
   return requireAuth(auth);
 }
 
-/**
- * Require Admin role.
- */
 export function requireAdminPermission(auth) {
   return requireAdmin(auth);
 }
 
-/**
- * Require Primary Admin role.
- */
 export function requirePrimaryAdminPermission(auth) {
   return requirePrimaryAdmin(auth);
 }
 
-/**
- * Require Moderator role.
- */
 export function requireModerator(auth) {
   return requireRole(auth, [ROLES.MODERATOR]);
 }
 
-/**
- * Require Affiliate role.
- */
 export function requireAffiliate(auth) {
   return requireRole(auth, [ROLES.AFFILIATE]);
 }
 
-/**
- * Require Sub-Admin role.
- */
 export function requireSubAdmin(auth) {
   return requireRole(auth, [ROLES.SUBADMIN]);
 }
 
-/**
- * Require any one of the supplied roles.
- */
 export function requireAnyRole(auth, roles = []) {
   if (!Array.isArray(roles) || roles.length === 0) {
     return {
@@ -132,12 +109,10 @@ export function requireAnyRole(auth, roles = []) {
 }
 
 /**
- * Load Moderator permissions from D1.
+ * Load Moderator permissions using TEXT user ID.
  */
 export async function getModeratorPermissions(userId, env) {
-  const id = Number(userId);
-
-  if (!Number.isSafeInteger(id) || id <= 0) {
+  if (!validUserId(userId) || !env?.DB) {
     return [];
   }
 
@@ -146,7 +121,7 @@ export async function getModeratorPermissions(userId, env) {
     FROM moderator_permissions
     WHERE user_id = ?
     LIMIT 1
-  `).bind(id).first();
+  `).bind(userId).first();
 
   if (!row?.permissions) {
     return [];
@@ -162,14 +137,12 @@ export async function getModeratorPermissions(userId, env) {
     return permissions.filter(permission =>
       MODERATOR_PERMISSIONS.includes(permission)
     );
+
   } catch {
     return [];
   }
 }
 
-/**
- * Check a specific Moderator permission.
- */
 export async function hasModeratorPermission(
   userId,
   permission,
@@ -187,9 +160,6 @@ export async function hasModeratorPermission(
   return permissions.includes(permission);
 }
 
-/**
- * Require a specific Moderator permission.
- */
 export async function requireModeratorPermission(
   auth,
   permission,
@@ -219,17 +189,14 @@ export async function requireModeratorPermission(
 }
 
 /**
- * Check whether one user can manage another user.
- *
- * Admin cannot manage Primary Admin.
- * Users cannot manage themselves through this helper.
+ * Compare IDs as strings.
  */
 export function canManageUser(actor, target) {
   if (!actor || !target) {
     return false;
   }
 
-  if (Number(actor.id) === Number(target.id)) {
+  if (String(actor.id) === String(target.id)) {
     return false;
   }
 
@@ -245,10 +212,8 @@ export function canManageUser(actor, target) {
 }
 
 /**
- * Validate requested role change.
- *
  * Only Admin can assign user, moderator or affiliate.
- * Sub-Admin and Admin roles cannot be assigned here.
+ * Sub-Admin creation must use a separate Primary Admin API.
  */
 export function validateRoleChange(actor, target, newRole) {
   if (!actor || actor.role !== ROLES.ADMIN) {
@@ -265,7 +230,7 @@ export function validateRoleChange(actor, target, newRole) {
     return protectedAccount;
   }
 
-  if (Number(actor.id) === Number(target?.id)) {
+  if (String(actor.id) === String(target?.id)) {
     return {
       success: false,
       message: "You cannot change your own role.",
@@ -291,7 +256,7 @@ export function validateRoleChange(actor, target, newRole) {
 }
 
 /**
- * Validate requested account status change.
+ * Validate account status changes.
  */
 export function validateStatusChange(actor, target, newStatus) {
   if (!actor || actor.role !== ROLES.ADMIN) {
@@ -308,7 +273,7 @@ export function validateStatusChange(actor, target, newStatus) {
     return protectedAccount;
   }
 
-  if (Number(actor.id) === Number(target?.id)) {
+  if (String(actor.id) === String(target?.id)) {
     return {
       success: false,
       message: "You cannot change your own account status.",
@@ -316,7 +281,12 @@ export function validateStatusChange(actor, target, newStatus) {
     };
   }
 
-  if (![USER_STATUSES.ACTIVE, USER_STATUSES.SUSPENDED].includes(newStatus)) {
+  if (
+    ![
+      USER_STATUSES.ACTIVE,
+      USER_STATUSES.SUSPENDED
+    ].includes(newStatus)
+  ) {
     return {
       success: false,
       message: "Invalid account status.",
