@@ -66,6 +66,7 @@ function base64url(value) {
     : encoder.encode(value);
 
   let binary = "";
+
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
   }
@@ -81,6 +82,7 @@ async function sha256(value) {
     "SHA-256",
     encoder.encode(value)
   );
+
   return base64url(new Uint8Array(digest));
 }
 
@@ -112,7 +114,7 @@ async function signToken(payload, secret) {
 
 async function createSession(userId, env) {
   const now = Math.floor(Date.now() / 1000);
-  const expires = now + (7 * 24 * 60 * 60);
+  const expires = now + 7 * 24 * 60 * 60;
 
   const token = await signToken({
     iss: "glo365",
@@ -150,7 +152,7 @@ function publicUser(user) {
     status: user.status,
     balance: Number(user.balance || 0),
     referral_code: user.referral_code || "",
-    referred_by: user.referred_by || null,
+    referred_by_user_id: user.referred_by_user_id || null,
     created_at: user.created_at
   };
 }
@@ -223,13 +225,6 @@ async function register(request, env) {
     30
   ).toUpperCase();
 
-  const inviteCode = cleanText(
-    body.subadmin_invite_code ||
-    body.subadmin ||
-    body.invite_code,
-    40
-  ).toUpperCase();
-
   if (!username || !email || !password) {
     return error("Username, email and password are required.");
   }
@@ -255,7 +250,6 @@ async function register(request, env) {
   }
 
   let referrerId = null;
-  let subadminOwnerId = null;
 
   if (referralCode) {
     const referrer = await env.DB.prepare(`
@@ -271,27 +265,11 @@ async function register(request, env) {
       return error("Invalid referral code.");
     }
 
-    referrerId = referrer.id;
-  }
-
-  if (inviteCode) {
-    const owner = await env.DB.prepare(`
-      SELECT id
-      FROM users
-      WHERE subadmin_invite_code = ?
-        AND role = 'subadmin'
-        AND status = 'active'
-      LIMIT 1
-    `).bind(inviteCode).first();
-
-    if (!owner) {
-      return error("Invalid Sub-Admin invite code.");
-    }
-
-    subadminOwnerId = owner.id;
+    referrerId = String(referrer.id);
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
+  const passwordSalt = crypto.randomUUID();
 
   try {
     const result = await env.DB.prepare(`
@@ -299,39 +277,48 @@ async function register(request, env) {
         username,
         email,
         password_hash,
+        password_salt,
         country,
         country_code,
         role,
         status,
-        referred_by,
-        subadmin_owner_id
+        referred_by_user_id,
+        email_verified,
+        balance
       )
-      VALUES (?, ?, ?, ?, ?, 'user', 'active', ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, 'user', 'active', ?, 0, 10000)
     `).bind(
       username,
       email,
       passwordHash,
+      passwordSalt,
       country,
       countryCode,
-      referrerId,
-      subadminOwnerId
+      referrerId
     ).run();
 
     const userId = Number(result.meta.last_row_id);
 
-    await env.DB.batch([
-      env.DB.prepare(`
-        INSERT INTO profiles (user_id)
-        VALUES (?)
-      `).bind(userId),
+    const profileTable = await env.DB.prepare(`
+      SELECT name
+      FROM sqlite_master
+      WHERE type = 'table'
+        AND name = 'profiles'
+    `).first();
 
-      env.DB.prepare(`
-        UPDATE users
-        SET referral_code = ?,
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-      `).bind(`GLO${userId}`, userId)
-    ]);
+    if (profileTable) {
+      await env.DB.prepare(`
+        INSERT OR IGNORE INTO profiles (user_id)
+        VALUES (?)
+      `).bind(userId).run();
+    }
+
+    await env.DB.prepare(`
+      UPDATE users
+      SET referral_code = ?,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).bind(`GLO${userId}`, userId).run();
 
     const user = await env.DB.prepare(`
       SELECT
@@ -344,7 +331,7 @@ async function register(request, env) {
         status,
         balance,
         referral_code,
-        referred_by,
+        referred_by_user_id,
         created_at
       FROM users
       WHERE id = ?
@@ -367,7 +354,10 @@ async function register(request, env) {
   } catch (err) {
     const message = String(err?.message || "").toLowerCase();
 
-    if (message.includes("unique")) {
+    if (
+      message.includes("unique") ||
+      message.includes("constraint")
+    ) {
       return error("Username or email already exists.", 409);
     }
 
@@ -385,7 +375,6 @@ async function login(request, env) {
     return error("Invalid request body.");
   }
 
-  // Supports identifier, email, username and login.
   const loginValue = cleanText(
     body.identifier ||
     body.email ||
@@ -410,7 +399,7 @@ async function login(request, env) {
       status,
       balance,
       referral_code,
-      referred_by,
+      referred_by_user_id,
       created_at
     FROM users
     WHERE email = ? COLLATE NOCASE
@@ -522,14 +511,16 @@ async function changePassword(request, env) {
   }
 
   const newHash = await bcrypt.hash(body.new_password, 12);
+  const newSalt = crypto.randomUUID();
 
   await env.DB.batch([
     env.DB.prepare(`
       UPDATE users
       SET password_hash = ?,
+          password_salt = ?,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
-    `).bind(newHash, auth.user.id),
+    `).bind(newHash, newSalt, auth.user.id),
 
     env.DB.prepare(`
       UPDATE auth_sessions
