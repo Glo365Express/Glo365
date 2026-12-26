@@ -3,14 +3,14 @@
  * GLO 365
  * Authentication & Authorization Middleware
  * Cloudflare Workers + D1
+ *
+ * Supports TEXT user IDs.
+ * Uses referred_by_user_id from the live D1 schema.
  */
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-/**
- * Create Base64 URL-safe string.
- */
 function base64url(bytes) {
   let binary = "";
 
@@ -24,9 +24,6 @@ function base64url(bytes) {
     .replace(/=+$/g, "");
 }
 
-/**
- * Decode Base64 URL-safe string.
- */
 function decodeBase64url(value) {
   if (typeof value !== "string") {
     throw new Error("Invalid token encoding.");
@@ -46,9 +43,6 @@ function decodeBase64url(value) {
   );
 }
 
-/**
- * SHA-256 token hash.
- */
 async function sha256(value) {
   const digest = await crypto.subtle.digest(
     "SHA-256",
@@ -58,9 +52,6 @@ async function sha256(value) {
   return base64url(new Uint8Array(digest));
 }
 
-/**
- * Read Bearer token.
- */
 export function getBearerToken(request) {
   const authorization =
     request.headers.get("Authorization") || "";
@@ -74,6 +65,7 @@ export function getBearerToken(request) {
 
 /**
  * Verify JWT signature and payload.
+ * User IDs are strings, not integers.
  */
 export async function verifyJwt(token, secret) {
   try {
@@ -134,8 +126,9 @@ export async function verifyJwt(token, secret) {
 
     if (
       payload.iss !== "glo365" ||
-      !Number.isSafeInteger(Number(payload.id)) ||
-      Number(payload.id) <= 0 ||
+      typeof payload.id !== "string" ||
+      !payload.id.trim() ||
+      payload.id.length > 100 ||
       !Number.isFinite(payload.exp) ||
       payload.exp <= now
     ) {
@@ -143,13 +136,14 @@ export async function verifyJwt(token, secret) {
     }
 
     return payload;
+
   } catch {
     return null;
   }
 }
 
 /**
- * Authenticate a request using JWT + D1 session.
+ * Authenticate request using JWT + D1 session.
  */
 export async function authenticate(request, env) {
   if (!env?.DB) {
@@ -191,7 +185,7 @@ export async function authenticate(request, env) {
       u.status,
       u.balance,
       u.referral_code,
-      u.referred_by,
+      u.referred_by_user_id,
       u.created_at
     FROM auth_sessions s
     INNER JOIN users u
@@ -203,7 +197,7 @@ export async function authenticate(request, env) {
     LIMIT 1
   `).bind(
     tokenHash,
-    Number(payload.id),
+    payload.id,
     new Date().toISOString()
   ).first();
 
@@ -219,9 +213,6 @@ export async function authenticate(request, env) {
   };
 }
 
-/**
- * Require logged-in user.
- */
 export function requireAuth(auth) {
   if (!auth || !auth.user) {
     return {
@@ -234,9 +225,6 @@ export function requireAuth(auth) {
   return null;
 }
 
-/**
- * Require Admin.
- */
 export function requireAdmin(auth) {
   const denied = requireAuth(auth);
 
@@ -255,9 +243,6 @@ export function requireAdmin(auth) {
   return null;
 }
 
-/**
- * Require Primary Admin.
- */
 export function requirePrimaryAdmin(auth) {
   const denied = requireAuth(auth);
 
@@ -279,9 +264,6 @@ export function requirePrimaryAdmin(auth) {
   return null;
 }
 
-/**
- * Require one of the allowed roles.
- */
 export function requireRole(auth, allowedRoles = []) {
   const denied = requireAuth(auth);
 
@@ -322,13 +304,15 @@ export async function revokeCurrentSession(auth, env) {
 }
 
 /**
- * Revoke all sessions belonging to a user.
+ * Revoke all sessions belonging to a TEXT user ID.
  */
 export async function revokeAllUserSessions(userId, env) {
-  const id = Number(userId);
-
-  if (!Number.isSafeInteger(id) || id <= 0) {
-    throw new Error("Invalid user ID.");
+  if (
+    typeof userId !== "string" ||
+    !userId.trim() ||
+    !env?.DB
+  ) {
+    throw new Error("Invalid user ID or database.");
   }
 
   await env.DB.prepare(`
@@ -336,7 +320,7 @@ export async function revokeAllUserSessions(userId, env) {
     SET revoked_at = CURRENT_TIMESTAMP
     WHERE user_id = ?
       AND revoked_at IS NULL
-  `).bind(id).run();
+  `).bind(userId).run();
 
   return true;
 }
