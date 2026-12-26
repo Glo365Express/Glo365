@@ -478,9 +478,9 @@ button{font:inherit}
    <div class="balance-icon">💵</div>
 
    <div>
-    <div class="balance-label">WALLET BALANCE</div>
+    <div class="balance-label">WALLET BALANCE (THB)</div>
     <div class="balance-value">
-     <span id="walletBalance">0.00</span>
+     <span id="walletBalance">฿ 0.00</span>
     </div>
    </div>
 
@@ -852,7 +852,10 @@ async function loadBalance() {
  }
 
  document.getElementById("walletBalance").textContent =
-  balance.toFixed(2);
+  "฿ " + balance.toLocaleString("en-US", {
+   minimumFractionDigits: 2,
+   maximumFractionDigits: 2
+  });
 
 }
 
