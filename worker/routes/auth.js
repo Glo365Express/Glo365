@@ -17,7 +17,6 @@ import {
 } from "../utils/helpers.js";
 
 const encoder = new TextEncoder();
-
 const SUPER_ADMIN_USERNAME = "chawdree";
 
 /* ==========================================
@@ -499,8 +498,6 @@ async function register(request, env) {
       `).bind(userId)
     ];
 
-    /* Link customers belonging to a Sub-Admin */
-
     if (ownerId) {
       statements.push(
         env.DB.prepare(`
@@ -799,7 +796,7 @@ export async function handleAuthRoutes(
 
   if (
     path === "/api/auth/logout" &&
-    method === "POST'
+    method === "POST"
   ) {
     return logout(request, env);
   }
