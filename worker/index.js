@@ -14,8 +14,11 @@ import { handleBettingRoutes } from "./routes/betting.js";
 import { handleResultsRoutes } from "./routes/results.js";
 import { handleMillionaireRoutes } from "./routes/millionaire.js";
 import { handleAdminRoutes } from "./routes/admin.js";
-import { handleAffiliateRoutes } from "./routes/affiliate.js";
+
+// Affiliate and Sub-Admin are separate modules and roles.
+import { handleAdminAffiliateRoutes } from "./routes/affiliate.js";
 import { handleSubAdminRoutes } from "./routes/subadmin.js";
+
 import { handleVerificationRoutes } from "./routes/verification.js";
 import { handleSupportRoutes } from "./routes/support.js";
 import { handleThreeUpRoutes } from "./routes/threeup.js";
@@ -511,17 +514,32 @@ async function handleApi(request, env, url) {
   if (result !== null) return result;
 
   /* ======================================
-     AFFILIATE
+     ADMIN AFFILIATE MANAGEMENT
+
+     Affiliate is NOT Sub-Admin.
+     Affiliate earns commission from
+     referred users' loss points.
   ====================================== */
 
-  result = await handleAffiliateRoutes(request, env, url);
+  result = await handleAdminAffiliateRoutes(
+    request,
+    env,
+    url
+  );
+
   if (result !== null) return result;
 
   /* ======================================
      SUB-ADMIN
+     Separate role and separate module.
   ====================================== */
 
-  result = await handleSubAdminRoutes(request, env, url);
+  result = await handleSubAdminRoutes(
+    request,
+    env,
+    url
+  );
+
   if (result !== null) return result;
 
   return apiError(
