@@ -25,21 +25,15 @@ function json(data, status = 200) {
 }
 
 function error(message, status = 400) {
-  return json({
-    success: false,
-    message
-  }, status);
+  return json({ success: false, message }, status);
 }
 
 async function readBody(request) {
   try {
     const body = await request.json();
-
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return null;
-    }
-
-    return body;
+    return body && typeof body === "object" && !Array.isArray(body)
+      ? body
+      : null;
   } catch {
     return null;
   }
@@ -72,7 +66,6 @@ function base64url(value) {
     : encoder.encode(value);
 
   let binary = "";
-
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
   }
@@ -88,7 +81,6 @@ async function sha256(value) {
     "SHA-256",
     encoder.encode(value)
   );
-
   return base64url(new Uint8Array(digest));
 }
 
@@ -104,10 +96,7 @@ async function signToken(payload, secret) {
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
-    {
-      name: "HMAC",
-      hash: "SHA-256"
-    },
+    { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
   );
@@ -118,9 +107,7 @@ async function signToken(payload, secret) {
     encoder.encode(unsigned)
   );
 
-  return `${unsigned}.${base64url(
-    new Uint8Array(signature)
-  )}`;
+  return `${unsigned}.${base64url(new Uint8Array(signature))}`;
 }
 
 async function createSession(userId, env) {
@@ -157,6 +144,8 @@ function publicUser(user) {
     id: user.id,
     username: user.username,
     email: user.email,
+    country: user.country || "",
+    country_code: user.country_code || "",
     role: user.role,
     status: user.status,
     balance: Number(user.balance || 0),
@@ -190,10 +179,7 @@ async function usernameAvailability(url, env) {
     30
   ).toLowerCase();
 
-  if (
-    !validUsername(username) ||
-    username === "adminglo365"
-  ) {
+  if (!validUsername(username) || username === "adminglo365") {
     return json({
       success: true,
       available: false,
@@ -225,17 +211,12 @@ async function register(request, env) {
     return error("Invalid request body.");
   }
 
-  const username = cleanText(
-    body.username,
-    30
-  ).toLowerCase();
-
-  const email = cleanText(
-    body.email,
-    150
-  ).toLowerCase();
-
+  const username = cleanText(body.username, 30).toLowerCase();
+  const email = cleanText(body.email, 150).toLowerCase();
   const password = body.password;
+
+  const country = cleanText(body.country, 100);
+  const countryCode = cleanText(body.country_code, 10).toUpperCase();
 
   const referralCode = cleanText(
     body.referral_code,
@@ -267,6 +248,10 @@ async function register(request, env) {
 
   if (!validPassword(password)) {
     return error("Password must be 6-16 characters.");
+  }
+
+  if (!country || !/^[A-Z]{2,10}$/.test(countryCode)) {
+    return error("Please select a valid country.");
   }
 
   let referrerId = null;
@@ -314,16 +299,20 @@ async function register(request, env) {
         username,
         email,
         password_hash,
+        country,
+        country_code,
         role,
         status,
         referred_by,
         subadmin_owner_id
       )
-      VALUES (?, ?, ?, 'user', 'active', ?, ?)
+      VALUES (?, ?, ?, ?, ?, 'user', 'active', ?, ?)
     `).bind(
       username,
       email,
       passwordHash,
+      country,
+      countryCode,
       referrerId,
       subadminOwnerId
     ).run();
@@ -349,6 +338,8 @@ async function register(request, env) {
         id,
         username,
         email,
+        country,
+        country_code,
         role,
         status,
         balance,
@@ -374,15 +365,10 @@ async function register(request, env) {
     }, 201);
 
   } catch (err) {
-    if (
-      String(err.message || "")
-        .toLowerCase()
-        .includes("unique")
-    ) {
-      return error(
-        "Username or email already exists.",
-        409
-      );
+    const message = String(err?.message || "").toLowerCase();
+
+    if (message.includes("unique")) {
+      return error("Username or email already exists.", 409);
     }
 
     throw err;
@@ -399,8 +385,12 @@ async function login(request, env) {
     return error("Invalid request body.");
   }
 
+  // Supports identifier, email, username and login.
   const loginValue = cleanText(
-    body.email || body.username || body.login,
+    body.identifier ||
+    body.email ||
+    body.username ||
+    body.login,
     150
   ).toLowerCase();
 
@@ -413,6 +403,8 @@ async function login(request, env) {
       id,
       username,
       email,
+      country,
+      country_code,
       password_hash,
       role,
       status,
@@ -424,10 +416,7 @@ async function login(request, env) {
     WHERE email = ? COLLATE NOCASE
        OR username = ? COLLATE NOCASE
     LIMIT 1
-  `).bind(
-    loginValue,
-    loginValue
-  ).first();
+  `).bind(loginValue, loginValue).first();
 
   if (!user) {
     return error("Invalid login details.", 401);
@@ -532,10 +521,7 @@ async function changePassword(request, env) {
     return error("Current password is incorrect.", 401);
   }
 
-  const newHash = await bcrypt.hash(
-    body.new_password,
-    12
-  );
+  const newHash = await bcrypt.hash(body.new_password, 12);
 
   await env.DB.batch([
     env.DB.prepare(`
@@ -561,9 +547,6 @@ async function changePassword(request, env) {
 
 /**
  * Authentication route dispatcher.
- *
- * Returns null when the request does not match
- * an authentication route.
  */
 export async function handleAuthRoutes(request, env, url) {
   const configError = validateEnvironment(env);
@@ -582,38 +565,23 @@ export async function handleAuthRoutes(request, env, url) {
     return usernameAvailability(url, env);
   }
 
-  if (
-    path === "/api/auth/register" &&
-    method === "POST"
-  ) {
+  if (path === "/api/auth/register" && method === "POST") {
     return register(request, env);
   }
 
-  if (
-    path === "/api/auth/login" &&
-    method === "POST"
-  ) {
+  if (path === "/api/auth/login" && method === "POST") {
     return login(request, env);
   }
 
-  if (
-    path === "/api/auth/me" &&
-    method === "GET"
-  ) {
+  if (path === "/api/auth/me" && method === "GET") {
     return currentUser(request, env);
   }
 
-  if (
-    path === "/api/auth/logout" &&
-    method === "POST"
-  ) {
+  if (path === "/api/auth/logout" && method === "POST") {
     return logout(request, env);
   }
 
-  if (
-    path === "/api/auth/change-password" &&
-    method === "POST"
-  ) {
+  if (path === "/api/auth/change-password" && method === "POST") {
     return changePassword(request, env);
   }
 
