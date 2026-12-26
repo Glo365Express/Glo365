@@ -4,7 +4,6 @@
  * Profile Routes
  * Cloudflare Workers + D1
  *
- * Supported endpoints:
  * GET  /api/profile/me
  * GET  /api/profile/:username
  * PUT  /api/profile
@@ -54,19 +53,25 @@ async function readBody(request) {
 
 function cleanText(value, maxLength) {
   if (typeof value !== "string") return "";
-
   return value.trim().slice(0, maxLength);
 }
 
 function validAvatar(value) {
   if (!value) return true;
 
+  if (
+    typeof value !== "string" ||
+    value.length > MAX_AVATAR_LENGTH
+  ) {
+    return false;
+  }
+
   try {
     const url = new URL(value);
 
     return (
-      ["https:", "http:"].includes(url.protocol) &&
-      value.length <= MAX_AVATAR_LENGTH
+      url.protocol === "https:" ||
+      url.protocol === "http:"
     );
   } catch {
     return false;
@@ -85,8 +90,22 @@ function publicProfile(row) {
   };
 }
 
+function privateProfile(row) {
+  return {
+    ...publicProfile(row),
+    email: row.email,
+    status: row.status,
+    balance: Number(row.balance || 0),
+    referral_code: row.referral_code || "",
+    referred_by_user_id:
+      row.referred_by_user_id || null,
+    profile_updated_at:
+      row.profile_updated_at || null
+  };
+}
+
 /**
- * Get the authenticated user's complete profile.
+ * GET /api/profile/me
  */
 async function getMyProfile(request, env) {
   const auth = await authenticate(request, env);
@@ -104,14 +123,15 @@ async function getMyProfile(request, env) {
       u.status,
       u.balance,
       u.referral_code,
-      u.referred_by,
+      u.referred_by_user_id,
       u.created_at,
       p.full_name,
       p.avatar,
       p.bio,
       p.updated_at AS profile_updated_at
     FROM users u
-    LEFT JOIN profiles p ON p.user_id = u.id
+    LEFT JOIN profiles p
+      ON p.user_id = u.id
     WHERE u.id = ?
     LIMIT 1
   `).bind(auth.user.id).first();
@@ -122,23 +142,16 @@ async function getMyProfile(request, env) {
 
   return json({
     success: true,
-    profile: {
-      ...publicProfile(profile),
-      email: profile.email,
-      status: profile.status,
-      balance: Number(profile.balance || 0),
-      referral_code: profile.referral_code || "",
-      referred_by: profile.referred_by || null,
-      profile_updated_at: profile.profile_updated_at || null
-    }
+    profile: privateProfile(profile)
   });
 }
 
 /**
- * Get a public profile by username.
+ * GET /api/profile/:username
  */
 async function getPublicProfile(username, env) {
-  const cleanUsername = cleanText(username, 30).toLowerCase();
+  const cleanUsername =
+    cleanText(username, 30).toLowerCase();
 
   if (!/^[a-z0-9_]{3,30}$/.test(cleanUsername)) {
     return error("Invalid username.", 400);
@@ -154,7 +167,8 @@ async function getPublicProfile(username, env) {
       p.avatar,
       p.bio
     FROM users u
-    LEFT JOIN profiles p ON p.user_id = u.id
+    LEFT JOIN profiles p
+      ON p.user_id = u.id
     WHERE u.username = ? COLLATE NOCASE
       AND u.status = 'active'
     LIMIT 1
@@ -171,7 +185,9 @@ async function getPublicProfile(username, env) {
 }
 
 /**
- * Update the authenticated user's profile.
+ * PUT /api/profile
+ *
+ * Update full_name, avatar and bio.
  */
 async function updateMyProfile(request, env) {
   const auth = await authenticate(request, env);
@@ -183,7 +199,7 @@ async function updateMyProfile(request, env) {
   const body = await readBody(request);
 
   if (!body) {
-    return error("Invalid request body.");
+    return error("Invalid request body.", 400);
   }
 
   const fullName = cleanText(
@@ -222,6 +238,7 @@ async function updateMyProfile(request, env) {
         updated_at
       )
       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+
       ON CONFLICT(user_id)
       DO UPDATE SET
         full_name = excluded.full_name,
@@ -244,50 +261,55 @@ async function updateMyProfile(request, env) {
         u.status,
         u.balance,
         u.referral_code,
-        u.referred_by,
+        u.referred_by_user_id,
         u.created_at,
         p.full_name,
         p.avatar,
         p.bio,
         p.updated_at AS profile_updated_at
       FROM users u
-      LEFT JOIN profiles p ON p.user_id = u.id
+      LEFT JOIN profiles p
+        ON p.user_id = u.id
       WHERE u.id = ?
       LIMIT 1
     `).bind(auth.user.id).first();
 
     if (!profile) {
-      return error("Profile could not be loaded.", 500);
+      return error(
+        "Profile could not be loaded.",
+        500
+      );
     }
 
     return json({
       success: true,
       message: "Profile updated successfully.",
-      profile: {
-        ...publicProfile(profile),
-        email: profile.email,
-        status: profile.status,
-        balance: Number(profile.balance || 0),
-        referral_code: profile.referral_code || "",
-        referred_by: profile.referred_by || null,
-        profile_updated_at: profile.profile_updated_at || null
-      }
+      profile: privateProfile(profile)
     });
 
   } catch (err) {
-    return error("Unable to update profile.", 500);
+    console.error("Profile update error:", err);
+
+    return error(
+      "Unable to update profile.",
+      500
+    );
   }
 }
 
 /**
  * Profile route dispatcher.
- *
- * Returns null when the request
- * does not match a profile route.
  */
-export async function handleProfileRoutes(request, env, url) {
+export async function handleProfileRoutes(
+  request,
+  env,
+  url
+) {
   if (!env.DB) {
-    return error("D1 database binding is missing.", 500);
+    return error(
+      "D1 database binding is missing.",
+      500
+    );
   }
 
   const path = url.pathname;
@@ -317,7 +339,7 @@ export async function handleProfileRoutes(request, env, url) {
     try {
       username = decodeURIComponent(match[1]);
     } catch {
-      return error("Invalid username.");
+      return error("Invalid username.", 400);
     }
 
     if (username.toLowerCase() === "me") {
