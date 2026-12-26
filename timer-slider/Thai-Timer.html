@@ -1,12 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#073b78">
 <title>THAI Gov. Lott Timer</title>
 
 <style>
+:root{
+ --navy:#062653;
+ --blue:#087bd5;
+ --blue-light:#37b9ff;
+ --gold:#ffd45b;
+ --gold-dark:#a96608;
+ --silver:#eaf6ff;
+ --white:#ffffff;
+}
+
 *{box-sizing:border-box}
 
 html,body{
@@ -29,34 +40,71 @@ body{overflow:hidden}
  grid-template-columns:1.15fr .88fr 1.35fr;
  gap:5px;
  align-items:stretch;
+ perspective:900px;
 }
 
+/* ROYAL 3D OFFICIAL BOX */
+
 .official-box{
+ position:relative;
  min-width:0;
  height:132px;
  border-radius:15px;
  overflow:hidden;
- background:linear-gradient(145deg,#0755a5,#1688df);
+ background:linear-gradient(
+  145deg,
+  #24aaff 0%,
+  #087bd5 35%,
+  #06428d 75%,
+  #03285b 100%
+ );
  display:flex;
  flex-direction:column;
  justify-content:space-between;
  text-decoration:none;
  color:#fff;
  text-align:center;
- border:1px solid #c6e3f8;
+ border:1px solid #b8e8ff;
  cursor:default;
  transform-style:preserve-3d;
  animation:panel3D 5s ease-in-out infinite;
- box-shadow:0 5px 12px rgba(0,55,110,.22);
+ box-shadow:
+  inset 0 2px 2px #ffffffb5,
+  inset 0 -5px 9px #001d4d99,
+  0 5px 0 #04336c,
+  0 9px 15px #002c5c55;
+}
+
+.official-box:before,
+.days-box:before,
+.draw-info:before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:-120%;
+ width:65%;
+ height:100%;
+ background:linear-gradient(
+  110deg,
+  transparent,
+  #ffffff40,
+  transparent
+ );
+ transform:skewX(-22deg);
+ animation:shine 6s ease-in-out infinite;
+ pointer-events:none;
 }
 
 .official-art{
+ position:relative;
  flex:1;
  min-height:0;
  display:grid;
  place-items:center;
- background:radial-gradient(circle at 50% 45%,#a9ddff 0,#1688df 35%,#0755a5 78%);
+ background:
+  radial-gradient(circle at 50% 40%,#64caff 0,#1688df 40%,#06428d 85%);
  padding:2px;
+ box-shadow:inset 0 0 18px #001d4c66;
 }
 
 .official-logo{
@@ -65,22 +113,39 @@ body{overflow:hidden}
  max-width:82px;
  max-height:82px;
  object-fit:contain;
- filter:drop-shadow(0 4px 5px #062c6370);
+ filter:
+  drop-shadow(0 3px 1px #001e4c)
+  drop-shadow(0 5px 7px #001c4c88);
 }
 
 .official-label{
- background:#0874c5;
+ position:relative;
+ background:linear-gradient(
+  180deg,
+  #3abaff,
+  #0874c5 55%,
+  #03427e
+ );
  padding:5px 1px;
  font-size:clamp(9px,2.5vw,14px);
  line-height:1.1;
- font-weight:bold;
+ font-weight:900;
+ color:#fff;
+ text-shadow:0 2px 2px #00366c;
+ border-top:1px solid #a9e4ff;
+ box-shadow:inset 0 2px 3px #ffffff55;
 }
 
+/* GOLD 3D DAYS BOX */
+
 .days-box{
+ position:relative;
+ overflow:hidden;
  min-width:0;
  height:132px;
  border-radius:15px;
- background:linear-gradient(145deg,#2199ef,#0872c4);
+ background:
+  linear-gradient(145deg,#5bd0ff 0%,#1599ed 30%,#0865bb 72%,#033879 100%);
  color:#fff;
  display:flex;
  flex-direction:column;
@@ -91,25 +156,42 @@ body{overflow:hidden}
  transform-style:preserve-3d;
  animation:panel3D 5s ease-in-out infinite;
  animation-delay:.35s;
- box-shadow:0 5px 12px rgba(0,55,110,.22);
+ border:1px solid #a9e5ff;
+ box-shadow:
+  inset 0 2px 3px #ffffffaa,
+  inset 0 -5px 8px #00366f99,
+  0 5px 0 #03417e,
+  0 9px 15px #00376b55;
 }
 
 .days-number{
+ position:relative;
  font-size:clamp(25px,6vw,35px);
- font-weight:900;
+ font-weight:1000;
  line-height:1;
- text-shadow:0 2px 3px rgba(0,35,80,.35);
+ color:#fff8d5;
+ background:linear-gradient(180deg,#ffffff,#ffeaa0 55%,#ffc12c);
+ -webkit-background-clip:text;
+ background-clip:text;
+ -webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 2px 1px #00346b);
+ text-shadow:none;
 }
 
 .days-label{
+ position:relative;
  font-size:clamp(10px,2.7vw,15px);
  font-weight:900;
- text-shadow:0 1px 2px rgba(0,35,80,.35);
+ color:#fff;
+ text-shadow:0 2px 3px #00376c;
  white-space:nowrap;
- margin-top:3px;
+ margin-top:5px;
 }
 
+/* 3D DRAW INFO */
+
 .draw-info{
+ position:relative;
  min-width:0;
  height:132px;
  display:flex;
@@ -121,16 +203,22 @@ body{overflow:hidden}
 }
 
 .draw-number{
- background:#fff;
+ position:relative;
+ background:linear-gradient(180deg,#ffffff,#e2f4ff);
  border-radius:30px;
  padding:5px 2px;
  text-align:center;
- color:#1976b9;
+ color:#075da5;
  font-size:clamp(9px,2.4vw,13px);
+ font-weight:900;
  white-space:nowrap;
  overflow:hidden;
  text-overflow:ellipsis;
- border:1px solid #d8eaf8;
+ border:1px solid #b4ddf8;
+ box-shadow:
+  inset 0 2px 3px #ffffff,
+  0 3px 0 #8fc5e9,
+  0 5px 8px #003b702e;
 }
 
 .time-row{
@@ -142,53 +230,99 @@ body{overflow:hidden}
 }
 
 .time-box{
+ position:relative;
+ overflow:hidden;
+ border-radius:13px;
+ background:linear-gradient(
+  145deg,
+  #42bdff,
+  #0781d5 45%,
+  #03488e 100%
+ );
+ color:#fff;
+ min-width:0;
+ border:1px solid #a5e3ff;
  display:grid;
  grid-template-columns:1fr auto;
  align-items:center;
- overflow:hidden;
- border-radius:13px;
- background:#1688df;
- color:#fff;
- min-width:0;
+ box-shadow:
+  inset 0 2px 3px #ffffff8c,
+  inset 0 -4px 6px #002e6c88,
+  0 3px 0 #03417b,
+  0 5px 8px #00376b40;
 }
 
 .time-value{
  text-align:center;
  font-size:clamp(14px,3.6vw,21px);
  padding:3px 1px;
+ font-weight:900;
+ color:#fff;
  font-variant-numeric:tabular-nums;
+ text-shadow:0 2px 3px #002f65;
 }
 
 .time-label{
- background:#0874c5;
+ background:linear-gradient(
+  180deg,
+  #ffdf75,
+  #e9a92b 55%,
+  #a96a0a
+ );
+ color:#3d2500;
  height:100%;
  display:grid;
  place-items:center;
  padding:1px;
  font-size:clamp(7px,1.9vw,10px);
- font-weight:900;
- text-shadow:0 1px 2px rgba(0,35,80,.35);
+ font-weight:1000;
+ text-shadow:0 1px 1px #fff2b0;
+ border-left:1px solid #fff0ae;
+ box-shadow:inset 0 2px 3px #ffffff99;
 }
 
 .draw-status{
  grid-column:1/-1;
  text-align:center;
- color:#0874c5;
+ color:#075da5;
  font-size:8px;
- font-weight:bold;
+ font-weight:900;
  padding:0;
  line-height:1.05;
+ text-shadow:0 1px 1px #ffffff;
 }
 
+/* ANIMATIONS */
+
 @keyframes panel3D{
- 0%,100%{transform:perspective(700px) rotateY(0deg) rotateX(0deg) translateY(0)}
- 25%{transform:perspective(700px) rotateY(2deg) rotateX(1deg) translateY(-1px)}
- 50%{transform:perspective(700px) rotateY(0deg) rotateX(-1deg) translateY(0)}
- 75%{transform:perspective(700px) rotateY(-2deg) rotateX(1deg) translateY(-1px)}
+ 0%,100%{
+  transform:perspective(700px)
+  rotateY(0deg) rotateX(0deg) translateY(0)
+ }
+ 25%{
+  transform:perspective(700px)
+  rotateY(2deg) rotateX(1deg) translateY(-1px)
+ }
+ 50%{
+  transform:perspective(700px)
+  rotateY(0deg) rotateX(-1deg) translateY(0)
+ }
+ 75%{
+  transform:perspective(700px)
+  rotateY(-2deg) rotateX(1deg) translateY(-1px)
+ }
 }
+
+@keyframes shine{
+ 0%,65%{left:-120%}
+ 85%,100%{left:150%}
+}
+
 @media(prefers-reduced-motion:reduce){
  .official-box,.days-box,.draw-info{animation:none}
+ .official-box:before,.days-box:before,.draw-info:before{animation:none}
 }
+
 @media(max-width:380px){
  .draw-board{
   width:calc(100% - 10px);
