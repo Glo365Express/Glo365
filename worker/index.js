@@ -21,9 +21,7 @@ import { handleSupportRoutes } from "./routes/support.js";
 import { handleThreeUpRoutes } from "./routes/threeup.js";
 import { handleSixUpRoutes } from "./routes/sixup.js";
 
-import {
-  authenticate
-} from "./middleware/auth.js";
+import { authenticate } from "./middleware/auth.js";
 
 import {
   requireAdminPermission,
@@ -116,9 +114,9 @@ async function auditLog(
     )
     VALUES (?, ?, ?, ?)
   `).bind(
-    actorId,
+    String(actorId),
     action,
-    targetId || null,
+    targetId == null ? null : String(targetId),
     JSON.stringify(details)
   ).run();
 }
@@ -130,20 +128,20 @@ async function auditLog(
 
 async function handleLegacyProfile(request, env) {
   const url = new URL(request.url);
-
-  const compatibleUrl = new URL(url);
-  compatibleUrl.pathname = "/api/profile/me";
+  url.pathname = "/api/profile/me";
 
   return handleProfileRoutes(
     request,
     env,
-    compatibleUrl
+    url
   );
 }
 
 /* ==========================================
    LEGACY ADMIN USER MANAGEMENT
    PATCH status / role
+
+   D1 user IDs are TEXT / UUID.
 ========================================== */
 
 async function handleAdminUserMutation(
@@ -154,19 +152,33 @@ async function handleAdminUserMutation(
   const path = url.pathname;
   const method = request.method.toUpperCase();
 
+  if (method !== "PATCH") {
+    return null;
+  }
+
   const statusMatch = path.match(
-    /^\/api\/admin\/users\/(\d+)\/status$/
+    /^\/api\/admin\/users\/([^/]+)\/status$/
   );
 
   const roleMatch = path.match(
-    /^\/api\/admin\/users\/(\d+)\/role$/
+    /^\/api\/admin\/users\/([^/]+)\/role$/
+  );
+
+  if (!statusMatch && !roleMatch) {
+    return null;
+  }
+
+  // Keep D1 TEXT IDs as strings.
+  const targetId = decodeURIComponent(
+    (statusMatch || roleMatch)[1]
   );
 
   if (
-    method !== "PATCH" ||
-    (!statusMatch && !roleMatch)
+    !targetId ||
+    targetId.length > 100 ||
+    !/^[a-zA-Z0-9_-]+$/.test(targetId)
   ) {
-    return null;
+    return apiError("Invalid user ID.", 400);
   }
 
   const auth = await authenticate(request, env);
@@ -181,20 +193,13 @@ async function handleAdminUserMutation(
     return denied;
   }
 
-  const targetId = Number(
-    (statusMatch || roleMatch)[1]
-  );
-
-  if (
-    !Number.isSafeInteger(targetId) ||
-    targetId <= 0
-  ) {
-    return apiError("Invalid user ID.", 400);
-  }
-
   const body = await readJson(request);
 
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
     return apiError("Invalid request body.", 400);
   }
 
@@ -214,6 +219,10 @@ async function handleAdminUserMutation(
   if (protectedAccount) {
     return protectedAccount;
   }
+
+  /* ======================================
+     CHANGE USER STATUS
+  ====================================== */
 
   if (statusMatch) {
     const validation = validateStatusChange(
@@ -253,6 +262,10 @@ async function handleAdminUserMutation(
       message: "User status updated successfully."
     };
   }
+
+  /* ======================================
+     CHANGE USER ROLE
+  ====================================== */
 
   if (roleMatch) {
     const validation = validateRoleChange(
@@ -405,139 +418,81 @@ async function handleApi(request, env, url) {
     return handleLegacyProfile(request, env);
   }
 
-  result = await handleProfileRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleProfileRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      WALLET
   ====================================== */
 
-  result = await handleWalletRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleWalletRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      DEPOSIT
   ====================================== */
 
-  result = await handleDepositRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleDepositRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      WITHDRAWAL
   ====================================== */
 
-  result = await handleWithdrawalRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleWithdrawalRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      BETTING
   ====================================== */
 
-  result = await handleBettingRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleBettingRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      RESULTS
   ====================================== */
 
-  result = await handleResultsRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleResultsRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      MILLIONAIRE
   ====================================== */
 
-  result = await handleMillionaireRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleMillionaireRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      3 UP
   ====================================== */
 
-  result = await handleThreeUpRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleThreeUpRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      6 UP
   ====================================== */
 
-  result = await handleSixUpRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleSixUpRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      VERIFICATION
-     Must run before generic Admin router.
   ====================================== */
 
-  result = await handleVerificationRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleVerificationRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      SUPPORT
-     Includes Admin support endpoints.
   ====================================== */
 
-  result = await handleSupportRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleSupportRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      ADMIN USER MUTATIONS
-     Must run before read-only Admin router.
   ====================================== */
 
   result = await handleAdminUserMutation(
@@ -552,36 +507,21 @@ async function handleApi(request, env, url) {
      ADMIN READ-ONLY ROUTES
   ====================================== */
 
-  result = await handleAdminRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleAdminRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      AFFILIATE
   ====================================== */
 
-  result = await handleAffiliateRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleAffiliateRoutes(request, env, url);
   if (result !== null) return result;
 
   /* ======================================
      SUB-ADMIN
   ====================================== */
 
-  result = await handleSubAdminRoutes(
-    request,
-    env,
-    url
-  );
-
+  result = await handleSubAdminRoutes(request, env, url);
   if (result !== null) return result;
 
   return apiError(
@@ -619,10 +559,7 @@ export default {
           url
         );
 
-        return normalizeResponse(
-          result,
-          cors
-        );
+        return normalizeResponse(result, cors);
 
       } catch (err) {
         console.error(
