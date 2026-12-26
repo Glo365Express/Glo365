@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f8fc">
 <title>GLO 365 - User Management</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f7fb;color:#24364b;font-family:Arial,sans-serif}
@@ -17,7 +18,7 @@ button,input,textarea{font:inherit}
 .btn{border:0;border-radius:8px;padding:9px 12px;background:#2196e8;color:#fff;font-size:11px;font-weight:bold;cursor:pointer}
 .btn.secondary{background:#e8f3fc;color:#147fc5}
 .btn.danger{background:#ffe9eb;color:#c63c4a}
-.btn:disabled{opacity:.5}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
 .stat{background:#fff;border:1px solid #e4edf5;border-radius:11px;padding:12px}
 .stat span{font-size:10px;color:#8291a3}
@@ -69,8 +70,11 @@ button,input,textarea{font:inherit}
 }
 </style>
 </head>
+
 <body>
+
 <main class="wrap">
+
 <header class="top">
  <div>
   <h1>GLO 365 · Users</h1>
@@ -80,9 +84,18 @@ button,input,textarea{font:inherit}
 </header>
 
 <section class="stats">
- <div class="stat"><span>Total Users</span><strong id="totalUsers">—</strong></div>
- <div class="stat"><span>Active</span><strong id="activeUsers">—</strong></div>
- <div class="stat"><span>Suspended</span><strong id="suspendedUsers">—</strong></div>
+ <div class="stat">
+  <span>Total Users</span>
+  <strong id="totalUsers">—</strong>
+ </div>
+ <div class="stat">
+  <span>Active</span>
+  <strong id="activeUsers">—</strong>
+ </div>
+ <div class="stat">
+  <span>Suspended</span>
+  <strong id="suspendedUsers">—</strong>
+ </div>
 </section>
 
 <div class="toolbar">
@@ -96,14 +109,18 @@ button,input,textarea{font:inherit}
 </div>
 
 <div id="message" class="message"></div>
+
 <section class="user-list" id="usersBody">
  <div class="empty">Loading users...</div>
 </section>
 
 <div class="notice">
  <b>DEMO POINTS NOTICE</b><br>
- Points are demo-only and are not real money. All transactions are recorded in PostgreSQL. Admin accounts are protected.
+ Points are demo-only and are not real money.
+ All transactions are recorded in Cloudflare D1.
+ Admin accounts are protected.
 </div>
+
 </main>
 
 <div class="modal" id="modal">
@@ -116,28 +133,38 @@ button,input,textarea{font:inherit}
 
 <script>
 "use strict";
+
 (()=>{
-const API="https://glo365.onrender.com/api";
+const API="https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY="glo365_token";
+
 const $=id=>document.getElementById(id);
+
 let users=[];
+let loading=false;
 
 function token(){
- try{return sessionStorage.getItem(TOKEN_KEY)||""}
- catch(e){return ""}
+ try{
+  return sessionStorage.getItem(TOKEN_KEY)||"";
+ }catch(e){
+  return "";
+ }
 }
 
 async function api(path,opts={}){
+
  const t=token();
+
  if(!t){
   location.replace("login.html");
   throw Error("Please login first.");
  }
+
  let res;
+
  try{
   res=await fetch(API+path,{
    ...opts,
-   credentials:"include",
    headers:{
     "Accept":"application/json",
     ...(opts.body?{"Content-Type":"application/json"}:{}),
@@ -145,17 +172,27 @@ async function api(path,opts={}){
     ...(opts.headers||{})
    }
   });
- }catch(e){throw Error("Cannot connect to server.")}
+ }catch(e){
+  throw Error("Cannot connect to Cloudflare server.");
+ }
+
  let data={};
- try{data=await res.json()}catch(e){}
+
+ try{
+  data=await res.json();
+ }catch(e){}
+
  if(res.status===401){
   sessionStorage.removeItem(TOKEN_KEY);
   location.replace("login.html");
   throw Error("Session expired. Please login again.");
  }
- if(!res.ok||data.success===false)
+
+ if(!res.ok||data.success===false){
   throw Error(data.message||"Request failed.");
- return data.data||data;
+ }
+
+ return data;
 }
 
 function msg(text,error=false){
@@ -164,15 +201,25 @@ function msg(text,error=false){
  el.className="message show "+(error?"error":"ok");
 }
 
+function clearMsg(){
+ $("message").className="message";
+ $("message").textContent="";
+}
+
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
 function money(v){
  return (Number(v)||0).toLocaleString("en-US",{
-  minimumFractionDigits:2,maximumFractionDigits:2
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
  });
 }
 
@@ -182,20 +229,47 @@ function date(v){
  return isNaN(d)?"—":d.toLocaleDateString("en-GB");
 }
 
-function render(){
- const filter=$("statusFilter").value;
- const query=$("search").value.trim().toLowerCase();
- const list=users.filter(u=>{
-  const matchesStatus=!filter||u.status===filter;
-  const matchesSearch=!query||
-   String(u.username||"").toLowerCase().includes(query)||
-   String(u.email||"").toLowerCase().includes(query);
-  return matchesStatus&&matchesSearch;
- });
+function updateStats(stats){
+
+ if(stats){
+  $("totalUsers").textContent=
+   Number(stats.total_users||0);
+
+  $("activeUsers").textContent=
+   Number(stats.active_users||0);
+
+  $("suspendedUsers").textContent=
+   Number(stats.suspended_users||0);
+
+  return;
+ }
 
  $("totalUsers").textContent=users.length;
- $("activeUsers").textContent=users.filter(u=>u.status==="active").length;
- $("suspendedUsers").textContent=users.filter(u=>u.status==="suspended").length;
+
+ $("activeUsers").textContent=
+  users.filter(u=>u.status==="active").length;
+
+ $("suspendedUsers").textContent=
+  users.filter(u=>u.status==="suspended").length;
+}
+
+function render(){
+
+ const filter=$("statusFilter").value;
+ const query=$("search").value.trim().toLowerCase();
+
+ const list=users.filter(u=>{
+
+  const matchesStatus=!filter||u.status===filter;
+
+  const matchesSearch=!query||
+   String(u.username||"").toLowerCase().includes(query)||
+   String(u.email||"").toLowerCase().includes(query)||
+   String(u.country||"").toLowerCase().includes(query)||
+   String(u.id||"").toLowerCase().includes(query);
+
+  return matchesStatus&&matchesSearch;
+ });
 
  const body=$("usersBody");
  body.replaceChildren();
@@ -206,154 +280,363 @@ function render(){
  }
 
  list.forEach(u=>{
+
   const admin=String(u.role).toLowerCase()==="admin";
+
   const card=document.createElement("article");
   card.className="user-card";
 
+  const country=[
+   u.country,
+   u.country_code
+  ].filter(Boolean).join(" · ")||"Not provided";
+
   card.innerHTML=`
    <div class="user-info">
-    <div class="user-name">@${esc(u.username)}</div>
+
+    <div class="user-name">
+     @${esc(u.username)}
+    </div>
+
     <div class="user-meta">
      ID: ${esc(u.id)} · ${esc(u.email)}<br>
-     ${esc(u.role)} · Joined: ${date(u.created_at)}
+     Role: ${esc(u.role)}<br>
+     Country: ${esc(country)}<br>
+     Joined: ${date(u.created_at)}
     </div>
-    <div class="user-balance">${money(u.balance)} DEMO Points</div>
+
+    <div class="user-balance">
+     ${money(u.balance)} DEMO Points
+    </div>
+
    </div>
+
    <div class="user-right">
-    <span class="pill ${u.status==="active"?"":"off"}">${esc(u.status)}</span>
+
+    <span class="pill ${u.status==="active"?"":"off"}">
+     ${esc(u.status)}
+    </span>
+
     <div class="actions">
-     <button class="btn secondary small" data-action="view" data-id="${esc(u.id)}">View</button>
+
+     <button
+      class="btn secondary small"
+      data-action="view"
+      data-id="${esc(u.id)}">
+      View
+     </button>
+
      ${!admin?`
-      <button class="btn ${u.status==="active"?"danger":"secondary"} small"
-       data-action="status" data-id="${esc(u.id)}"
+
+      <button
+       class="btn ${u.status==="active"?"danger":"secondary"} small"
+       data-action="status"
+       data-id="${esc(u.id)}"
        data-status="${u.status==="active"?"suspended":"active"}">
+
        ${u.status==="active"?"Disable":"Activate"}
+
       </button>
-      <button class="btn small" data-action="credit" data-id="${esc(u.id)}">+ Points</button>
-     `:`<span class="muted" style="font-size:10px">Protected</span>`}
+
+      <button
+       class="btn small"
+       data-action="credit"
+       data-id="${esc(u.id)}">
+       + Points
+      </button>
+
+     `:`
+
+      <span class="muted" style="font-size:10px">
+       Protected
+      </span>
+
+     `}
+
     </div>
+
    </div>
   `;
+
   body.append(card);
  });
 }
 
 async function load(){
- $("usersBody").innerHTML='<div class="empty">Loading users...</div>';
+
+ if(loading)return;
+
+ loading=true;
+ clearMsg();
+
+ $("usersBody").innerHTML=
+  '<div class="empty">Loading users...</div>';
+
  try{
-  const d=await api("/admin/users?search="+encodeURIComponent($("search").value.trim()));
+
+  const search=$("search").value.trim();
+
+  const d=await api(
+   "/admin/users?search="+encodeURIComponent(search)
+  );
+
   users=Array.isArray(d.users)?d.users:[];
+
+  updateStats(d.stats);
   render();
+
  }catch(e){
+
   msg(e.message,true);
-  $("usersBody").innerHTML='<div class="empty">Could not load users.</div>';
+
+  $("usersBody").innerHTML=
+   '<div class="empty">Could not load users.</div>';
+
+ }finally{
+  loading=false;
  }
 }
 
 function open(title,html){
+
  $("modalTitle").textContent=title;
  $("modalBody").innerHTML=html;
  $("modal").classList.add("show");
 }
 
 async function view(id){
+
  try{
-  const d=await api("/admin/users/"+encodeURIComponent(id));
+
+  const d=await api(
+   "/admin/users/"+encodeURIComponent(id)
+  );
+
   const u=d.user||{};
-  const rows=Array.isArray(d.transactions)?d.transactions:[];
+
+  const rows=Array.isArray(d.transactions)?
+   d.transactions:[];
+
+  const country=[
+   u.country,
+   u.country_code
+  ].filter(Boolean).join(" · ")||"Not provided";
+
   open("User · @"+(u.username||""),`
+
+   <p><b>User ID:</b> ${esc(u.id)}</p>
+
    <p><b>Email:</b> ${esc(u.email)}</p>
-   <p><b>Role:</b> ${esc(u.role)} · <b>Status:</b> ${esc(u.status)}</p>
-   <p><b>Balance:</b> ${money(u.balance)} DEMO Points</p>
-   <h3 style="font-size:13px;margin-top:16px">Point History</h3>
-   ${rows.length?rows.map(x=>`
-    <div class="history">
-     <span>${esc(x.description||x.type)}<br>
-      <small class="muted">${date(x.created_at)}</small>
-     </span>
-     <b class="${Number(x.amount)>=0?"credit":"debit"}">${money(x.amount)}</b>
-    </div>
-   `).join(""):'<p class="muted">No transactions.</p>'}
+
+   <p><b>Country:</b> ${esc(country)}</p>
+
+   <p><b>Role:</b> ${esc(u.role)}</p>
+
+   <p><b>Status:</b> ${esc(u.status)}</p>
+
+   <p><b>Joined:</b> ${date(u.created_at)}</p>
+
+   <p>
+    <b>Balance:</b>
+    ${money(u.balance)} DEMO Points
+   </p>
+
+   <h3 style="font-size:13px;margin-top:16px">
+    Point History
+   </h3>
+
+   ${
+    rows.length?
+    rows.map(x=>`
+
+     <div class="history">
+
+      <span>
+       ${esc(x.description||x.type)}<br>
+       <small class="muted">
+        ${date(x.created_at)}
+       </small>
+      </span>
+
+      <b class="${Number(x.amount)>=0?"credit":"debit"}">
+       ${Number(x.amount)>=0?"+":""}${money(x.amount)}
+      </b>
+
+     </div>
+
+    `).join(""):
+    '<p class="muted">No transactions.</p>'
+   }
+
   `);
- }catch(e){msg(e.message,true)}
+
+ }catch(e){
+  msg(e.message,true);
+ }
 }
 
 async function status(id,next){
- if(!confirm("Change this account status to "+next+"?"))return;
+
+ if(!confirm(
+  "Change this account status to "+next+"?"
+ ))return;
+
  try{
-  await api("/admin/users/"+encodeURIComponent(id)+"/status",{
-   method:"PATCH",
-   body:JSON.stringify({status:next})
-  });
+
+  await api(
+   "/admin/users/"+encodeURIComponent(id)+"/status",
+   {
+    method:"PATCH",
+    body:JSON.stringify({
+     status:next
+    })
+   }
+  );
+
   msg("Account status updated.");
+
   await load();
- }catch(e){msg(e.message,true)}
+
+ }catch(e){
+  msg(e.message,true);
+ }
 }
 
 function creditForm(id){
+
  open("Add DEMO Points",`
+
   <form id="creditForm">
+
    <div class="field">
     <label>Point amount</label>
-    <input name="amount" type="number" min="0.01" max="1000000" step="0.01" required>
+
+    <input
+     name="amount"
+     type="number"
+     min="0.01"
+     max="1000000"
+     step="0.01"
+     required>
    </div>
+
    <div class="field">
     <label>Description</label>
-    <textarea name="description" rows="2" maxlength="200" placeholder="Admin demo point credit"></textarea>
+
+    <textarea
+     name="description"
+     rows="2"
+     maxlength="200"
+     placeholder="Admin demo point credit"></textarea>
    </div>
-   <button class="btn" type="submit">Credit Points</button>
+
+   <button class="btn" type="submit">
+    Credit Points
+   </button>
+
   </form>
+
  `);
 
  $("creditForm").addEventListener("submit",async e=>{
+
   e.preventDefault();
-  const fd=new FormData(e.currentTarget);
+
+  const form=e.currentTarget;
+  const fd=new FormData(form);
+
   const amount=Number(fd.get("amount"));
-  if(!(amount>0))return;
-  const submit=e.currentTarget.querySelector("button[type=submit]");
+
+  if(
+   !Number.isFinite(amount)||
+   amount<=0||
+   amount>1000000
+  ){
+   msg("Enter a valid point amount.",true);
+   return;
+  }
+
+  const submit=form.querySelector(
+   'button[type="submit"]'
+  );
+
   submit.disabled=true;
+
   try{
-   const d=await api("/admin/users/"+encodeURIComponent(id)+"/points",{
-    method:"POST",
-    body:JSON.stringify({
-     amount,
-     description:fd.get("description")
-    })
-   });
+
+   const d=await api(
+    "/admin/users/"+encodeURIComponent(id)+"/points",
+    {
+     method:"POST",
+     body:JSON.stringify({
+      amount,
+      description:fd.get("description")
+     })
+    }
+   );
+
    $("modal").classList.remove("show");
-   msg(d.message||"Points credited.");
+
+   msg(
+    d.message||"Points credited successfully."
+   );
+
    await load();
+
   }catch(err){
+
    msg(err.message,true);
    submit.disabled=false;
+
   }
+
  });
 }
 
 $("usersBody").addEventListener("click",e=>{
+
  const b=e.target.closest("button[data-action]");
+
  if(!b)return;
+
  const {action,id,status}=b.dataset;
+
  if(action==="view")view(id);
- if(action==="status")statusChange(id,status);
+
+ if(action==="status")changeStatus(id,status);
+
  if(action==="credit")creditForm(id);
+
 });
 
-async function statusChange(id,next){await status(id,next)}
+async function changeStatus(id,next){
+ await status(id,next);
+}
 
 $("searchBtn").addEventListener("click",load);
+
 $("refreshBtn").addEventListener("click",load);
+
 $("search").addEventListener("keydown",e=>{
  if(e.key==="Enter")load();
 });
+
 $("statusFilter").addEventListener("change",render);
-$("closeModal").addEventListener("click",()=>$("modal").classList.remove("show"));
+
+$("closeModal").addEventListener("click",()=>{
+ $("modal").classList.remove("show");
+});
+
 $("modal").addEventListener("click",e=>{
- if(e.target===$("modal"))$("modal").classList.remove("show");
+ if(e.target===$("modal")){
+  $("modal").classList.remove("show");
+ }
 });
 
 load();
+
 })();
 </script>
+
 </body>
 </html>
