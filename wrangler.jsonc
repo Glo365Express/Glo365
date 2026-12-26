@@ -1,7 +1,7 @@
 
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "glo365",
+  "name": "glo365-api",
   "main": "worker/server.js",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
