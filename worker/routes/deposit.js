@@ -10,7 +10,7 @@ const json = (data, status = 200) =>
     }
   });
 
-const getBody = async (request) => {
+const getBody = async request => {
   try {
     return await request.json();
   } catch {
@@ -24,7 +24,7 @@ const getLimit = (value, fallback = 20) => {
   return Math.min(Math.max(n, 1), 100);
 };
 
-const isCardMethod = (value) => {
+const isCardMethod = value => {
   const text = String(value || "").toLowerCase();
   return [
     "card",
@@ -33,21 +33,29 @@ const isCardMethod = (value) => {
     "visa",
     "mastercard",
     "amex"
-  ].some((word) => text.includes(word));
+  ].some(word => text.includes(word));
 };
 
 export async function handleDepositRoutes(request, env, url) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
-  if (!path.startsWith("/api/deposit")) {
-    return null;
+  if (!path.startsWith("/api/deposit")) return null;
+
+  if (!env.DB) {
+    return json({
+      success: false,
+      message: "Database unavailable."
+    }, 500);
   }
 
   const auth = await authenticate(request, env);
 
   if (!auth?.user) {
-    return json({ success: false, message: "Authentication required." }, 401);
+    return json({
+      success: false,
+      message: "Authentication required."
+    }, 401);
   }
 
   const userId = auth.user.id;
@@ -63,23 +71,26 @@ export async function handleDepositRoutes(request, env, url) {
           label,
           account,
           currency,
-          instructions
+          instructions,
+          rate_amount,
+          rate_points
         FROM payment_methods
         WHERE active = 1
         ORDER BY id DESC
       `).all();
 
-      const methods = (result.results || []).filter(
-        (item) =>
-          !isCardMethod(item.name) &&
-          !isCardMethod(item.preset)
+      const methods = (result.results || []).filter(item =>
+        !isCardMethod(item.name) &&
+        !isCardMethod(item.preset)
       );
 
       return json({
         success: true,
         methods
       });
-    } catch {
+    } catch (error) {
+      console.error("Deposit methods error:", error);
+
       return json({
         success: false,
         message: "Unable to load payment methods."
@@ -92,7 +103,10 @@ export async function handleDepositRoutes(request, env, url) {
     const body = await getBody(request);
 
     if (!body) {
-      return json({ success: false, message: "Invalid request body." }, 400);
+      return json({
+        success: false,
+        message: "Invalid request body."
+      }, 400);
     }
 
     const paymentMethodId = Number(body.paymentMethodId);
@@ -100,37 +114,42 @@ export async function handleDepositRoutes(request, env, url) {
     const senderAccount = String(body.senderAccount || "").trim();
     const transactionId = String(body.transactionId || "").trim();
 
-    if (
-      !Number.isSafeInteger(paymentMethodId) ||
-      paymentMethodId <= 0
-    ) {
-      return json({ success: false, message: "Select a valid payment method." }, 400);
+    if (!Number.isSafeInteger(paymentMethodId) || paymentMethodId <= 0) {
+      return json({
+        success: false,
+        message: "Select a valid payment method."
+      }, 400);
     }
 
     if (
-      !Number.isSafeInteger(amount) ||
+      !Number.isFinite(amount) ||
       amount <= 0 ||
-      amount > 100000000
+      amount > 100000000 ||
+      Math.round(amount * 100) !== amount * 100
     ) {
-      return json({ success: false, message: "Invalid deposit amount." }, 400);
+      return json({
+        success: false,
+        message: "Invalid deposit amount."
+      }, 400);
     }
 
     if (senderAccount.length < 3 || senderAccount.length > 100) {
-      return json({ success: false, message: "Enter a valid sender account." }, 400);
+      return json({
+        success: false,
+        message: "Enter a valid sender account."
+      }, 400);
     }
 
-    if (
-      transactionId.length < 4 ||
-      transactionId.length > 150
-    ) {
-      return json({ success: false, message: "Enter a valid transaction ID." }, 400);
+    if (transactionId.length < 4 || transactionId.length > 150) {
+      return json({
+        success: false,
+        message: "Enter a valid transaction ID."
+      }, 400);
     }
 
-    if (
-      /card|visa|mastercard|amex|cvv|cvc|otp|pin/i.test(
-        senderAccount + " " + transactionId
-      )
-    ) {
+    if (/card|visa|mastercard|amex|cvv|cvc|otp|pin/i.test(
+      senderAccount + " " + transactionId
+    )) {
       return json({
         success: false,
         message: "Card details, PIN, CVV and OTP are not accepted."
@@ -139,7 +158,16 @@ export async function handleDepositRoutes(request, env, url) {
 
     try {
       const paymentMethod = await env.DB.prepare(`
-        SELECT id, preset, name, label, account, currency, active
+        SELECT
+          id,
+          preset,
+          name,
+          label,
+          account,
+          currency,
+          active,
+          rate_amount,
+          rate_points
         FROM payment_methods
         WHERE id = ? AND active = 1
         LIMIT 1
@@ -159,6 +187,21 @@ export async function handleDepositRoutes(request, env, url) {
         return json({
           success: false,
           message: "Card payments are not supported."
+        }, 400);
+      }
+
+      const rateAmount = Number(paymentMethod.rate_amount);
+      const ratePoints = Number(paymentMethod.rate_points);
+
+      if (
+        !Number.isFinite(rateAmount) ||
+        !Number.isFinite(ratePoints) ||
+        rateAmount <= 0 ||
+        ratePoints <= 0
+      ) {
+        return json({
+          success: false,
+          message: "Payment method point rate is not configured."
         }, 400);
       }
 
@@ -186,33 +229,45 @@ export async function handleDepositRoutes(request, env, url) {
           amount,
           sender_account,
           transaction_id,
+          rate_amount,
+          rate_points,
           status
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
       `).bind(
         userId,
         paymentMethod.id,
         paymentMethod.name,
         paymentMethod.account,
-        paymentMethod.currency || "BDT",
+        paymentMethod.currency || "THB",
         amount,
         senderAccount,
-        transactionId
+        transactionId,
+        rateAmount,
+        ratePoints
       ).run();
+
+      const suggestedPoints = Math.round(
+        (amount / rateAmount) * ratePoints * 100
+      ) / 100;
 
       return json({
         success: true,
-        message: "Deposit request submitted. It is waiting for admin review.",
+        message: "Deposit request submitted. Waiting for admin review.",
         requestId: insert.meta?.last_row_id || null,
-        status: "pending"
+        status: "pending",
+        currency: paymentMethod.currency,
+        suggestedPoints
       }, 201);
 
     } catch (error) {
-      const message = String(error?.message || "");
+      console.error("Deposit submit error:", error);
+
+      const message = String(error?.message || "").toLowerCase();
 
       if (
-        message.toLowerCase().includes("unique") ||
-        message.toLowerCase().includes("constraint")
+        message.includes("unique") ||
+        message.includes("constraint")
       ) {
         return json({
           success: false,
@@ -242,6 +297,8 @@ export async function handleDepositRoutes(request, env, url) {
           method,
           currency,
           amount,
+          rate_amount,
+          rate_points,
           transaction_id,
           status,
           credited_points,
@@ -262,7 +319,9 @@ export async function handleDepositRoutes(request, env, url) {
           offset
         }
       });
-    } catch {
+    } catch (error) {
+      console.error("Deposit history error:", error);
+
       return json({
         success: false,
         message: "Unable to load deposit history."
