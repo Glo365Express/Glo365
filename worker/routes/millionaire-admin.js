@@ -138,31 +138,16 @@ export async function handleMillionaireAdminRoutes(
       const now = Date.now();
 
       const draws = (result.results || []).map(draw => {
-        const timing = getMillionaireSchedule(
-          draw,
-          now
-        );
+        const timing = getMillionaireSchedule(draw, now);
 
         return {
           ...draw,
-
           id: Number(draw.id),
 
-          total_entries: Number(
-            draw.total_entries || 0
-          ),
-
-          pending_entries: Number(
-            draw.pending_entries || 0
-          ),
-
-          win_entries: Number(
-            draw.win_entries || 0
-          ),
-
-          loss_entries: Number(
-            draw.loss_entries || 0
-          ),
+          total_entries: Number(draw.total_entries || 0),
+          pending_entries: Number(draw.pending_entries || 0),
+          win_entries: Number(draw.win_entries || 0),
+          loss_entries: Number(draw.loss_entries || 0),
 
           betting_locked: timing.betting_locked,
           betting_status: timing.betting_status,
@@ -174,7 +159,6 @@ export async function handleMillionaireAdminRoutes(
       return json({
         success: true,
         message: "Millionaire draws loaded successfully.",
-
         schedule: {
           ...schedule,
           timezone: "Asia/Dhaka",
@@ -182,15 +166,11 @@ export async function handleMillionaireAdminRoutes(
           betting_open: "00:00",
           betting_close: "21:15"
         },
-
         draws
       });
 
     } catch (error) {
-      console.error(
-        "Millionaire Admin draws error:",
-        error
-      );
+      console.error("Millionaire Admin draws error:", error);
 
       return json({
         success: false,
@@ -200,7 +180,7 @@ export async function handleMillionaireAdminRoutes(
   }
 
   // POST /api/admin/daily-millionaire/results
-  // Publishes a result once. Editing is not supported.
+  // Publish once, only after scheduled draw time.
   if (path === `${BASE_PATH}/results`) {
     const body = await readBody(request);
 
@@ -216,9 +196,7 @@ export async function handleMillionaireAdminRoutes(
     }
 
     const drawId = Number(body.draw_id);
-    const winningNumber = String(
-      body.result ?? ""
-    ).trim();
+    const winningNumber = String(body.result ?? "").trim();
 
     if (
       !Number.isSafeInteger(drawId) ||
@@ -265,11 +243,25 @@ export async function handleMillionaireAdminRoutes(
         }, 409);
       }
 
+      // Early check for a clear response.
+      const drawTime = new Date(draw.draw_at).getTime();
+
+      if (
+        !Number.isFinite(drawTime) ||
+        Date.now() < drawTime
+      ) {
+        return json({
+          success: false,
+          message: "This draw has not reached its scheduled time yet. Result publishing is not allowed."
+        }, 400);
+      }
+
       const publishedAt = new Date().toISOString();
 
       const results = await env.DB.batch([
 
-        // Publish result once.
+        // Database time is authoritative.
+        // A result cannot be published before draw_at.
         env.DB.prepare(`
           UPDATE millionaire_draws
           SET
@@ -279,6 +271,7 @@ export async function handleMillionaireAdminRoutes(
             updated_by = ?
           WHERE id = ?
             AND result IS NULL
+            AND unixepoch(draw_at) <= unixepoch('now')
         `).bind(
           winningNumber,
           publishedAt,
@@ -286,7 +279,8 @@ export async function handleMillionaireAdminRoutes(
           drawId
         ),
 
-        // Settle pending entries only for this publication.
+        // Settle pending entries only if this request
+        // successfully published this exact result.
         env.DB.prepare(`
           UPDATE millionaire_bets
           SET status = CASE
@@ -301,6 +295,7 @@ export async function handleMillionaireAdminRoutes(
               WHERE id = ?
                 AND result = ?
                 AND published_at = ?
+                AND unixepoch(draw_at) <= unixepoch('now')
             )
         `).bind(
           winningNumber,
@@ -318,7 +313,7 @@ export async function handleMillionaireAdminRoutes(
       if (publishedChanges !== 1) {
         return json({
           success: false,
-          message: "Draw was already published or could not be updated."
+          message: "Result was not published. The draw may not have started, or it may already be published."
         }, 409);
       }
 
@@ -361,9 +356,7 @@ export async function handleMillionaireAdminRoutes(
 
         settlement: {
           settled_entries: settledEntries,
-          total_entries: Number(
-            counts?.total_entries || 0
-          ),
+          total_entries: Number(counts?.total_entries || 0),
           wins: Number(counts?.wins || 0),
           losses: Number(counts?.losses || 0),
           pending: Number(counts?.pending || 0)
@@ -373,10 +366,7 @@ export async function handleMillionaireAdminRoutes(
       });
 
     } catch (error) {
-      console.error(
-        "Millionaire Admin publish error:",
-        error
-      );
+      console.error("Millionaire Admin publish error:", error);
 
       return json({
         success: false,
