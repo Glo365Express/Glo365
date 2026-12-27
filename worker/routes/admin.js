@@ -1,72 +1,51 @@
-/**
- * GLO 365
- * Daily Millionaire Admin API
- * Cloudflare Workers + D1
- *
- * Admin-only:
- * GET  /api/admin/daily-millionaire/draws
- * POST /api/admin/daily-millionaire/results
- *
- * Published results cannot be edited or republished.
- */
 
 import { authenticate } from "../middleware/auth.js";
 import { requireAdminPermission } from "../middleware/permissions.js";
 
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), {
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
     }
   });
+}
 
 async function readBody(request) {
   try {
-    const body = await request.json();
-
-    if (
-      !body ||
-      typeof body !== "object" ||
-      Array.isArray(body)
-    ) {
-      return null;
-    }
-
-    return body;
+    return await request.json();
   } catch {
     return null;
   }
 }
 
-function validResult(value) {
-  return /^\d{3}$/.test(String(value ?? "").trim());
-}
-
-export async function handleMillionaireAdminRoutes(
-  request,
-  env,
-  url
-) {
+export async function handleMillionaireAdminRoutes(request, env, url) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
-  const drawsPath = "/api/admin/daily-millionaire/draws";
-  const resultsPath = "/api/admin/daily-millionaire/results";
+  const basePath = "/api/admin/daily-millionaire";
 
-  if (
-    path !== drawsPath &&
-    path !== resultsPath
-  ) {
+  if (!path.startsWith(basePath)) {
     return null;
   }
 
-  if (!env.DB) {
+  if (!env?.DB) {
     return json({
       success: false,
-      message: "Database unavailable."
+      message: "D1 database is unavailable."
     }, 500);
+  }
+
+  if (
+    path !== `${basePath}/draws` &&
+    path !== `${basePath}/results`
+  ) {
+    return json({
+      success: false,
+      message: "Millionaire Admin endpoint not found."
+    }, 404);
   }
 
   const auth = await authenticate(request, env);
@@ -87,11 +66,14 @@ export async function handleMillionaireAdminRoutes(
     }, denied.status || 403);
   }
 
-  // =========================================
-  // GET: LOAD DRAW LIST
-  // =========================================
+  const adminId = String(auth.user.id);
 
-  if (path === drawsPath && method === "GET") {
+  /* =========================================
+     GET DRAW RECORDS
+     GET /api/admin/daily-millionaire/draws
+  ========================================= */
+
+  if (path === `${basePath}/draws` && method === "GET") {
     try {
       const result = await env.DB.prepare(`
         SELECT
@@ -102,135 +84,128 @@ export async function handleMillionaireAdminRoutes(
           d.result,
           d.published_at,
           d.updated_at,
-          COUNT(b.id) AS total_entries,
-          SUM(
-            CASE WHEN b.status = 'pending'
-            THEN 1 ELSE 0 END
+
+          (
+            SELECT COUNT(*)
+            FROM millionaire_bets b
+            WHERE b.draw_id = d.id
+          ) AS total_entries,
+
+          (
+            SELECT COUNT(*)
+            FROM millionaire_bets b
+            WHERE b.draw_id = d.id
+              AND b.status = 'pending'
           ) AS pending_entries,
-          SUM(
-            CASE WHEN b.status = 'win'
-            THEN 1 ELSE 0 END
+
+          (
+            SELECT COUNT(*)
+            FROM millionaire_bets b
+            WHERE b.draw_id = d.id
+              AND b.status = 'win'
           ) AS win_entries,
-          SUM(
-            CASE WHEN b.status = 'loss'
-            THEN 1 ELSE 0 END
+
+          (
+            SELECT COUNT(*)
+            FROM millionaire_bets b
+            WHERE b.draw_id = d.id
+              AND b.status = 'loss'
           ) AS loss_entries
+
         FROM millionaire_draws d
-        LEFT JOIN millionaire_bets b
-          ON b.draw_id = d.id
-        GROUP BY d.id
         ORDER BY d.draw_at DESC
-        LIMIT 200
+        LIMIT 100
       `).all();
 
-      return json({
-        success: true,
-        draws: (result.results || []).map(draw => ({
+      const now = Date.now();
+
+      const draws = (result.results || []).map(draw => {
+        const drawTime = new Date(draw.draw_at).getTime();
+        const closeTime = drawTime - 3600000;
+
+        return {
           ...draw,
+          id: Number(draw.id),
           total_entries: Number(draw.total_entries || 0),
           pending_entries: Number(draw.pending_entries || 0),
           win_entries: Number(draw.win_entries || 0),
           loss_entries: Number(draw.loss_entries || 0),
-          result_status: draw.result === null
-            ? "pending"
-            : "published"
-        }))
+          betting_locked:
+            draw.result !== null ||
+            !Number.isFinite(drawTime) ||
+            now >= closeTime
+        };
+      });
+
+      return json({
+        success: true,
+        draws
       });
 
     } catch (error) {
-      console.error(
-        "Millionaire admin draw list error:",
-        error
-      );
+      console.error("Millionaire Admin draws error:", error);
 
       return json({
         success: false,
-        message: "Unable to load Millionaire draws."
+        message: "Unable to load Millionaire draw records."
       }, 500);
     }
   }
 
-  // =========================================
-  // POST: PUBLISH RESULT
-  // =========================================
+  /* =========================================
+     PUBLISH RESULT
+     POST /api/admin/daily-millionaire/results
 
-  if (path === resultsPath && method === "POST") {
+     Body:
+     {
+       "draw_id": 1,
+       "result": "123"
+     }
+
+     Published result cannot be edited.
+     Wallet balances are not changed.
+  ========================================= */
+
+  if (path === `${basePath}/results` && method === "POST") {
     const body = await readBody(request);
 
-    if (!body) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return json({
         success: false,
         message: "Invalid request body."
       }, 400);
     }
 
-    const resultNumber = String(
-      body.result ?? ""
-    ).trim();
+    const drawId = Number(body.draw_id);
+    const winningNumber = String(body.result ?? "").trim();
 
-    if (!validResult(resultNumber)) {
+    if (!Number.isSafeInteger(drawId) || drawId <= 0) {
       return json({
         success: false,
-        message: "Result must contain exactly 3 digits."
+        message: "Please select a valid draw."
       }, 400);
     }
 
-    let drawId = null;
-
-    if (
-      body.draw_id !== undefined &&
-      body.draw_id !== null &&
-      String(body.draw_id).trim() !== ""
-    ) {
-      drawId = Number(body.draw_id);
-
-      if (
-        !Number.isSafeInteger(drawId) ||
-        drawId <= 0
-      ) {
-        return json({
-          success: false,
-          message: "Invalid draw ID."
-        }, 400);
-      }
-    }
-
-    const drawDate = String(
-      body.draw_date ?? ""
-    ).trim();
-
-    if (
-      drawId === null &&
-      !/^\d{4}-\d{2}-\d{2}$/.test(drawDate)
-    ) {
+    if (!/^\d{3}$/.test(winningNumber)) {
       return json({
         success: false,
-        message: "Select a valid draw."
+        message: "Result must contain exactly three digits from 000 to 999."
       }, 400);
     }
 
     try {
-      const draw = drawId !== null
-        ? await env.DB.prepare(`
-            SELECT
-              id,
-              draw_date,
-              draw_number,
-              result
-            FROM millionaire_draws
-            WHERE id = ?
-            LIMIT 1
-          `).bind(drawId).first()
-        : await env.DB.prepare(`
-            SELECT
-              id,
-              draw_date,
-              draw_number,
-              result
-            FROM millionaire_draws
-            WHERE draw_date = ?
-            LIMIT 1
-          `).bind(drawDate).first();
+      const draw = await env.DB.prepare(`
+        SELECT
+          id,
+          draw_date,
+          draw_number,
+          draw_at,
+          result,
+          published_at
+        FROM millionaire_draws
+        WHERE id = ?
+        LIMIT 1
+      `).bind(drawId).first();
 
       if (!draw) {
         return json({
@@ -247,28 +222,27 @@ export async function handleMillionaireAdminRoutes(
       }
 
       /*
-       * First statement publishes the result.
-       *
-       * Second statement settles pending entries only
-       * if the first statement successfully published it.
-       *
-       * D1 batch executes these statements atomically.
+       * The unique publication timestamp is used as an operation marker.
+       * The second SQL statement can settle entries only if this request
+       * successfully published this exact draw.
        */
+      const publishedAt = new Date().toISOString();
 
       const statements = [
         env.DB.prepare(`
           UPDATE millionaire_draws
           SET
             result = ?,
-            published_at = CURRENT_TIMESTAMP,
+            published_at = ?,
             updated_at = CURRENT_TIMESTAMP,
             updated_by = ?
           WHERE id = ?
             AND result IS NULL
         `).bind(
-          resultNumber,
-          String(auth.user.id),
-          draw.id
+          winningNumber,
+          publishedAt,
+          adminId,
+          drawId
         ),
 
         env.DB.prepare(`
@@ -279,73 +253,82 @@ export async function handleMillionaireAdminRoutes(
           END
           WHERE draw_id = ?
             AND status = 'pending'
-            AND changes() = 1
+            AND EXISTS (
+              SELECT 1
+              FROM millionaire_draws
+              WHERE id = ?
+                AND result = ?
+                AND published_at = ?
+            )
         `).bind(
-          resultNumber,
-          draw.id
+          winningNumber,
+          drawId,
+          drawId,
+          winningNumber,
+          publishedAt
         )
       ];
 
-      const batchResults = await env.DB.batch(statements);
+      const results = await env.DB.batch(statements);
 
-      const published = Number(
-        batchResults?.[0]?.meta?.changes || 0
+      const publishedChanges = Number(
+        results?.[0]?.meta?.changes || 0
       );
 
-      const settled = Number(
-        batchResults?.[1]?.meta?.changes || 0
-      );
-
-      if (published !== 1) {
+      if (publishedChanges !== 1) {
         return json({
           success: false,
-          message: "Result was already published or the draw changed. Refresh and try again."
+          message: "This draw was already published or could not be updated."
         }, 409);
       }
 
+      const settledEntries = Number(
+        results?.[1]?.meta?.changes || 0
+      );
+
       const counts = await env.DB.prepare(`
         SELECT
-          COUNT(*) AS total,
+          COUNT(*) AS total_entries,
+
           SUM(
-            CASE WHEN status = 'win'
-            THEN 1 ELSE 0 END
+            CASE WHEN status = 'win' THEN 1 ELSE 0 END
           ) AS wins,
+
           SUM(
-            CASE WHEN status = 'loss'
-            THEN 1 ELSE 0 END
+            CASE WHEN status = 'loss' THEN 1 ELSE 0 END
           ) AS losses,
+
           SUM(
-            CASE WHEN status = 'pending'
-            THEN 1 ELSE 0 END
+            CASE WHEN status = 'pending' THEN 1 ELSE 0 END
           ) AS pending
+
         FROM millionaire_bets
         WHERE draw_id = ?
-      `).bind(draw.id).first();
+      `).bind(drawId).first();
 
       return json({
         success: true,
         message: "Daily Millionaire result published successfully.",
         draw: {
-          id: draw.id,
+          id: drawId,
           draw_date: draw.draw_date,
           draw_number: draw.draw_number,
-          result: resultNumber,
-          published_at: new Date().toISOString()
+          draw_at: draw.draw_at,
+          result: winningNumber,
+          published_at: publishedAt
         },
         settlement: {
-          settled_entries: settled,
-          total_entries: Number(counts?.total || 0),
+          settled_entries: settledEntries,
+          total_entries: Number(counts?.total_entries || 0),
           wins: Number(counts?.wins || 0),
           losses: Number(counts?.losses || 0),
           pending: Number(counts?.pending || 0)
-        }
-      }, 201);
+        },
+        wallet_changed: false
+      });
 
     } catch (error) {
-      console.error(
-        "Millionaire result publication error:",
-        error
-      );
+      console.error("Millionaire Admin publish error:", error);
 
       return json({
         success: false,
