@@ -36,8 +36,6 @@ header{background:linear-gradient(120deg,#1687d5,#2196e8);color:#fff;padding:19p
 .transaction-name{font-size:13px;font-weight:900;color:#294760;overflow-wrap:anywhere}
 .transaction-date{font-size:10px;color:#91a0ad;margin-top:5px;line-height:1.5}
 .status{padding:6px 9px;border-radius:20px;font-size:9px;font-weight:900;white-space:nowrap;background:#e4f8ed;color:#16884b}
-.status.failed{background:#fff0f1;color:#d34c5e}
-.status.pending{background:#fff5dc;color:#a87613}
 .transaction-bottom{border-top:1px solid #f0f3f6;margin-top:12px;padding-top:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .transaction-description{font-size:11px;color:#8293a2;line-height:1.6;overflow-wrap:anywhere;min-width:0}
 .transaction-amount{font-size:16px;font-weight:900;white-space:nowrap}
@@ -136,10 +134,6 @@ Load More Transactions
 
 (function(){
 
-/* =====================================
-   SERVER CONFIGURATION
-===================================== */
-
 const API_BASE_URL =
 "https://glo365-api.glo365thailand.workers.dev/api";
 
@@ -153,17 +147,19 @@ let totalTransactions = 0;
 let loading = false;
 let toastTimer = null;
 
-/* =====================================
-   AUTHENTICATION
-===================================== */
-
 function getToken(){
 return sessionStorage.getItem(TOKEN_KEY) || "";
 }
 
-/* =====================================
-   TOAST
-===================================== */
+/* Remove the unwanted word from server-provided display text. */
+function cleanText(value){
+
+return String(value || "")
+.replace(/\bdemo\b/gi,"")
+.replace(/\s{2,}/g," ")
+.trim();
+
+}
 
 function showToast(message){
 
@@ -180,10 +176,6 @@ el.style.display = "none";
 
 }
 
-/* =====================================
-   API REQUEST
-===================================== */
-
 async function api(path){
 
 const token = getToken();
@@ -193,16 +185,12 @@ throw new Error("Session expired. Please login again.");
 }
 
 const response = await fetch(API_BASE_URL + path,{
-
 method:"GET",
-
 headers:{
 "Authorization":"Bearer " + token,
 "Accept":"application/json"
 },
-
 cache:"no-store"
-
 });
 
 let data = {};
@@ -231,10 +219,6 @@ return data;
 
 }
 
-/* =====================================
-   DATE FORMAT
-===================================== */
-
 function formatDate(value){
 
 if(!value) return "Date unavailable";
@@ -255,32 +239,19 @@ minute:"2-digit"
 
 }
 
-/* =====================================
-   TRANSACTION TYPE
-===================================== */
-
 function getType(type){
 
 const value = String(type || "").toLowerCase();
 
-if(
-value.includes("deposit") ||
-value.includes("credit")
-){
+if(value.includes("deposit") || value.includes("credit")){
 return "deposit";
 }
 
-if(
-value.includes("withdraw") ||
-value.includes("payout")
-){
+if(value.includes("withdraw") || value.includes("payout")){
 return "withdraw";
 }
 
-if(
-value.includes("bonus") ||
-value.includes("reward")
-){
+if(value.includes("bonus") || value.includes("reward")){
 return "bonus";
 }
 
@@ -291,10 +262,6 @@ return "bet";
 return "other";
 
 }
-
-/* =====================================
-   ICON
-===================================== */
 
 function getIcon(type){
 
@@ -310,70 +277,23 @@ return icons[type] || "💳";
 
 }
 
-/* =====================================
-   TITLE
-===================================== */
-
 function getTitle(transaction,type){
 
-if(transaction.description){
-return transaction.description;
-}
-
-const titles = {
+const rawTitle = transaction.description ||
+({
 deposit:"Deposit",
 withdraw:"Withdrawal",
 bonus:"Bonus",
 bet:"Game Transaction",
 other:"Wallet Transaction"
-};
+}[type] || "Transaction");
 
-return titles[type] || "Transaction";
-
-}
-
-/* =====================================
-   LEDGER STATUS
-===================================== */
-
-function getStatus(transaction){
-
-/*
- * Current wallet_transactions API returns
- * completed ledger entries only.
- * It does not return a status column.
- */
-
-const status = String(
-transaction.status || transaction.state || ""
-).toLowerCase();
-
-if([
-"rejected",
-"failed",
-"cancelled",
-"canceled"
-].includes(status)){
-
-return {
-text:"FAILED",
-className:"failed"
-};
+return cleanText(rawTitle) || "Transaction";
 
 }
 
-if([
-"pending",
-"processing",
-"review"
-].includes(status)){
-
-return {
-text:"PENDING",
-className:"pending"
-};
-
-}
+/* Existing wallet ledger rows are posted entries. */
+function getStatus(){
 
 return {
 text:"POSTED",
@@ -381,20 +301,6 @@ className:"success"
 };
 
 }
-
-/* =====================================
-   CREDIT / DEBIT
-===================================== */
-
-function isCredit(transaction){
-
-return Number(transaction.amount || 0) > 0;
-
-}
-
-/* =====================================
-   SUMMARY
-===================================== */
 
 function renderSummary(){
 
@@ -424,10 +330,6 @@ debit.toFixed(2);
 
 }
 
-/* =====================================
-   FILTER
-===================================== */
-
 function filterTransactions(){
 
 const filtered = transactions.filter(t=>{
@@ -443,10 +345,6 @@ renderTransactions(filtered);
 
 }
 
-/* =====================================
-   RENDER TRANSACTIONS
-===================================== */
-
 function renderTransactions(list){
 
 const container = document.getElementById("transactionList");
@@ -456,7 +354,6 @@ container.replaceChildren();
 if(!list.length){
 
 const empty = document.createElement("div");
-
 empty.className = "empty";
 
 const icon = document.createElement("div");
@@ -482,7 +379,7 @@ list.forEach(t=>{
 const type = getType(t.type);
 const amount = Number(t.amount) || 0;
 const credit = amount > 0;
-const status = getStatus(t);
+const status = getStatus();
 
 const card = document.createElement("div");
 card.className = "transaction-card";
@@ -525,7 +422,8 @@ bottom.className = "transaction-bottom";
 
 const description = document.createElement("div");
 description.className = "transaction-description";
-description.textContent = t.description || "Wallet transaction";
+description.textContent =
+cleanText(t.description) || "Wallet transaction";
 
 const amountEl = document.createElement("div");
 
@@ -534,9 +432,7 @@ amountEl.className =
 
 amountEl.textContent =
 (credit ? "+" : "-") +
-Math.abs(amount).toFixed(2) +
-" " +
-(t.currency || "DEMO");
+Math.abs(amount).toFixed(2);
 
 bottom.append(description,amountEl);
 
@@ -561,34 +457,15 @@ container.append(card);
 
 }
 
-/* =====================================
-   LOAD WALLET BALANCE
-===================================== */
-
 async function loadWallet(){
 
 const walletData = await api("/wallet");
-
-/*
- * Actual worker response:
- * {
- *   success: true,
- *   wallet: {
- *     balance: ...
- *   }
- * }
- */
-
 const wallet = walletData.wallet || {};
 
 document.getElementById("walletBalance").textContent =
 (Number(wallet.balance) || 0).toFixed(2);
 
 }
-
-/* =====================================
-   LOAD TRANSACTION PAGE
-===================================== */
 
 async function loadTransactionPage(reset){
 
@@ -690,18 +567,12 @@ showToast(error.message || "Unable to load more transactions.");
 }finally{
 
 loading = false;
-
 loadMoreBtn.disabled = false;
-
 refreshBtn.disabled = false;
 
 }
 
 }
-
-/* =====================================
-   LOAD ALL PAGE DATA
-===================================== */
 
 async function loadTransactions(){
 
@@ -714,7 +585,6 @@ refreshBtn.disabled = true;
 try{
 
 await loadWallet();
-
 await loadTransactionPage(true);
 
 }catch(error){
@@ -747,10 +617,6 @@ refreshBtn.disabled = false;
 
 }
 
-/* =====================================
-   FILTER EVENTS
-===================================== */
-
 document.getElementById("filters").addEventListener(
 "click",
 event=>{
@@ -762,9 +628,7 @@ if(!button) return;
 currentFilter = button.dataset.filter;
 
 document.querySelectorAll(".filter").forEach(el=>{
-
 el.classList.toggle("active",el === button);
-
 });
 
 filterTransactions();
@@ -772,27 +636,15 @@ filterTransactions();
 }
 );
 
-/* =====================================
-   REFRESH
-===================================== */
-
 document.getElementById("refreshBtn").addEventListener(
 "click",
 loadTransactions
 );
 
-/* =====================================
-   LOAD MORE
-===================================== */
-
 document.getElementById("loadMoreBtn").addEventListener(
 "click",
 ()=>loadTransactionPage(false)
 );
-
-/* =====================================
-   INITIALIZE
-===================================== */
 
 loadTransactions();
 
