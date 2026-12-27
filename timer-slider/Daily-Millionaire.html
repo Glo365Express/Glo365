@@ -96,9 +96,13 @@ html,body{
 <script>
 "use strict";
 
-/* Exact GLO 365 API configuration and response normalization from home.html */
+/*
+ * GLO 365 - Daily Millionaire public result
+ * Public endpoint; no login/token required.
+ */
 const API_BASE_URL = "https://glo365-api.glo365thailand.workers.dev/api";
 const RESULT_API_PATH = "/public/daily-millionaire/result";
+const RESULT_API_URL = API_BASE_URL + RESULT_API_PATH;
 
 const digitElements = [
   document.getElementById("digit1"),
@@ -110,109 +114,156 @@ const statusElement = document.getElementById("status");
 
 let lastResult = "";
 let lastDrawNumber = "";
+let refreshTimer = null;
+let requestInProgress = false;
 
-function normalizeMillionaireResult(response){
-  if(!response || typeof response !== "object") return null;
+function normalizeMillionaireResult(response) {
+  if (!response || typeof response !== "object") return null;
 
-  const row = response.result || response.latestResult ||
-    (Array.isArray(response.results) ? response.results[0] : null);
+  let row = response.result ??
+            response.latestResult ??
+            response.data?.result ??
+            response.data ??
+            (Array.isArray(response.results) ? response.results[0] : null);
 
-  if(!row || typeof row !== "object") return null;
+  if (Array.isArray(row)) row = row[0];
+  if (!row || typeof row !== "object") return null;
 
-  let value = row.result ?? row.number ?? row.winning_number ?? row.winningNumber;
+  let value = row.result ??
+              row.number ??
+              row.winning_number ??
+              row.winningNumber ??
+              row.winning_result;
 
-  if(value && typeof value === "object"){
+  if (value && typeof value === "object") {
     value = value.number ?? value.result ?? value.value ?? null;
   }
 
-  if(value === null || value === undefined || String(value).trim() === "") return null;
+  if (value === null || value === undefined) return null;
 
   const number = String(value).trim();
-  if(!/^\d{3}$/.test(number)) return null;
+  if (!/^\d{3}$/.test(number)) return null;
 
   return {
     number,
-    drawNumber:String(row.draw_number || row.drawNumber || ""),
-    drawDate:String(row.draw_date || row.drawDate || ""),
-    publishedAt:row.published_at || row.publishedAt || null
+    drawNumber: String(row.draw_number ?? row.drawNumber ?? ""),
+    drawDate: String(row.draw_date ?? row.drawDate ?? ""),
+    publishedAt: row.published_at ?? row.publishedAt ?? null
   };
 }
 
-function animateElement(element,className){
+function animateElement(element, className) {
+  if (!element) return;
   element.classList.remove(className);
   void element.offsetWidth;
   element.classList.add(className);
 }
 
-function showMillionaireResult(result){
-  if(!result) return;
+function setStatus(message) {
+  if (!statusElement) return;
+  statusElement.textContent = message;
+  statusElement.style.display = "block";
+}
 
-  if(result.number !== lastResult){
+function showMillionaireResult(result) {
+  if (!result) return;
+
+  if (result.number !== lastResult) {
     const digits = result.number.split("");
-    digitElements.forEach((element,index)=>{
+    digitElements.forEach((element, index) => {
+      if (!element) return;
       element.textContent = digits[index];
-      animateElement(element,"pop");
+      animateElement(element, "pop");
     });
     lastResult = result.number;
   }
 
-  if(result.drawNumber && result.drawNumber !== lastDrawNumber){
-    drawNumberElement.textContent = "DRAW NO: " + result.drawNumber;
-    animateElement(drawNumberElement,"pop");
-    lastDrawNumber = result.drawNumber;
+  if (drawNumberElement && result.drawNumber) {
+    const label = "DRAW NO: " + result.drawNumber;
+    if (label !== lastDrawNumber) {
+      drawNumberElement.textContent = label;
+      animateElement(drawNumberElement, "pop");
+      lastDrawNumber = label;
+    }
   }
+
+  if (statusElement) statusElement.style.display = "none";
 }
 
-async function loadMillionaireResult(){
-  try{
-    const response = await fetch(API_BASE_URL + RESULT_API_PATH,{
-      method:"GET",
-      headers:{"Accept":"application/json"},
-      credentials:"include",
-      cache:"no-store"
+async function loadMillionaireResult() {
+  if (requestInProgress) return;
+  requestInProgress = true;
+
+  try {
+    const response = await fetch(RESULT_API_URL, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store",
+      credentials: "omit"
     });
 
-    if(!response.ok){
-      throw new Error("Result API request failed (" + response.status + ")");
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("API did not return valid JSON.");
     }
 
-    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(
+        data?.message || ("Result API error: HTTP " + response.status)
+      );
+    }
+
+    if (data?.success === false) {
+      throw new Error(data.message || "Result service returned an error.");
+    }
+
     const result = normalizeMillionaireResult(data);
 
-    if(!result){
-      throw new Error("No valid published result in API response");
+    if (!result) {
+      if (!lastResult) {
+        setStatus(
+          data?.message || "No published Daily Millionaire result yet."
+        );
+      }
+      return;
     }
 
     showMillionaireResult(result);
-    statusElement.style.display = "none";
-  }catch(error){
-    console.error("Daily Millionaire result:",error);
-    if(!lastResult){
-      statusElement.textContent = "Result temporarily unavailable";
-      statusElement.style.display = "block";
+
+  } catch (error) {
+    console.error("Daily Millionaire result loading failed:", error);
+
+    if (!lastResult) {
+      setStatus("Result temporarily unavailable. Please try again.");
     }
+  } finally {
+    requestInProgress = false;
   }
 }
 
-let refreshTimer = null;
-
-function startRefresh(){
+function startRefresh() {
   stopRefresh();
-  if(document.hidden) return;
+  if (document.hidden) return;
+
   loadMillionaireResult();
-  refreshTimer = setInterval(loadMillionaireResult,60000);
+  refreshTimer = setInterval(loadMillionaireResult, 30000);
 }
 
-function stopRefresh(){
-  if(refreshTimer){
+function stopRefresh() {
+  if (refreshTimer !== null) {
     clearInterval(refreshTimer);
     refreshTimer = null;
   }
 }
 
-document.addEventListener("visibilitychange",()=>{
-  if(document.hidden) stopRefresh();
-  else startRefresh();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopRefresh();
+  } else {
+    startRefresh();
+  }
 });
 
 startRefresh();
