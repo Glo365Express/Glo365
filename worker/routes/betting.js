@@ -19,11 +19,103 @@ async function readBody(request) {
 }
 
 function validDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
 
   const date = new Date(`${value}T00:00:00.000Z`);
+
   return !Number.isNaN(date.getTime()) &&
     date.toISOString().slice(0, 10) === value;
+}
+
+function validIntegerAmount(value) {
+  return Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= 1000000;
+}
+
+function validateTwoDRows(inputRows) {
+  if (!Array.isArray(inputRows) ||
+      inputRows.length < 1 ||
+      inputRows.length > 50) {
+    return {
+      valid: false,
+      message: "Select between 1 and 50 numbers."
+    };
+  }
+
+  const rows = [];
+  const usedNumbers = new Set();
+  let total = 0;
+
+  for (const item of inputRows) {
+    if (!item || typeof item !== "object") {
+      return {
+        valid: false,
+        message: "Invalid 2D selection."
+      };
+    }
+
+    const number = String(item.number ?? "").trim();
+    const straight = Number(item.straight ?? 0);
+    const rumble = Number(item.rumble ?? 0);
+
+    if (!/^\d{2}$/.test(number)) {
+      return {
+        valid: false,
+        message: "Each 2D number must contain exactly two digits."
+      };
+    }
+
+    if (usedNumbers.has(number)) {
+      return {
+        valid: false,
+        message: `Duplicate number: ${number}.`
+      };
+    }
+
+    if (
+      !validIntegerAmount(straight) ||
+      !validIntegerAmount(rumble)
+    ) {
+      return {
+        valid: false,
+        message: "Straight and Rumble amounts must be whole numbers."
+      };
+    }
+
+    if (straight === 0 && rumble === 0) {
+      return {
+        valid: false,
+        message: `Enter Straight or Rumble amount for ${number}.`
+      };
+    }
+
+    total += straight + rumble;
+
+    if (!Number.isSafeInteger(total) || total > 1000000) {
+      return {
+        valid: false,
+        message: "Total bet amount cannot exceed 1,000,000 points."
+      };
+    }
+
+    usedNumbers.add(number);
+
+    rows.push({
+      number,
+      straight,
+      rumble
+    });
+  }
+
+  return {
+    valid: true,
+    rows,
+    total
+  };
 }
 
 export async function handleBettingRoutes(request, env, url) {
@@ -47,15 +139,19 @@ export async function handleBettingRoutes(request, env, url) {
   // User's own betting history
   if (path === "/api/betting" && method === "GET") {
     const limitValue = Number.parseInt(
-      url.searchParams.get("limit") || "20", 10
+      url.searchParams.get("limit") || "20",
+      10
     );
+
     const limit = Number.isFinite(limitValue)
       ? Math.min(Math.max(limitValue, 1), 100)
       : 20;
 
     const offsetValue = Number.parseInt(
-      url.searchParams.get("offset") || "0", 10
+      url.searchParams.get("offset") || "0",
+      10
     );
+
     const offset = Number.isFinite(offsetValue)
       ? Math.max(offsetValue, 0)
       : 0;
@@ -73,6 +169,7 @@ export async function handleBettingRoutes(request, env, url) {
             id,
             game_name,
             selection,
+            details_json,
             amount,
             status,
             draw_date,
@@ -95,7 +192,10 @@ export async function handleBettingRoutes(request, env, url) {
         success: true,
         balance: user.balance,
         bets: bets.results || [],
-        pagination: { limit, offset }
+        pagination: {
+          limit,
+          offset
+        }
       });
 
     } catch {
@@ -119,8 +219,6 @@ export async function handleBettingRoutes(request, env, url) {
     }
 
     const gameName = String(body.game_name || "").trim();
-    const selection = String(body.selection || "").trim();
-    const amount = Number(body.amount);
     const drawDate = String(body.draw_date || "").trim();
 
     const allowedGames = ["Single", "2D"];
@@ -128,29 +226,7 @@ export async function handleBettingRoutes(request, env, url) {
     if (!allowedGames.includes(gameName)) {
       return json({
         success: false,
-        message: "Only Single and 2D betting are supported by this endpoint."
-      }, 400);
-    }
-
-    if (
-      !Number.isSafeInteger(amount) ||
-      amount <= 0 ||
-      amount > 1000000
-    ) {
-      return json({
-        success: false,
-        message: "Invalid bet amount."
-      }, 400);
-    }
-
-    if (
-      selection.length < 1 ||
-      selection.length > 50 ||
-      !/^[0-9,\s-]+$/.test(selection)
-    ) {
-      return json({
-        success: false,
-        message: "Invalid number selection."
+        message: "Only Single and 2D betting are supported."
       }, 400);
     }
 
@@ -159,6 +235,74 @@ export async function handleBettingRoutes(request, env, url) {
         success: false,
         message: "A valid draw date is required."
       }, 400);
+    }
+
+    let selection = "";
+    let amount = Number(body.amount);
+    let detailsJson = "[]";
+
+    // 2D: Straight and Rumble
+    if (gameName === "2D") {
+      const validation = validateTwoDRows(body.rows);
+
+      if (!validation.valid) {
+        return json({
+          success: false,
+          message: validation.message
+        }, 400);
+      }
+
+      if (
+        !Number.isSafeInteger(amount) ||
+        amount <= 0 ||
+        amount > 1000000
+      ) {
+        return json({
+          success: false,
+          message: "Invalid total bet amount."
+        }, 400);
+      }
+
+      if (amount !== validation.total) {
+        return json({
+          success: false,
+          message: "Total amount does not match the selected bets.",
+          expected_amount: validation.total
+        }, 400);
+      }
+
+      selection = validation.rows
+        .map(row => row.number)
+        .join(",");
+
+      detailsJson = JSON.stringify(validation.rows);
+
+    } else {
+      // Single: keep existing selection format
+      selection = String(body.selection || "").trim();
+      amount = Number(body.amount);
+
+      if (
+        !Number.isSafeInteger(amount) ||
+        amount <= 0 ||
+        amount > 1000000
+      ) {
+        return json({
+          success: false,
+          message: "Invalid bet amount."
+        }, 400);
+      }
+
+      if (
+        selection.length < 1 ||
+        selection.length > 50 ||
+        !/^[0-9,\s-]+$/.test(selection)
+      ) {
+        return json({
+          success: false,
+          message: "Invalid number selection."
+        }, 400);
+      }
     }
 
     try {
@@ -182,7 +326,7 @@ export async function handleBettingRoutes(request, env, url) {
         }, 403);
       }
 
-      if (user.balance < amount) {
+      if (Number(user.balance) < amount) {
         return json({
           success: false,
           message: "Insufficient demo points.",
@@ -190,7 +334,8 @@ export async function handleBettingRoutes(request, env, url) {
         }, 400);
       }
 
-      // Verify draw schedule and one-hour closing rule.
+      // Verify configured draw schedule.
+      // Backend always enforces the one-hour closing rule.
       const settings = await env.DB.prepare(`
         SELECT draw_at
         FROM draw_settings
@@ -213,14 +358,16 @@ export async function handleBettingRoutes(request, env, url) {
         }, 500);
       }
 
-      if (Date.now() >= drawTime - 60 * 60 * 1000) {
+      const lockTime = drawTime - 60 * 60 * 1000;
+
+      if (Date.now() >= lockTime) {
         return json({
           success: false,
           message: "Betting is closed for this draw."
         }, 400);
       }
 
-      // Ensure requested date matches the configured draw date.
+      // Requested date must match configured draw date.
       const configuredDate = new Date(drawTime)
         .toISOString()
         .slice(0, 10);
@@ -232,8 +379,10 @@ export async function handleBettingRoutes(request, env, url) {
         }, 400);
       }
 
-      // D1 batch runs statements atomically.
-      // If balance deduction fails, no bet or ledger entry is inserted.
+      // Atomic D1 batch:
+      // 1. Deduct points.
+      // 2. Insert bet only if deduction succeeded.
+      // 3. Insert wallet ledger entry only if bet insertion succeeded.
       const results = await env.DB.batch([
         env.DB.prepare(`
           UPDATE users
@@ -242,23 +391,36 @@ export async function handleBettingRoutes(request, env, url) {
           WHERE id = ?
             AND status = 'active'
             AND balance >= ?
-        `).bind(amount, userId, amount),
+        `).bind(
+          amount,
+          userId,
+          amount
+        ),
 
         env.DB.prepare(`
           INSERT INTO demo_bets (
             user_id,
             game_name,
             selection,
+            details_json,
             amount,
             status,
             draw_date
           )
-          SELECT ?, ?, ?, ?, 'pending', ?
+          SELECT
+            ?,
+            ?,
+            ?,
+            ?,
+            ?,
+            'pending',
+            ?
           WHERE changes() > 0
         `).bind(
           userId,
           gameName,
           selection,
+          detailsJson,
           amount,
           drawDate
         ),
@@ -288,8 +450,13 @@ export async function handleBettingRoutes(request, env, url) {
         )
       ]);
 
-      const deducted = Number(results?.[0]?.meta?.changes || 0);
-      const inserted = Number(results?.[1]?.meta?.changes || 0);
+      const deducted = Number(
+        results?.[0]?.meta?.changes || 0
+      );
+
+      const inserted = Number(
+        results?.[1]?.meta?.changes || 0
+      );
 
       if (deducted !== 1 || inserted !== 1) {
         return json({
@@ -309,6 +476,9 @@ export async function handleBettingRoutes(request, env, url) {
         message: "Demo bet placed successfully.",
         game_name: gameName,
         selection,
+        details: gameName === "2D"
+          ? JSON.parse(detailsJson)
+          : [],
         amount,
         draw_date: drawDate,
         balance: updatedUser?.balance ?? null
