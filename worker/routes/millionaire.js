@@ -20,7 +20,18 @@ async function readBody(request) {
 
 function getLimit(value) {
   const n = Number.parseInt(value || "20", 10);
-  return Number.isFinite(n) ? Math.min(Math.max(n, 1), 100) : 20;
+  return Number.isFinite(n)
+    ? Math.min(Math.max(n, 1), 100)
+    : 20;
+}
+
+function validAmount(value) {
+  const amount = Number(value);
+
+  return Number.isFinite(amount) &&
+    amount > 0 &&
+    amount <= 1000000 &&
+    Math.round(amount * 100) === Math.round(amount * 100);
 }
 
 export async function handleMillionaireRoutes(request, env, url) {
@@ -28,6 +39,13 @@ export async function handleMillionaireRoutes(request, env, url) {
   const method = request.method.toUpperCase();
 
   if (!path.startsWith("/api/millionaire")) return null;
+
+  if (!env.DB) {
+    return json({
+      success: false,
+      message: "Database unavailable."
+    }, 500);
+  }
 
   const auth = await authenticate(request, env);
 
@@ -38,7 +56,7 @@ export async function handleMillionaireRoutes(request, env, url) {
     }, 401);
   }
 
-  const userId = auth.user.id;
+  const userId = String(auth.user.id);
 
   // GET /api/millionaire/draws
   if (path === "/api/millionaire/draws" && method === "GET") {
@@ -55,15 +73,32 @@ export async function handleMillionaireRoutes(request, env, url) {
           END AS result_status,
           published_at
         FROM millionaire_draws
-        ORDER BY draw_at DESC
+        ORDER BY draw_at ASC
         LIMIT 100
       `).all();
 
+      const now = Date.now();
+
+      const draws = (result.results || []).map(draw => {
+        const drawTime = new Date(draw.draw_at).getTime();
+
+        return {
+          ...draw,
+          betting_locked:
+            draw.result_status !== "pending" ||
+            !Number.isFinite(drawTime) ||
+            now >= drawTime - 60 * 60 * 1000
+        };
+      });
+
       return json({
         success: true,
-        draws: result.results || []
+        draws
       });
-    } catch {
+
+    } catch (error) {
+      console.error("Millionaire draws error:", error);
+
       return json({
         success: false,
         message: "Unable to load Millionaire draws."
@@ -74,6 +109,7 @@ export async function handleMillionaireRoutes(request, env, url) {
   // GET /api/millionaire/bets
   if (path === "/api/millionaire/bets" && method === "GET") {
     const limit = getLimit(url.searchParams.get("limit"));
+
     const offset = Math.max(
       0,
       Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0
@@ -93,6 +129,7 @@ export async function handleMillionaireRoutes(request, env, url) {
             b.draw_id,
             d.draw_number,
             d.draw_date,
+            d.draw_at,
             b.selection,
             b.amount,
             b.status,
@@ -114,11 +151,17 @@ export async function handleMillionaireRoutes(request, env, url) {
 
       return json({
         success: true,
-        balance: user.balance,
+        balance: Number(user.balance || 0),
         bets: result.results || [],
-        pagination: { limit, offset }
+        pagination: {
+          limit,
+          offset
+        }
       });
-    } catch {
+
+    } catch (error) {
+      console.error("Millionaire history error:", error);
+
       return json({
         success: false,
         message: "Unable to load Millionaire betting history."
@@ -127,10 +170,11 @@ export async function handleMillionaireRoutes(request, env, url) {
   }
 
   // POST /api/millionaire/bet
+  // Accepts multiple rows in one request.
   if (path === "/api/millionaire/bet" && method === "POST") {
     const body = await readBody(request);
 
-    if (!body) {
+    if (!body || typeof body !== "object") {
       return json({
         success: false,
         message: "Invalid request body."
@@ -138,8 +182,7 @@ export async function handleMillionaireRoutes(request, env, url) {
     }
 
     const drawId = Number(body.draw_id);
-    const selection = String(body.selection ?? "").trim();
-    const amount = Number(body.amount);
+    const rows = body.rows;
 
     if (!Number.isSafeInteger(drawId) || drawId <= 0) {
       return json({
@@ -148,115 +191,114 @@ export async function handleMillionaireRoutes(request, env, url) {
       }, 400);
     }
 
-    if (!/^\d{3}$/.test(selection)) {
+    if (!Array.isArray(rows) || rows.length < 1 || rows.length > 50) {
       return json({
         success: false,
-        message: "Selection must contain exactly three digits."
+        message: "You can submit between 1 and 50 rows."
       }, 400);
     }
 
-    if (
-      !Number.isSafeInteger(amount) ||
-      amount <= 0 ||
-      amount > 1000000
-    ) {
+    let totalAmount = 0;
+
+    const cleanRows = [];
+
+    for (let i = 0; i < rows.length; i++) {
+      const selection = String(rows[i]?.number ?? "").trim();
+      const amount = Number(rows[i]?.amount);
+
+      if (!/^\d{3}$/.test(selection)) {
+        return json({
+          success: false,
+          message: `Row ${i + 1}: Number must contain exactly three digits.`
+        }, 400);
+      }
+
+      if (!validAmount(amount)) {
+        return json({
+          success: false,
+          message: `Row ${i + 1}: Invalid amount.`
+        }, 400);
+      }
+
+      cleanRows.push({
+        selection,
+        amount
+      });
+
+      totalAmount += amount;
+    }
+
+    totalAmount = Math.round(totalAmount * 100) / 100;
+
+    if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
       return json({
         success: false,
-        message: "Invalid bet amount."
+        message: "Invalid total amount."
       }, 400);
     }
 
     try {
-      const [user, draw] = await Promise.all([
-        env.DB.prepare(`
-          SELECT balance, status
-          FROM users
-          WHERE id = ?
-        `).bind(userId).first(),
-
-        env.DB.prepare(`
-          SELECT id, draw_at, result
-          FROM millionaire_draws
-          WHERE id = ?
-        `).bind(drawId).first()
-      ]);
-
-      if (!user) {
-        return json({
-          success: false,
-          message: "User account not found."
-        }, 404);
-      }
-
-      if (user.status !== "active") {
-        return json({
-          success: false,
-          message: "Your account is not active."
-        }, 403);
-      }
-
-      if (!draw) {
-        return json({
-          success: false,
-          message: "Draw not found."
-        }, 404);
-      }
-
-      if (draw.result !== null) {
-        return json({
-          success: false,
-          message: "This draw has already published its result."
-        }, 400);
-      }
-
-      const drawTime = new Date(draw.draw_at).getTime();
-
-      if (!Number.isFinite(drawTime)) {
-        return json({
-          success: false,
-          message: "Invalid draw schedule."
-        }, 500);
-      }
-
-      if (Date.now() >= drawTime - 60 * 60 * 1000) {
-        return json({
-          success: false,
-          message: "Betting is closed for this draw."
-        }, 400);
-      }
-
-      if (user.balance < amount) {
-        return json({
-          success: false,
-          message: "Insufficient demo points.",
-          balance: user.balance
-        }, 400);
-      }
-
       const reference = `MILL-${userId}-${crypto.randomUUID()}`;
 
-      const results = await env.DB.batch([
+      /*
+       * First statement:
+       * Deduct the complete amount only when:
+       * - user is active
+       * - balance is sufficient
+       * - draw exists
+       * - result is not published
+       * - more than one hour remains
+       *
+       * The following batch statements depend on changes() = 1.
+       */
+
+      const statements = [
         env.DB.prepare(`
           UPDATE users
-          SET balance = balance - ?,
-              updated_at = CURRENT_TIMESTAMP
+          SET
+            balance = balance - ?,
+            updated_at = CURRENT_TIMESTAMP
           WHERE id = ?
             AND status = 'active'
             AND balance >= ?
-        `).bind(amount, userId, amount),
+            AND EXISTS (
+              SELECT 1
+              FROM millionaire_draws
+              WHERE id = ?
+                AND result IS NULL
+                AND unixepoch(draw_at) > unixepoch('now') + 3600
+            )
+        `).bind(
+          totalAmount,
+          userId,
+          totalAmount,
+          drawId
+        )
+      ];
 
-        env.DB.prepare(`
-          INSERT INTO millionaire_bets (
-            user_id,
-            draw_id,
-            selection,
-            amount,
-            status
+      for (const row of cleanRows) {
+        statements.push(
+          env.DB.prepare(`
+            INSERT INTO millionaire_bets (
+              user_id,
+              draw_id,
+              selection,
+              amount,
+              status
+            )
+            SELECT ?, ?, ?, ?, 'pending'
+            WHERE changes() = 1
+          `).bind(
+            userId,
+            drawId,
+            row.selection,
+            row.amount
           )
-          SELECT ?, ?, ?, ?, 'pending'
-          WHERE changes() > 0
-        `).bind(userId, drawId, selection, amount),
+        );
+      }
 
+      // One wallet transaction for the complete submission.
+      statements.push(
         env.DB.prepare(`
           INSERT INTO wallet_transactions (
             user_id,
@@ -271,19 +313,42 @@ export async function handleMillionaireRoutes(request, env, url) {
             'millionaire_bet',
             ?,
             'DEMO',
-            'Millionaire demo bet',
+            ?,
             ?
-          WHERE changes() > 0
-        `).bind(userId, -amount, reference)
-      ]);
+          WHERE changes() = 1
+        `).bind(
+          userId,
+          -totalAmount,
+          `Millionaire demo entry (${cleanRows.length} rows)`,
+          reference
+        )
+      );
 
-      const deducted = Number(results?.[0]?.meta?.changes || 0);
-      const inserted = Number(results?.[1]?.meta?.changes || 0);
+      const results = await env.DB.batch(statements);
 
-      if (deducted !== 1 || inserted !== 1) {
+      const deducted = Number(
+        results?.[0]?.meta?.changes || 0
+      );
+
+      const insertedRows = results
+        .slice(1, cleanRows.length + 1)
+        .reduce(
+          (sum, item) => sum + Number(item?.meta?.changes || 0),
+          0
+        );
+
+      const walletRecorded = Number(
+        results?.[cleanRows.length + 1]?.meta?.changes || 0
+      );
+
+      if (
+        deducted !== 1 ||
+        insertedRows !== cleanRows.length ||
+        walletRecorded !== 1
+      ) {
         return json({
           success: false,
-          message: "Bet could not be placed. Please try again."
+          message: "Bet could not be placed. Please refresh and try again."
         }, 400);
       }
 
@@ -295,17 +360,20 @@ export async function handleMillionaireRoutes(request, env, url) {
 
       return json({
         success: true,
-        message: "Millionaire demo bet placed successfully.",
+        message: "Daily Millionaire entry submitted successfully.",
         draw_id: drawId,
-        selection,
-        amount,
-        balance: updatedUser?.balance ?? null
+        rows: cleanRows,
+        row_count: cleanRows.length,
+        total_amount: totalAmount,
+        balance: Number(updatedUser?.balance || 0)
       }, 201);
 
-    } catch {
+    } catch (error) {
+      console.error("Millionaire bet submission error:", error);
+
       return json({
         success: false,
-        message: "Unable to place Millionaire bet."
+        message: "Unable to submit Millionaire entry."
       }, 500);
     }
   }
