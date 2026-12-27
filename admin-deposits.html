@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2196e8">
 <title>GLO 365 - Admin Deposits</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f7fd;color:#18334d;min-height:100vh}
@@ -26,7 +27,20 @@ header{background:linear-gradient(120deg,#1687d5,#2196e8);padding:20px 16px;disp
 input,select,textarea{width:100%;min-height:44px;padding:11px 12px;border-radius:9px;border:1px solid #cbdfee;background:#f7fbff;color:#193b56;font-size:13px}
 textarea{min-height:80px;resize:vertical}
 label{display:block;font-size:11px;font-weight:bold;color:#526f87;margin:12px 0 7px}
-.notice{display:none;margin:12px 13px;padding:12px;background:#eff8ff;border:1px solid #cce7fa;color:#2878aa;border-radius:10px;font-size:12px}
+
+/* Notice always stays above modal */
+.notice{
+ display:none;position:fixed;top:15px;left:50%;
+ transform:translateX(-50%);width:calc(100% - 30px);
+ max-width:620px;z-index:99999;margin:0;padding:14px;
+ background:#eff8ff;border:1px solid #cce7fa;color:#2878aa;
+ border-radius:10px;font-size:13px;line-height:1.6;
+ box-shadow:0 5px 20px #173c5b30;
+ overflow-wrap:anywhere
+}
+.notice.error{background:#fff0f1;border-color:#ffcbd0;color:#bd3447}
+.notice.success{background:#e9f9ef;border-color:#bce8cb;color:#16884b}
+
 .empty{padding:20px 10px;text-align:center;color:#8b9eaf;font-size:12px;line-height:1.7}
 .primary-btn,.confirm-btn{border:0;background:#1687d5;color:white;padding:13px;border-radius:9px;font-weight:bold;cursor:pointer}
 .primary-btn{width:100%}
@@ -61,172 +75,173 @@ label{display:block;font-size:11px;font-weight:bold;color:#526f87;margin:12px 0 
 button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
-  <div class="logo">GLO <span>365</span></div>
-  <div class="admin-label">ADMIN PANEL</div>
+ <div class="logo">GLO <span>365</span></div>
+ <div class="admin-label">ADMIN PANEL</div>
 </header>
 
 <div class="heading">
-  <h2>Deposit Management</h2>
-  <p>Payment Methods, Point Rates এবং Deposit Requests পরিচালনা করুন।</p>
+ <h2>Deposit Management</h2>
+ <p>Payment Methods, Point Rates এবং Deposit Requests পরিচালনা করুন।</p>
 </div>
 
-<div id="notice" class="notice"></div>
+<div id="notice" class="notice" role="alert"></div>
 
 <div class="stats">
-  <div class="stat"><small>Total Requests</small><strong id="totalRequests">0</strong></div>
-  <div class="stat"><small>Pending Requests</small><strong id="pendingRequests">0</strong></div>
-  <div class="stat"><small>Approved Requests</small><strong id="approvedRequests">0</strong></div>
-  <div class="stat"><small>Rejected Requests</small><strong id="rejectedRequests">0</strong></div>
+ <div class="stat"><small>Total Requests</small><strong id="totalRequests">0</strong></div>
+ <div class="stat"><small>Pending Requests</small><strong id="pendingRequests">0</strong></div>
+ <div class="stat"><small>Approved Requests</small><strong id="approvedRequests">0</strong></div>
+ <div class="stat"><small>Rejected Requests</small><strong id="rejectedRequests">0</strong></div>
 </div>
 
 <div class="section">
-  <h3>Payment Method Management</h3>
-  <p class="method-sub">প্রতিটি Payment Method-এর Currency এবং Point Rate আলাদা করে সেট করুন।</p>
-  <button class="primary-btn" type="button" onclick="openMethodModal()">＋ Add Payment Method</button>
+ <h3>Payment Method Management</h3>
+ <p class="method-sub">প্রতিটি Payment Method-এর Currency এবং Point Rate আলাদা করে সেট করুন।</p>
+ <button class="primary-btn" type="button" onclick="openMethodModal()">＋ Add Payment Method</button>
 
-  <label for="methodSearch">Search Saved Methods</label>
-  <input type="search" id="methodSearch" placeholder="Search bKash, Nagad, Binance...">
-  <div id="methodList"><div class="empty">Search করে Payment Method খুঁজুন।</div></div>
+ <label for="methodSearch">Search Saved Methods</label>
+ <input type="search" id="methodSearch" placeholder="Search bKash, Nagad, Binance...">
+ <div id="methodList"><div class="empty">Saved Method দেখতে Search করুন।</div></div>
 </div>
 
 <div class="section">
-  <h3>Search Deposit Requests</h3>
-  <input type="search" id="searchInput" placeholder="Username, request ID or transaction ID">
-  <div class="filters">
-    <div>
-      <label>Filter Status</label>
-      <select id="statusFilter">
-        <option value="all">All Requests</option>
-        <option value="pending">Pending</option>
-        <option value="approved">Approved</option>
-        <option value="rejected">Rejected</option>
-      </select>
-    </div>
-    <div>
-      <label>Payment Method</label>
-      <select id="methodFilter"><option value="all">All Methods</option></select>
-    </div>
+ <h3>Search Deposit Requests</h3>
+ <input type="search" id="searchInput" placeholder="Username, request ID or transaction ID">
+ <div class="filters">
+  <div>
+   <label>Filter Status</label>
+   <select id="statusFilter">
+    <option value="all">All Requests</option>
+    <option value="pending">Pending</option>
+    <option value="approved">Approved</option>
+    <option value="rejected">Rejected</option>
+   </select>
   </div>
-</div>
-
-<div class="section">
-  <h3>Deposit Requests</h3>
-  <div id="requestList"><div class="empty">Loading...</div></div>
-</div>
-
-<div class="section">
-  <div class="warning">
-    Approve করার আগে Transaction ID ও Payment Amount যাচাই করুন।
-    একই Request দ্বিতীয়বার Approve করা যাবে না।
-    Approve হলে DEMO Wallet ও Transaction History আপডেট হবে।
-    Card Number, CVV, PIN বা OTP সংগ্রহ করবেন না।
+  <div>
+   <label>Payment Method</label>
+   <select id="methodFilter"><option value="all">All Methods</option></select>
   </div>
-  <button class="back-btn" onclick="location.href='admin.html'">← Back to Dashboard</button>
-  <button class="back-btn" onclick="logout()">Logout</button>
+ </div>
 </div>
+
+<div class="section">
+ <h3>Deposit Requests</h3>
+ <div id="requestList"><div class="empty">Loading...</div></div>
+</div>
+
+<div class="section">
+ <div class="warning">
+  Approve করার আগে Transaction ID ও Payment Amount যাচাই করুন।
+  একই Request দ্বিতীয়বার Approve করা যাবে না।
+  Approve হলে DEMO Wallet ও Transaction History আপডেট হবে।
+  Card Number, CVV, PIN বা OTP সংগ্রহ করবেন না।
+ </div>
+ <button class="back-btn" onclick="location.href='admin.html'">← Back to Dashboard</button>
+ <button class="back-btn" onclick="logout()">Logout</button>
+</div>
+
 </div>
 
 <!-- PAYMENT METHOD MODAL -->
 <div class="modal" id="methodModal">
 <div class="modal-box">
-  <div class="modal-title" id="methodModalTitle">Add Payment Method</div>
-  <div class="modal-subtitle">প্রতিটি অ্যাকাউন্টের জন্য আলাদা Rate সেট করুন।</div>
+ <div class="modal-title" id="methodModalTitle">Add Payment Method</div>
+ <div class="modal-subtitle">প্রতিটি অ্যাকাউন্টের জন্য আলাদা Rate সেট করুন।</div>
 
-  <label>Choose Payment Method</label>
-  <select id="methodPreset">
-    <option value="bKash">bKash</option>
-    <option value="Nagad">Nagad</option>
-    <option value="Rocket">Rocket</option>
-    <option value="Binance">Binance</option>
-    <option value="RedotPay">RedotPay</option>
-    <option value="PayPal">PayPal</option>
-    <option value="Google Pay">Google Pay</option>
-    <option value="Bank Transfer">Bank Transfer</option>
-    <option value="Custom">Custom Method</option>
-  </select>
+ <label>Choose Payment Method</label>
+ <select id="methodPreset">
+  <option value="bKash">bKash</option>
+  <option value="Nagad">Nagad</option>
+  <option value="Rocket">Rocket</option>
+  <option value="Binance">Binance</option>
+  <option value="RedotPay">RedotPay</option>
+  <option value="PayPal">PayPal</option>
+  <option value="Google Pay">Google Pay</option>
+  <option value="Bank Transfer">Bank Transfer</option>
+  <option value="Custom">Custom Method</option>
+ </select>
 
-  <div id="customNameWrap" style="display:none">
-    <label>Custom Method Name</label>
-    <input id="customMethodName" maxlength="60" placeholder="Method name">
-  </div>
+ <div id="customNameWrap" style="display:none">
+  <label>Custom Method Name</label>
+  <input id="customMethodName" maxlength="60" placeholder="Method name">
+ </div>
 
-  <label>Account Label</label>
-  <input id="methodLabel" maxlength="60" placeholder="Personal / Business">
+ <label>Account Label</label>
+ <input id="methodLabel" maxlength="60" placeholder="Personal / Business">
 
-  <label>Payment Account / Wallet ID</label>
-  <input id="methodAccount" maxlength="150" placeholder="Payment number or wallet ID">
+ <label>Payment Account / Wallet ID</label>
+ <input id="methodAccount" maxlength="150" placeholder="Payment number or wallet ID">
 
-  <label>Currency</label>
-  <select id="methodCurrency">
-    <option value="THB">THB - Thai Baht</option>
-    <option value="BDT">BDT - Bangladeshi Taka</option>
-    <option value="INR">INR - Indian Rupee</option>
-    <option value="SAR">SAR - Saudi Riyal</option>
-    <option value="USD">USD - US Dollar</option>
-    <option value="USDT">USDT</option>
-    <option value="AED">AED</option>
-    <option value="PKR">PKR</option>
-    <option value="MYR">MYR</option>
-    <option value="GBP">GBP</option>
-    <option value="EUR">EUR</option>
-  </select>
+ <label>Currency</label>
+ <select id="methodCurrency">
+  <option value="THB">THB - Thai Baht</option>
+  <option value="BDT">BDT - Bangladeshi Taka</option>
+  <option value="INR">INR - Indian Rupee</option>
+  <option value="SAR">SAR - Saudi Riyal</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="USDT">USDT</option>
+  <option value="AED">AED</option>
+  <option value="PKR">PKR</option>
+  <option value="MYR">MYR</option>
+  <option value="GBP">GBP</option>
+  <option value="EUR">EUR</option>
+ </select>
 
-  <label>Deposit Amount for Rate</label>
-  <input type="number" id="rateAmount" min="0.01" step="0.01" placeholder="Example: 300">
+ <label>Deposit Amount for Rate</label>
+ <input type="number" id="rateAmount" min="0.01" max="1000000000" step="0.01" placeholder="Example: 300">
 
-  <label>Points for This Amount</label>
-  <input type="number" id="ratePoints" min="0.01" step="0.01" placeholder="Example: 100">
+ <label>Points for This Amount</label>
+ <input type="number" id="ratePoints" min="0.01" max="1000000000" step="0.01" placeholder="Example: 100">
 
-  <div class="warning" id="ratePreview">
-    উদাহরণ: 300 BDT = 100 Points
-  </div>
+ <div class="warning" id="ratePreview">উদাহরণ: 300 BDT = 100 Points</div>
 
-  <label>Payment Instructions</label>
-  <textarea id="methodInstructions" maxlength="1000" placeholder="Payment instructions"></textarea>
+ <label>Payment Instructions</label>
+ <textarea id="methodInstructions" maxlength="1000" placeholder="Payment instructions"></textarea>
 
-  <label class="switch-row">
-    <input type="checkbox" id="methodActive" checked>
-    Active
-  </label>
+ <label class="switch-row">
+  <input type="checkbox" id="methodActive" checked>
+  Active
+ </label>
 
-  <div class="warning">Card Number, CVV, PIN বা OTP কখনো চাইবেন না।</div>
+ <div class="warning">Card Number, CVV, PIN বা OTP কখনো চাইবেন না।</div>
 
-  <div class="modal-actions">
-    <button class="cancel-btn" type="button" onclick="closeMethodModal()">Cancel</button>
-    <button class="confirm-btn" type="button" id="saveMethodBtn">Save Method</button>
-  </div>
+ <div class="modal-actions">
+  <button class="cancel-btn" type="button" onclick="closeMethodModal()">Cancel</button>
+  <button class="confirm-btn" type="button" id="saveMethodBtn">Save Method</button>
+ </div>
 </div>
 </div>
 
 <!-- APPROVE MODAL -->
 <div class="modal" id="approveModal">
 <div class="modal-box">
-  <div class="modal-title">Approve Deposit</div>
-  <div class="modal-subtitle" id="approveInfo"></div>
-  <label>Suggested Points</label>
-  <input type="number" id="creditPoints" min="0.01" step="0.01">
-  <div class="warning">Suggested Points Rate অনুযায়ী হিসাব করা হয়েছে। প্রয়োজনে Admin পরিবর্তন করতে পারবেন।</div>
-  <div class="modal-actions">
-    <button class="cancel-btn" onclick="closeApprove()">Cancel</button>
-    <button class="confirm-btn" id="confirmApprove">Confirm Approval</button>
-  </div>
+ <div class="modal-title">Approve Deposit</div>
+ <div class="modal-subtitle" id="approveInfo"></div>
+ <label>Suggested Points</label>
+ <input type="number" id="creditPoints" min="0.01" step="0.01">
+ <div class="warning">Suggested Points Rate অনুযায়ী হিসাব করা হয়েছে। প্রয়োজনে Admin পরিবর্তন করতে পারবেন।</div>
+ <div class="modal-actions">
+  <button class="cancel-btn" onclick="closeApprove()">Cancel</button>
+  <button class="confirm-btn" id="confirmApprove">Confirm Approval</button>
+ </div>
 </div>
 </div>
 
 <!-- REJECT MODAL -->
 <div class="modal" id="rejectModal">
 <div class="modal-box">
-  <div class="modal-title">Reject Deposit</div>
-  <div class="modal-subtitle" id="rejectInfo"></div>
-  <label>Rejection Reason</label>
-  <input id="rejectReason" maxlength="200" placeholder="Enter reason">
-  <div class="modal-actions">
-    <button class="cancel-btn" onclick="closeReject()">Cancel</button>
-    <button class="confirm-btn" id="confirmReject">Confirm Reject</button>
-  </div>
+ <div class="modal-title">Reject Deposit</div>
+ <div class="modal-subtitle" id="rejectInfo"></div>
+ <label>Rejection Reason</label>
+ <input id="rejectReason" maxlength="200" placeholder="Enter reason">
+ <div class="modal-actions">
+  <button class="cancel-btn" onclick="closeReject()">Cancel</button>
+  <button class="confirm-btn" id="confirmReject">Confirm Reject</button>
+ </div>
 </div>
 </div>
 
@@ -241,642 +256,769 @@ let deposits = [];
 let editingMethodId = null;
 let selectedRequestId = null;
 let noticeTimer = null;
+let methodSearchTimer = null;
+let requestSearchTimer = null;
 
 const PRESETS = {
-  bKash: {name:"bKash", currency:"BDT"},
-  Nagad: {name:"Nagad", currency:"BDT"},
-  Rocket: {name:"Rocket", currency:"BDT"},
-  Binance: {name:"Binance", currency:"USDT"},
-  RedotPay: {name:"RedotPay", currency:"USDT"},
-  PayPal: {name:"PayPal", currency:"USD"},
-  "Google Pay": {name:"Google Pay", currency:"USD"},
-  "Bank Transfer": {name:"Bank Transfer", currency:"THB"}
+ bKash:{name:"bKash",currency:"BDT"},
+ Nagad:{name:"Nagad",currency:"BDT"},
+ Rocket:{name:"Rocket",currency:"BDT"},
+ Binance:{name:"Binance",currency:"USDT"},
+ RedotPay:{name:"RedotPay",currency:"USDT"},
+ PayPal:{name:"PayPal",currency:"USD"},
+ "Google Pay":{name:"Google Pay",currency:"USD"},
+ "Bank Transfer":{name:"Bank Transfer",currency:"THB"}
 };
 
-function token() {
-  return sessionStorage.getItem(TOKEN_KEY) || "";
+function token(){
+ return sessionStorage.getItem(TOKEN_KEY)||"";
 }
 
-async function api(path, options = {}) {
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {})
-  };
+function notify(message,type="info"){
+ const box=document.getElementById("notice");
+ box.textContent=String(message||"Unknown error");
+ box.className="notice "+(type==="error"?"error":type==="success"?"success":"");
+ box.style.display="block";
+ clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>{box.style.display="none"},6000);
+}
 
-  if (token()) headers.Authorization = "Bearer " + token();
+window.addEventListener("error",event=>{
+ notify("JavaScript Error: "+(event.message||"Unknown error"),"error");
+});
 
-  const response = await fetch(API_BASE_URL + path, {
-    ...options,
-    headers,
-    credentials: "include"
+window.addEventListener("unhandledrejection",event=>{
+ const reason=event.reason;
+ notify("Application Error: "+(reason?.message||String(reason||"Unknown error")),"error");
+});
+
+async function api(path,options={}){
+ const headers={
+  "Content-Type":"application/json",
+  ...(options.headers||{})
+ };
+
+ const currentToken=token();
+ if(currentToken) headers.Authorization="Bearer "+currentToken;
+
+ let response;
+
+ try{
+  response=await fetch(API_BASE_URL+path,{
+   ...options,
+   headers,
+   credentials:"include",
+   cache:"no-store"
   });
+ }catch(error){
+  throw new Error("Server connection failed: "+(error.message||"Network error"));
+ }
 
-  let data = {};
-  try { data = await response.json(); } catch {}
+ let data={};
 
-  if (!response.ok || data.success === false) {
-    throw new Error(data.message || "Server request failed.");
+ try{
+  data=await response.json();
+ }catch{
+  throw new Error("Server থেকে সঠিক JSON Response পাওয়া যায়নি। HTTP "+response.status);
+ }
+
+ if(!response.ok||data.success===false){
+  throw new Error(data.message||data.error||("Server Error: HTTP "+response.status));
+ }
+
+ return data;
+}
+
+async function requireAdmin(){
+ if(!token()){
+  location.replace("login.html");
+  return false;
+ }
+
+ try{
+  const data=await api("/auth/me");
+
+  if(!data.user||data.user.role!=="admin"){
+   notify("Admin access required.","error");
+   setTimeout(()=>location.replace("login.html"),1200);
+   return false;
   }
 
-  return data;
-}
+  return true;
+ }catch(error){
+  notify("Login verification failed: "+error.message,"error");
 
-function notify(message) {
-  const box = document.getElementById("notice");
-  box.textContent = message;
-  box.style.display = "block";
-  clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => box.style.display = "none", 4500);
-}
-
-async function requireAdmin() {
-  if (!token()) {
-    location.replace("login.html");
-    return false;
+  if(/authentication|required|unauthorized|token|session/i.test(error.message)){
+   sessionStorage.removeItem(TOKEN_KEY);
+   setTimeout(()=>location.replace("login.html"),1200);
   }
 
-  try {
-    const data = await api("/auth/me");
-    if (!data.user || data.user.role !== "admin") {
-      notify("Admin access required.");
-      setTimeout(() => location.replace("login.html"), 900);
-      return false;
-    }
-    return true;
-  } catch {
-    sessionStorage.removeItem(TOKEN_KEY);
-    location.replace("login.html");
-    return false;
-  }
+  return false;
+ }
 }
 
-async function logout() {
-  try {
-    await api("/auth/logout", {method:"POST", body:"{}"});
-  } catch {}
-  sessionStorage.removeItem(TOKEN_KEY);
-  location.href = "login.html";
+async function logout(){
+ try{
+  await api("/auth/logout",{method:"POST",body:"{}"});
+ }catch(error){
+  console.warn("Logout API:",error.message);
+ }
+
+ sessionStorage.removeItem(TOKEN_KEY);
+ location.href="login.html";
 }
 
-function getStatus(r) {
-  return String(r.status || "pending").toLowerCase();
+function getStatus(r){
+ return String(r.status||"pending").toLowerCase();
 }
 
-function formatDate(value) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "Unavailable" : date.toLocaleString("en-GB");
+function formatDate(value){
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"Unavailable":date.toLocaleString("en-GB");
 }
 
-function maskAccount(value) {
-  const text = String(value || "");
-  return text.length <= 4 ? "••••" : "••••••" + text.slice(-4);
+function maskAccount(value){
+ const text=String(value||"");
+ return text.length<=4?"••••":"••••••"+text.slice(-4);
 }
 
-function logoText(method) {
-  return String(method.name || "PM").slice(0, 2).toUpperCase();
-}
+/* ==============================
+   PAYMENT METHODS
+============================== */
 
-async function loadMethods() {
-  const q = document.getElementById("methodSearch").value.trim();
+async function loadMethods(){
+ const q=document.getElementById("methodSearch").value.trim();
+ const list=document.getElementById("methodList");
 
-  if (!q) {
-    methods = [];
-    renderMethods();
-    return;
-  }
+ list.innerHTML='<div class="empty">Loading payment methods...</div>';
 
-  const data = await api("/admin/payment-methods?q=" + encodeURIComponent(q));
-  methods = Array.isArray(data.methods) ? data.methods : [];
+ try{
+  const data=await api("/admin/payment-methods?q="+encodeURIComponent(q));
+  methods=Array.isArray(data.methods)?data.methods:[];
   renderMethods();
-}
-
-function renderMethods() {
-  const list = document.getElementById("methodList");
+ }catch(error){
+  methods=[];
   list.replaceChildren();
-
-  if (!document.getElementById("methodSearch").value.trim()) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "Saved Method দেখতে Search করুন।";
-    list.append(empty);
-    return;
-  }
-
-  if (!methods.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "কোনো Payment Method পাওয়া যায়নি।";
-    list.append(empty);
-    return;
-  }
-
-  methods.forEach(method => {
-    const card = document.createElement("div");
-    card.className = "method-card";
-
-    const top = document.createElement("div");
-    top.className = "method-top";
-
-    const info = document.createElement("div");
-    const name = document.createElement("div");
-    name.className = "method-name";
-    name.textContent = method.name;
-
-    const sub = document.createElement("div");
-    sub.className = "method-sub";
-    sub.textContent =
-      (method.label ? method.label + " · " : "") +
-      (method.currency || "") + " · " +
-      (method.account || "Account not set");
-
-    info.append(name, sub);
-
-    const badge = document.createElement("span");
-    badge.className = "badge" + (method.active ? "" : " off");
-    badge.textContent = method.active ? "ACTIVE" : "INACTIVE";
-
-    top.append(info, badge);
-    card.append(top);
-
-    const rate = document.createElement("div");
-    rate.className = "details";
-    rate.textContent =
-      "Rate: " + Number(method.rate_amount).toLocaleString() +
-      " " + method.currency + " = " +
-      Number(method.rate_points).toLocaleString() + " Points";
-
-    card.append(rate);
-
-    const instructions = document.createElement("div");
-    instructions.className = "details";
-    instructions.textContent = method.instructions || "No instructions";
-    card.append(instructions);
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
-
-    const edit = document.createElement("button");
-    edit.className = "edit-btn";
-    edit.textContent = "Edit";
-    edit.onclick = () => openMethodModal(method.id);
-
-    const toggle = document.createElement("button");
-    toggle.className = "toggle-btn";
-    toggle.textContent = method.active ? "Deactivate" : "Activate";
-    toggle.onclick = () => toggleMethod(method.id, !method.active);
-
-    const del = document.createElement("button");
-    del.className = "delete-btn";
-    del.textContent = "Delete";
-    del.onclick = () => deleteMethod(method.id);
-
-    actions.append(edit, toggle, del);
-    card.append(actions);
-    list.append(card);
-  });
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Payment Methods Load Error: "+error.message;
+  list.append(empty);
+  throw error;
+ }
 }
 
-function updateRatePreview() {
-  const amount = Number(document.getElementById("rateAmount").value);
-  const points = Number(document.getElementById("ratePoints").value);
-  const currency = document.getElementById("methodCurrency").value;
+function renderMethods(){
+ const list=document.getElementById("methodList");
+ list.replaceChildren();
 
-  document.getElementById("ratePreview").textContent =
-    amount > 0 && points > 0
-      ? amount + " " + currency + " = " + points + " Points"
-      : "Deposit Amount এবং Points লিখুন।";
-}
+ if(!methods.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="কোনো Payment Method পাওয়া যায়নি।";
+  list.append(empty);
+  return;
+ }
 
-function updatePreview() {
-  const preset = document.getElementById("methodPreset").value;
-  const custom = preset === "Custom";
+ methods.forEach(method=>{
+  const card=document.createElement("div");
+  card.className="method-card";
 
-  document.getElementById("customNameWrap").style.display =
-    custom ? "block" : "none";
+  const top=document.createElement("div");
+  top.className="method-top";
 
-  if (!custom && PRESETS[preset]) {
-    document.getElementById("methodCurrency").value = PRESETS[preset].currency;
-  }
+  const info=document.createElement("div");
 
-  updateRatePreview();
-}
+  const name=document.createElement("div");
+  name.className="method-name";
+  name.textContent=method.name||"Unnamed Method";
 
-function openMethodModal(id) {
-  editingMethodId = id || null;
-  const method = id
-    ? methods.find(item => String(item.id) === String(id))
-    : null;
+  const sub=document.createElement("div");
+  sub.className="method-sub";
+  sub.textContent=
+   (method.label?method.label+" · ":"")+
+   (method.currency||"")+" · "+
+   (method.account||"Account not set");
 
-  document.getElementById("methodModalTitle").textContent =
-    method ? "Edit Payment Method" : "Add Payment Method";
+  info.append(name,sub);
 
-  document.getElementById("methodPreset").value = method?.preset || "bKash";
-  document.getElementById("customMethodName").value =
-    method?.preset === "Custom" ? method.name : "";
+  const badge=document.createElement("span");
+  const active=Number(method.active)===1||method.active===true;
+  badge.className="badge"+(active?"":" off");
+  badge.textContent=active?"ACTIVE":"INACTIVE";
 
-  document.getElementById("methodLabel").value = method?.label || "";
-  document.getElementById("methodAccount").value = method?.account || "";
-  document.getElementById("methodCurrency").value = method?.currency || "BDT";
-  document.getElementById("rateAmount").value = method?.rate_amount ?? "";
-  document.getElementById("ratePoints").value = method?.rate_points ?? "";
-  document.getElementById("methodInstructions").value = method?.instructions || "";
-  document.getElementById("methodActive").checked = method ? !!method.active : true;
-
-  updatePreview();
-  document.getElementById("methodModal").style.display = "flex";
-}
-
-function closeMethodModal() {
-  document.getElementById("methodModal").style.display = "none";
-  editingMethodId = null;
-}
-
-async function saveMethod() {
-  const preset = document.getElementById("methodPreset").value;
-  const name = preset === "Custom"
-    ? document.getElementById("customMethodName").value.trim()
-    : PRESETS[preset]?.name;
-
-  const rateAmount = Number(document.getElementById("rateAmount").value);
-  const ratePoints = Number(document.getElementById("ratePoints").value);
-
-  if (!name) {
-    notify("Payment Method name দিন।");
-    return;
-  }
-
-  if (
-    !Number.isFinite(rateAmount) || rateAmount <= 0 ||
-    !Number.isFinite(ratePoints) || ratePoints <= 0
-  ) {
-    notify("সঠিক Rate Amount এবং Points লিখুন।");
-    return;
-  }
-
-  const body = {
-    preset,
-    name,
-    label: document.getElementById("methodLabel").value.trim(),
-    account: document.getElementById("methodAccount").value.trim(),
-    currency: document.getElementById("methodCurrency").value,
-    rateAmount,
-    ratePoints,
-    instructions: document.getElementById("methodInstructions").value.trim(),
-    active: document.getElementById("methodActive").checked
-  };
-
-  const button = document.getElementById("saveMethodBtn");
-  button.disabled = true;
-  button.textContent = "Saving...";
-
-  try {
-    const path = editingMethodId
-      ? "/admin/payment-methods/" + editingMethodId
-      : "/admin/payment-methods";
-
-    await api(path, {
-      method: editingMethodId ? "PUT" : "POST",
-      body: JSON.stringify(body)
-    });
-
-    closeMethodModal();
-    document.getElementById("methodSearch").value = name;
-    await loadMethods();
-    notify("Payment Method saved.");
-  } catch (error) {
-    notify(error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Save Method";
-  }
-}
-
-async function toggleMethod(id, active) {
-  try {
-    await api("/admin/payment-methods/" + id + "/status", {
-      method: "PATCH",
-      body: JSON.stringify({active})
-    });
-    await loadMethods();
-    notify("Payment Method status updated.");
-  } catch (error) {
-    notify(error.message);
-  }
-}
-
-async function deleteMethod(id) {
-  const method = methods.find(item => String(item.id) === String(id));
-  if (!method || !confirm(method.name + " Delete করবেন?")) return;
-
-  try {
-    await api("/admin/payment-methods/" + id, {method:"DELETE"});
-    await loadMethods();
-    notify("Payment Method deleted.");
-  } catch (error) {
-    notify(error.message);
-  }
-}
-
-function renderStats(stats = {}) {
-  document.getElementById("totalRequests").textContent = stats.total ?? deposits.length;
-  document.getElementById("pendingRequests").textContent = stats.pending ?? 0;
-  document.getElementById("approvedRequests").textContent = stats.approved ?? 0;
-  document.getElementById("rejectedRequests").textContent = stats.rejected ?? 0;
-}
-
-function renderMethodFilter() {
-  const select = document.getElementById("methodFilter");
-  const current = select.value || "all";
-  select.replaceChildren();
-
-  const all = document.createElement("option");
-  all.value = "all";
-  all.textContent = "All Methods";
-  select.append(all);
-
-  [...new Set(deposits.map(item => item.method).filter(Boolean))].forEach(name => {
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
-    select.append(option);
-  });
-
-  select.value = [...select.options].some(item => item.value === current)
-    ? current : "all";
-}
-
-function createRequestCard(r) {
-  const card = document.createElement("div");
-  card.className = "request-card";
-
-  const top = document.createElement("div");
-  top.className = "request-top";
-
-  const username = document.createElement("div");
-  username.className = "username";
-  username.textContent = r.username || "Unknown User";
-
-  const status = document.createElement("span");
-  const state = getStatus(r);
-  status.className = "status";
-  if (state === "approved") status.classList.add("approved");
-  if (state === "rejected") status.classList.add("rejected");
-  status.textContent = state.toUpperCase();
-
-  top.append(username, status);
+  top.append(info,badge);
   card.append(top);
 
-  const details = document.createElement("div");
-  details.className = "details";
+  const rate=document.createElement("div");
+  rate.className="details";
+  rate.textContent=
+   "Rate: "+Number(method.rate_amount).toLocaleString()+
+   " "+(method.currency||"")+" = "+
+   Number(method.rate_points).toLocaleString()+" Points";
 
-  const rows = [
-    ["Request ID", r.id],
-    ["Payment Method", r.method],
-    ["Payment Account", maskAccount(r.payment_account)],
-    ["Currency", r.currency],
-    ["Sender Account", maskAccount(r.sender_account)],
-    ["Transaction ID", r.transaction_id],
-    ["Request Date", formatDate(r.created_at)],
-    ["Point Rate", Number(r.rate_amount).toLocaleString() + " " +
-      r.currency + " = " + Number(r.rate_points).toLocaleString() + " Points"],
-    ["Suggested Points", Number(r.suggested_points || 0).toFixed(2)]
-  ];
+  card.append(rate);
 
-  if (r.reviewed_at) rows.push(["Reviewed At", formatDate(r.reviewed_at)]);
-  if (r.reviewed_by) rows.push(["Reviewed By", r.reviewed_by]);
-  if (r.rejection_reason) rows.push(["Rejection Reason", r.rejection_reason]);
+  const instructions=document.createElement("div");
+  instructions.className="details";
+  instructions.textContent=method.instructions||"No instructions";
+  card.append(instructions);
 
-  rows.forEach(([key, value]) => {
-    const line = document.createElement("div");
-    const strong = document.createElement("strong");
-    strong.textContent = key + ": ";
-    line.append(strong, document.createTextNode(String(value ?? "—")));
-    details.append(line);
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="edit-btn";
+  edit.textContent="Edit";
+  edit.onclick=()=>openMethodModal(method.id);
+
+  const toggle=document.createElement("button");
+  toggle.className="toggle-btn";
+  toggle.textContent=active?"Deactivate":"Activate";
+  toggle.onclick=()=>toggleMethod(method.id,!active);
+
+  const del=document.createElement("button");
+  del.className="delete-btn";
+  del.textContent="Delete";
+  del.onclick=()=>deleteMethod(method.id);
+
+  actions.append(edit,toggle,del);
+  card.append(actions);
+  list.append(card);
+ });
+}
+
+function updateRatePreview(){
+ const amount=Number(document.getElementById("rateAmount").value);
+ const points=Number(document.getElementById("ratePoints").value);
+ const currency=document.getElementById("methodCurrency").value;
+
+ document.getElementById("ratePreview").textContent=
+  amount>0&&points>0
+   ?amount+" "+currency+" = "+points+" Points"
+   :"Deposit Amount এবং Points লিখুন।";
+}
+
+function updatePreview(){
+ const preset=document.getElementById("methodPreset").value;
+ const custom=preset==="Custom";
+
+ document.getElementById("customNameWrap").style.display=custom?"block":"none";
+
+ if(!custom&&PRESETS[preset]){
+  document.getElementById("methodCurrency").value=PRESETS[preset].currency;
+ }
+
+ updateRatePreview();
+}
+
+function openMethodModal(id){
+ editingMethodId=id||null;
+
+ const method=id
+  ?methods.find(item=>String(item.id)===String(id))
+  :null;
+
+ if(id&&!method){
+  notify("Payment Method পাওয়া যায়নি। আবার Search করুন।","error");
+  return;
+ }
+
+ document.getElementById("methodModalTitle").textContent=
+  method?"Edit Payment Method":"Add Payment Method";
+
+ document.getElementById("methodPreset").value=method?.preset||"bKash";
+
+ document.getElementById("customMethodName").value=
+  method?.preset==="Custom"?method.name:"";
+
+ document.getElementById("methodLabel").value=method?.label||"";
+ document.getElementById("methodAccount").value=method?.account||"";
+ document.getElementById("methodCurrency").value=method?.currency||"BDT";
+ document.getElementById("rateAmount").value=method?.rate_amount??"";
+ document.getElementById("ratePoints").value=method?.rate_points??"";
+ document.getElementById("methodInstructions").value=method?.instructions||"";
+ document.getElementById("methodActive").checked=method?!!Number(method.active):true;
+
+ updatePreview();
+
+ document.getElementById("methodModal").style.display="flex";
+}
+
+function closeMethodModal(){
+ document.getElementById("methodModal").style.display="none";
+ editingMethodId=null;
+}
+
+async function saveMethod(){
+ const button=document.getElementById("saveMethodBtn");
+
+ if(button.disabled)return;
+
+ const preset=document.getElementById("methodPreset").value;
+
+ const name=preset==="Custom"
+  ?document.getElementById("customMethodName").value.trim()
+  :PRESETS[preset]?.name;
+
+ const rateAmount=Number(document.getElementById("rateAmount").value);
+ const ratePoints=Number(document.getElementById("ratePoints").value);
+
+ const account=document.getElementById("methodAccount").value.trim();
+ const currency=document.getElementById("methodCurrency").value;
+
+ if(!name){
+  notify("Payment Method name দিন।","error");
+  return;
+ }
+
+ if(!Number.isFinite(rateAmount)||rateAmount<=0||rateAmount>1000000000){
+  notify("সঠিক Deposit Amount লিখুন।","error");
+  return;
+ }
+
+ if(!Number.isFinite(ratePoints)||ratePoints<=0||ratePoints>1000000000){
+  notify("সঠিক Points লিখুন।","error");
+  return;
+ }
+
+ if(!currency){
+  notify("Currency নির্বাচন করুন।","error");
+  return;
+ }
+
+ if(!token()){
+  notify("Login session পাওয়া যায়নি। আবার Login করুন।","error");
+  return;
+ }
+
+ const body={
+  preset,
+  name,
+  label:document.getElementById("methodLabel").value.trim(),
+  account,
+  currency,
+  rateAmount,
+  ratePoints,
+  instructions:document.getElementById("methodInstructions").value.trim(),
+  active:document.getElementById("methodActive").checked
+ };
+
+ button.disabled=true;
+ button.textContent="Saving...";
+
+ try{
+  const isEdit=Boolean(editingMethodId);
+  const path=isEdit
+   ?"/admin/payment-methods/"+encodeURIComponent(editingMethodId)
+   :"/admin/payment-methods";
+
+  const result=await api(path,{
+   method:isEdit?"PUT":"POST",
+   body:JSON.stringify(body)
   });
 
-  card.append(details);
+  // Keep modal open if the save request failed.
+  closeMethodModal();
 
-  const amount = document.createElement("div");
-  amount.className = "amount";
-  amount.textContent =
-    Number(r.amount || 0).toFixed(2) + " " + (r.currency || "");
-  card.append(amount);
+  document.getElementById("methodSearch").value=name;
 
-  if (state === "approved") {
-    const credited = document.createElement("div");
-    credited.className = "details";
-    credited.style.color = "#16884b";
-    credited.textContent =
-      "Credited Points: " + Number(r.credited_points || 0).toFixed(2);
-    card.append(credited);
+  try{
+   await loadMethods();
+  }catch(refreshError){
+   notify(
+    "Payment Method Save হয়েছে, কিন্তু তালিকা Refresh হয়নি: "+
+    refreshError.message,
+    "error"
+   );
+   return;
   }
 
-  if (state === "pending") {
-    const actions = document.createElement("div");
-    actions.className = "request-actions";
+  notify(result.message||"Payment Method successfully saved.","success");
 
-    const approve = document.createElement("button");
-    approve.className = "approve-btn";
-    approve.textContent = "✓ Approve";
-    approve.onclick = () => openApprove(r.id);
-
-    const reject = document.createElement("button");
-    reject.className = "reject-btn";
-    reject.textContent = "✕ Reject";
-    reject.onclick = () => openReject(r.id);
-
-    actions.append(approve, reject);
-    card.append(actions);
-  }
-
-  return card;
+ }catch(error){
+  console.error("Save Payment Method Error:",error);
+  notify("Payment Method Save হয়নি: "+error.message,"error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Save Method";
+ }
 }
 
-async function renderRequests() {
-  const list = document.getElementById("requestList");
-  list.innerHTML = '<div class="empty">Loading deposit requests...</div>';
-
-  const search = document.getElementById("searchInput").value.trim();
-  const status = document.getElementById("statusFilter").value;
-
-  try {
-    const data = await api(
-      "/admin/deposits?status=" + encodeURIComponent(status) +
-      "&search=" + encodeURIComponent(search)
-    );
-
-    deposits = Array.isArray(data.requests) ? data.requests : [];
-    renderStats(data.stats || {});
-    renderMethodFilter();
-
-    list.replaceChildren();
-
-    const methodFilter = document.getElementById("methodFilter").value;
-    const visible = methodFilter === "all"
-      ? deposits
-      : deposits.filter(item => item.method === methodFilter);
-
-    if (!visible.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty";
-      empty.textContent = "No deposit requests found.";
-      list.append(empty);
-      return;
-    }
-
-    visible.forEach(item => list.append(createRequestCard(item)));
-  } catch (error) {
-    list.innerHTML = "";
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = error.message;
-    list.append(empty);
-  }
-}
-
-function openApprove(id) {
-  const request = deposits.find(item => String(item.id) === String(id));
-
-  if (!request || getStatus(request) !== "pending") {
-    notify("Request আর Pending নেই।");
-    renderRequests();
-    return;
-  }
-
-  selectedRequestId = id;
-
-  document.getElementById("approveInfo").textContent =
-    "User: " + request.username + " | " +
-    request.method + " | " +
-    request.amount + " " + request.currency;
-
-  document.getElementById("creditPoints").value =
-    Number(request.suggested_points || 0).toFixed(2);
-
-  document.getElementById("approveModal").style.display = "flex";
-}
-
-function closeApprove() {
-  document.getElementById("approveModal").style.display = "none";
-  selectedRequestId = null;
-}
-
-document.getElementById("confirmApprove").onclick = async () => {
-  if (!selectedRequestId) return;
-
-  const points = Number(document.getElementById("creditPoints").value);
-
-  if (
-    !Number.isFinite(points) ||
-    points <= 0 ||
-    points > 1000000000 ||
-    Math.round(points * 100) !== points * 100
-  ) {
-    notify("সঠিক Points লিখুন।");
-    return;
-  }
-
-  const button = document.getElementById("confirmApprove");
-  button.disabled = true;
-  button.textContent = "Processing...";
-
-  try {
-    await api("/admin/deposits/" + selectedRequestId + "/approve", {
-      method: "POST",
-      body: JSON.stringify({points})
-    });
-
-    closeApprove();
-    notify("Deposit approved. Wallet updated.");
-    await renderRequests();
-  } catch (error) {
-    notify(error.message);
-    await renderRequests();
-  } finally {
-    button.disabled = false;
-    button.textContent = "Confirm Approval";
-  }
-};
-
-function openReject(id) {
-  const request = deposits.find(item => String(item.id) === String(id));
-
-  if (!request || getStatus(request) !== "pending") {
-    notify("Request আর Pending নেই।");
-    return;
-  }
-
-  selectedRequestId = id;
-  document.getElementById("rejectInfo").textContent =
-    "Reject deposit from " + request.username + "?";
-  document.getElementById("rejectReason").value = "";
-  document.getElementById("rejectModal").style.display = "flex";
-}
-
-function closeReject() {
-  document.getElementById("rejectModal").style.display = "none";
-  selectedRequestId = null;
-}
-
-document.getElementById("confirmReject").onclick = async () => {
-  if (!selectedRequestId) return;
-
-  const reason = document.getElementById("rejectReason").value.trim();
-  if (!reason) {
-    notify("Rejection reason লিখুন।");
-    return;
-  }
-
-  const button = document.getElementById("confirmReject");
-  button.disabled = true;
-  button.textContent = "Processing...";
-
-  try {
-    await api("/admin/deposits/" + selectedRequestId + "/reject", {
-      method: "POST",
-      body: JSON.stringify({reason})
-    });
-
-    closeReject();
-    notify("Deposit request rejected.");
-    await renderRequests();
-  } catch (error) {
-    notify(error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Confirm Reject";
-  }
-};
-
-["methodModal", "approveModal", "rejectModal"].forEach(id => {
-  document.getElementById(id).addEventListener("click", event => {
-    if (event.target !== event.currentTarget) return;
-    if (id === "methodModal") closeMethodModal();
-    if (id === "approveModal") closeApprove();
-    if (id === "rejectModal") closeReject();
+async function toggleMethod(id,active){
+ try{
+  await api("/admin/payment-methods/"+id+"/status",{
+   method:"PATCH",
+   body:JSON.stringify({active})
   });
-});
 
-document.getElementById("methodPreset").addEventListener("change", updatePreview);
-document.getElementById("rateAmount").addEventListener("input", updateRatePreview);
-document.getElementById("ratePoints").addEventListener("input", updateRatePreview);
-document.getElementById("methodCurrency").addEventListener("change", updateRatePreview);
-document.getElementById("customMethodName").addEventListener("input", updatePreview);
-document.getElementById("saveMethodBtn").addEventListener("click", saveMethod);
+  await loadMethods();
+  notify("Payment Method status updated.","success");
+ }catch(error){
+  notify("Status Update Error: "+error.message,"error");
+ }
+}
 
-document.getElementById("methodSearch").addEventListener("input", () => {
-  loadMethods().catch(error => notify(error.message));
-});
+async function deleteMethod(id){
+ const method=methods.find(item=>String(item.id)===String(id));
 
-document.getElementById("searchInput").addEventListener("input", renderRequests);
-document.getElementById("statusFilter").addEventListener("change", renderRequests);
-document.getElementById("methodFilter").addEventListener("change", renderRequests);
+ if(!method||!confirm(method.name+" Delete করবেন?"))return;
 
-(async () => {
-  if (await requireAdmin()) {
-    await renderRequests();
-    renderMethods();
+ try{
+  await api("/admin/payment-methods/"+id,{method:"DELETE"});
+  await loadMethods();
+  notify("Payment Method deleted.","success");
+ }catch(error){
+  notify("Delete Error: "+error.message,"error");
+ }
+}
+
+/* ==============================
+   DEPOSIT REQUESTS
+============================== */
+
+function renderStats(stats={}){
+ document.getElementById("totalRequests").textContent=stats.total??deposits.length;
+ document.getElementById("pendingRequests").textContent=stats.pending??0;
+ document.getElementById("approvedRequests").textContent=stats.approved??0;
+ document.getElementById("rejectedRequests").textContent=stats.rejected??0;
+}
+
+function renderMethodFilter(){
+ const select=document.getElementById("methodFilter");
+ const current=select.value||"all";
+
+ select.replaceChildren();
+
+ const all=document.createElement("option");
+ all.value="all";
+ all.textContent="All Methods";
+ select.append(all);
+
+ [...new Set(deposits.map(item=>item.method).filter(Boolean))].forEach(name=>{
+  const option=document.createElement("option");
+  option.value=name;
+  option.textContent=name;
+  select.append(option);
+ });
+
+ select.value=[...select.options].some(item=>item.value===current)
+  ?current:"all";
+}
+
+function createRequestCard(r){
+ const card=document.createElement("div");
+ card.className="request-card";
+
+ const top=document.createElement("div");
+ top.className="request-top";
+
+ const username=document.createElement("div");
+ username.className="username";
+ username.textContent=r.username||"Unknown User";
+
+ const status=document.createElement("span");
+ const state=getStatus(r);
+ status.className="status";
+
+ if(state==="approved")status.classList.add("approved");
+ if(state==="rejected")status.classList.add("rejected");
+
+ status.textContent=state.toUpperCase();
+
+ top.append(username,status);
+ card.append(top);
+
+ const details=document.createElement("div");
+ details.className="details";
+
+ const rows=[
+  ["Request ID",r.id],
+  ["Payment Method",r.method],
+  ["Payment Account",maskAccount(r.payment_account)],
+  ["Currency",r.currency],
+  ["Sender Account",maskAccount(r.sender_account)],
+  ["Transaction ID",r.transaction_id],
+  ["Request Date",formatDate(r.created_at)],
+  ["Point Rate",Number(r.rate_amount).toLocaleString()+" "+r.currency+" = "+Number(r.rate_points).toLocaleString()+" Points"],
+  ["Suggested Points",Number(r.suggested_points||0).toFixed(2)]
+ ];
+
+ if(r.reviewed_at)rows.push(["Reviewed At",formatDate(r.reviewed_at)]);
+ if(r.reviewed_by)rows.push(["Reviewed By",r.reviewed_by]);
+ if(r.rejection_reason)rows.push(["Rejection Reason",r.rejection_reason]);
+
+ rows.forEach(([key,value])=>{
+  const line=document.createElement("div");
+  const strong=document.createElement("strong");
+  strong.textContent=key+": ";
+  line.append(strong,document.createTextNode(String(value??"—")));
+  details.append(line);
+ });
+
+ card.append(details);
+
+ const amount=document.createElement("div");
+ amount.className="amount";
+ amount.textContent=Number(r.amount||0).toFixed(2)+" "+(r.currency||"");
+ card.append(amount);
+
+ if(state==="approved"){
+  const credited=document.createElement("div");
+  credited.className="details";
+  credited.style.color="#16884b";
+  credited.textContent="Credited Points: "+Number(r.credited_points||0).toFixed(2);
+  card.append(credited);
+ }
+
+ if(state==="pending"){
+  const actions=document.createElement("div");
+  actions.className="request-actions";
+
+  const approve=document.createElement("button");
+  approve.className="approve-btn";
+  approve.textContent="✓ Approve";
+  approve.onclick=()=>openApprove(r.id);
+
+  const reject=document.createElement("button");
+  reject.className="reject-btn";
+  reject.textContent="✕ Reject";
+  reject.onclick=()=>openReject(r.id);
+
+  actions.append(approve,reject);
+  card.append(actions);
+ }
+
+ return card;
+}
+
+async function renderRequests(){
+ const list=document.getElementById("requestList");
+ list.innerHTML='<div class="empty">Loading deposit requests...</div>';
+
+ const search=document.getElementById("searchInput").value.trim();
+ const status=document.getElementById("statusFilter").value;
+
+ try{
+  const data=await api(
+   "/admin/deposits?status="+encodeURIComponent(status)+
+   "&search="+encodeURIComponent(search)
+  );
+
+  deposits=Array.isArray(data.requests)?data.requests:[];
+  renderStats(data.stats||{});
+  renderMethodFilter();
+
+  list.replaceChildren();
+
+  const methodFilter=document.getElementById("methodFilter").value;
+  const visible=methodFilter==="all"
+   ?deposits
+   :deposits.filter(item=>item.method===methodFilter);
+
+  if(!visible.length){
+   const empty=document.createElement("div");
+   empty.className="empty";
+   empty.textContent="No deposit requests found.";
+   list.append(empty);
+   return;
   }
+
+  visible.forEach(item=>list.append(createRequestCard(item)));
+
+ }catch(error){
+  list.replaceChildren();
+
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Deposit Load Error: "+error.message;
+  list.append(empty);
+
+  notify("Deposit Requests Load Error: "+error.message,"error");
+ }
+}
+
+/* ==============================
+   APPROVE
+============================== */
+
+function openApprove(id){
+ const request=deposits.find(item=>String(item.id)===String(id));
+
+ if(!request||getStatus(request)!=="pending"){
+  notify("Request আর Pending নেই।","error");
+  renderRequests();
+  return;
+ }
+
+ selectedRequestId=id;
+
+ document.getElementById("approveInfo").textContent=
+  "User: "+request.username+" | "+
+  request.method+" | "+
+  request.amount+" "+request.currency;
+
+ document.getElementById("creditPoints").value=
+  Number(request.suggested_points||0).toFixed(2);
+
+ document.getElementById("approveModal").style.display="flex";
+}
+
+function closeApprove(){
+ document.getElementById("approveModal").style.display="none";
+ selectedRequestId=null;
+}
+
+document.getElementById("confirmApprove").onclick=async()=>{
+ if(!selectedRequestId)return;
+
+ const points=Number(document.getElementById("creditPoints").value);
+
+ if(!Number.isFinite(points)||points<=0||points>1000000000||Math.round(points*100)!==points*100){
+  notify("সঠিক Points লিখুন।","error");
+  return;
+ }
+
+ const button=document.getElementById("confirmApprove");
+ if(button.disabled)return;
+
+ button.disabled=true;
+ button.textContent="Processing...";
+
+ try{
+  await api("/admin/deposits/"+selectedRequestId+"/approve",{
+   method:"POST",
+   body:JSON.stringify({points})
+  });
+
+  closeApprove();
+  notify("Deposit approved. Wallet updated.","success");
+  await renderRequests();
+
+ }catch(error){
+  notify("Approval Error: "+error.message,"error");
+  await renderRequests();
+ }finally{
+  button.disabled=false;
+  button.textContent="Confirm Approval";
+ }
+};
+
+/* ==============================
+   REJECT
+============================== */
+
+function openReject(id){
+ const request=deposits.find(item=>String(item.id)===String(id));
+
+ if(!request||getStatus(request)!=="pending"){
+  notify("Request আর Pending নেই।","error");
+  return;
+ }
+
+ selectedRequestId=id;
+
+ document.getElementById("rejectInfo").textContent=
+  "Reject deposit from "+request.username+"?";
+
+ document.getElementById("rejectReason").value="";
+ document.getElementById("rejectModal").style.display="flex";
+}
+
+function closeReject(){
+ document.getElementById("rejectModal").style.display="none";
+ selectedRequestId=null;
+}
+
+document.getElementById("confirmReject").onclick=async()=>{
+ if(!selectedRequestId)return;
+
+ const reason=document.getElementById("rejectReason").value.trim();
+
+ if(!reason){
+  notify("Rejection reason লিখুন।","error");
+  return;
+ }
+
+ const button=document.getElementById("confirmReject");
+ if(button.disabled)return;
+
+ button.disabled=true;
+ button.textContent="Processing...";
+
+ try{
+  await api("/admin/deposits/"+selectedRequestId+"/reject",{
+   method:"POST",
+   body:JSON.stringify({reason})
+  });
+
+  closeReject();
+  notify("Deposit request rejected.","success");
+  await renderRequests();
+
+ }catch(error){
+  notify("Reject Error: "+error.message,"error");
+ }finally{
+  button.disabled=false;
+  button.textContent="Confirm Reject";
+ }
+};
+
+/* ==============================
+   EVENTS
+============================== */
+
+["methodModal","approveModal","rejectModal"].forEach(id=>{
+ document.getElementById(id).addEventListener("click",event=>{
+  if(event.target!==event.currentTarget)return;
+
+  if(id==="methodModal")closeMethodModal();
+  if(id==="approveModal")closeApprove();
+  if(id==="rejectModal")closeReject();
+ });
+});
+
+document.getElementById("methodPreset").addEventListener("change",updatePreview);
+document.getElementById("rateAmount").addEventListener("input",updateRatePreview);
+document.getElementById("ratePoints").addEventListener("input",updateRatePreview);
+document.getElementById("methodCurrency").addEventListener("change",updateRatePreview);
+document.getElementById("customMethodName").addEventListener("input",updatePreview);
+document.getElementById("saveMethodBtn").addEventListener("click",saveMethod);
+
+document.getElementById("methodSearch").addEventListener("input",()=>{
+ clearTimeout(methodSearchTimer);
+
+ methodSearchTimer=setTimeout(()=>{
+  loadMethods().catch(error=>{
+   notify("Search Error: "+error.message,"error");
+  });
+ },350);
+});
+
+document.getElementById("searchInput").addEventListener("input",()=>{
+ clearTimeout(requestSearchTimer);
+ requestSearchTimer=setTimeout(renderRequests,350);
+});
+
+document.getElementById("statusFilter").addEventListener("change",renderRequests);
+document.getElementById("methodFilter").addEventListener("change",renderRequests);
+
+/* ==============================
+   START
+============================== */
+
+(async()=>{
+ const allowed=await requireAdmin();
+
+ if(!allowed)return;
+
+ try{
+  await Promise.all([
+   renderRequests(),
+   loadMethods()
+  ]);
+ }catch(error){
+  notify("Page initialization error: "+error.message,"error");
+ }
 })();
 </script>
 </body>
