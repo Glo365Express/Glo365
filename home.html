@@ -87,7 +87,13 @@ header::after{
  color:#fff;
 }
 
-.logo span{color:#d9f1ff}
+.logo span{
+ color:#d9f1ff;
+ display:inline-block;
+ font-size:.5em;
+ letter-spacing:.35px;
+ vertical-align:middle;
+}
 .logo{
  position:relative;
  z-index:1;
@@ -97,7 +103,10 @@ header::after{
 }
 .logo span{
  display:inline-block;
- text-shadow:0 2px 0 #4c91c6,0 4px 0 #1a6eb1,0 7px 14px #003b7a80;
+ font-size:.5em;
+ letter-spacing:.35px;
+ vertical-align:middle;
+ text-shadow:0 1px 0 #4c91c6,0 2px 0 #1a6eb1,0 4px 7px #003b7a80;
 }
 @keyframes logoLift{
  0%,100%{transform:perspective(500px) rotateX(7deg) translateY(0)}
@@ -115,12 +124,19 @@ header::after{
  color:#0874c5;
  padding:8px 11px;
  border-radius:30px;
- font-size:12px;
- font-weight:bold;
+ font-size:13px;
+ font-weight:900;
  cursor:pointer;
  border:0;
  white-space:nowrap;
- min-height:34px;
+ min-height:38px;
+ min-width:88px;
+ box-shadow:0 3px 10px #003b7a25;
+ letter-spacing:.4px;
+}
+.balance:focus-visible{
+ outline:3px solid #ffe08a;
+ outline-offset:3px;
 }
 
 .balance:active,.profile:active{transform:scale(.96)}
@@ -2050,7 +2066,7 @@ nav button.active{color:#087acb}
 <div class="app">
 
 <header>
- <div class="logo">GLO <span>365</span></div>
+ <div class="logo">GLO <span>THAI.Gov Lott</span></div>
 
  <div class="account">
   <button class="balance" id="balance" type="button"
@@ -2331,7 +2347,7 @@ nav button.active{color:#087acb}
 
 /* SERVER CONFIGURATION */
 
-const API_BASE_URL="https://glo365.onrender.com/api";
+const API_BASE_URL="https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY="glo365_token";
 
 let currentUser=null;
@@ -2343,7 +2359,7 @@ let currentResults=[];
 let currentAdminMessage=null;
 let currentLiveEvent=null;
 
-let pointsVisible=true;
+let pointsVisible=false;
 let homeLoading=false;
 let homeLoaded=false;
 let refreshRunning=false;
@@ -2435,14 +2451,16 @@ function updatePointsVisibility(){
  }
 
  button.textContent=pointsVisible
-  ?"👁️ "+formatPoints(getCurrentPoints())+" "
-  :"🙈 •••••• ";
+  ?"฿ "+formatPoints(getCurrentPoints())
+  :"฿ ****";
 
- button.title=pointsVisible?"Tap to hide points":"Tap to show points";
+ button.title=pointsVisible
+  ?"Tap to hide balance"
+  :"Tap to show balance";
 
  button.setAttribute(
   "aria-label",
-  pointsVisible?"Hide points":"Show points"
+  pointsVisible?"Hide balance":"Show balance"
  );
 
  setText(
