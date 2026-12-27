@@ -8,302 +8,54 @@
 <title>GLO 365 - Single</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #111027;
-  color: #eef3ff;
-  min-height: 100vh;
-}
-
-.app {
-  max-width: 520px;
-  min-height: 100vh;
-  margin: auto;
-  padding-bottom: 25px;
-  background: linear-gradient(160deg, #111027, #171632 55%, #10142c);
-}
-
-.page-title {
-  background: linear-gradient(100deg, #1357b7, #168fe8, #713bc3);
-  text-align: center;
-  padding: 17px 10px;
-  font-size: 20px;
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: 1.5px;
-}
-
-.subtitle {
-  text-align: center;
-  padding: 13px 5px;
-  background: #191a39;
-  color: #72d9ff;
-  font-size: 13px;
-  font-weight: bold;
-  border-bottom: 1px solid #303d6b;
-}
-
-.lock-notice {
-  display: none;
-  margin: 13px 11px;
-  padding: 15px;
-  background: #e8fff5;
-  border: 2px solid #b8e6d2;
-  border-radius: 15px;
-  text-align: center;
-  color: #207454;
-}
-
-.lock-notice.show {
-  display: block;
-}
-
-.lock-notice strong,
-.lock-notice span {
-  display: block;
-  font-weight: bold;
-  line-height: 1.5;
-}
-
-.lock-notice strong {
-  font-size: 20px;
-  margin-bottom: 7px;
-}
-
-.lock-notice.closed {
-  background: #fff0f2;
-  border-color: #f3bdc7;
-  color: #b42332;
-}
-
-.lock-countdown {
-  margin-top: 5px;
-  font-size: 19px;
-  font-weight: 900;
-}
-
-.bet-area {
-  padding: 10px 9px 0;
-}
-
-.column-heading,
-.bet-row {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1fr) 22px;
-  gap: 5px;
-}
-
-.column-heading {
-  padding: 10px 0;
-  font-size: 11px;
-  font-weight: bold;
-  color: #b8c8f0;
-  text-align: center;
-}
-
-.bet-row {
-  align-items: center;
-  margin-bottom: 9px;
-}
-
-.serial {
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
-  color: #d6e2ff;
-}
-
-.bet-row input {
-  width: 100%;
-  min-width: 0;
-  height: 49px;
-  border: 2px solid #a9c8e9;
-  background: linear-gradient(145deg, #fff, #dceeff);
-  border-radius: 13px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
-  color: #145b91;
-  outline: none;
-  padding: 4px;
-}
-
-.bet-row input:focus {
-  border-color: #36c7ff;
-  background: #fff;
-}
-
-.bet-area.locked input {
-  background: #303149;
-  color: #9298ae;
-  border-color: #444968;
-}
-
-.remove-btn {
-  border: 0;
-  background: transparent;
-  color: #ff6f9f;
-  font-size: 23px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.add-area {
-  display: flex;
-  justify-content: flex-end;
-  padding: 5px 3px 18px;
-}
-
-.add-btn {
-  width: 49px;
-  height: 49px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #28b8ff, #0872d2);
-  color: #fff;
-  border: 2px solid #75d9ff;
-  font-size: 31px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.add-btn:disabled {
-  opacity: .4;
-}
-
-.summary {
-  padding: 5px 11px;
-}
-
-.summary-box {
-  background: linear-gradient(120deg, #202c56, #25254d);
-  border: 1px solid #425b8d;
-  border-radius: 15px;
-  padding: 17px 7px;
-  text-align: center;
-  font-size: 15px;
-  margin-bottom: 11px;
-  color: #dce8ff;
-}
-
-.summary-box strong {
-  font-weight: 900;
-  color: #ffe76a;
-  font-size: 19px;
-}
-
-.discount-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.discount-value {
-  background: #fff;
-  border: 1px solid #9acbff;
-  border-radius: 8px;
-  min-width: 45px;
-  padding: 7px;
-  font-weight: bold;
-  color: #1769ad;
-}
-
-.discount-amount {
-  color: #70dcff !important;
-}
-
-.place-btn {
-  width: calc(100% - 22px);
-  margin: 17px 11px 0;
-  padding: 17px 8px;
-  background: linear-gradient(100deg, #087bd7, #14b5ed, #763fd1);
-  border: 1px solid #64cfff;
-  border-radius: 13px;
-  color: #fff;
-  font-size: 17px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.place-btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-  background: #4b5067;
-}
-
-.back-btn {
-  display: block;
-  margin: 10px auto;
-  border: 0;
-  background: transparent;
-  color: #74d9ff;
-  padding: 10px;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.message {
-  display: none;
-  margin: 12px 11px;
-  padding: 12px;
-  border-radius: 11px;
-  font-size: 13px;
-  line-height: 1.5;
-  white-space: pre-line;
-}
-
-.message.show {
-  display: block;
-}
-
-.message.error {
-  background: #3b1c32;
-  border: 1px solid #b94d77;
-  color: #ffb4c9;
-}
-
-.message.success {
-  background: #153b35;
-  border: 1px solid #39b88b;
-  color: #9fffd1;
-}
-
-.message.info {
-  background: #172d50;
-  border: 1px solid #438acb;
-  color: #a5dcff;
-}
-
-@media(max-width:380px) {
-  .bet-row input {
-    height: 45px;
-    font-size: 12px;
-  }
-
-  .column-heading {
-    font-size: 9px;
-  }
-
-  .bet-row {
-    gap: 3px;
-  }
-
-  .serial {
-    font-size: 12px;
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#111027;color:#eef3ff;min-height:100vh}
+.app{max-width:520px;min-height:100vh;margin:auto;padding-bottom:25px;background:linear-gradient(160deg,#111027,#171632 55%,#10142c)}
+.page-title{background:linear-gradient(100deg,#1357b7,#168fe8,#713bc3);text-align:center;padding:17px 10px;font-size:20px;font-weight:900;color:#fff;letter-spacing:1.5px}
+.subtitle{text-align:center;padding:13px 5px;background:#191a39;color:#72d9ff;font-size:13px;font-weight:bold;border-bottom:1px solid #303d6b}
+.lock-notice{display:none;margin:13px 11px;padding:15px;background:#e8fff5;border:2px solid #b8e6d2;border-radius:15px;text-align:center;color:#207454}
+.lock-notice.show{display:block}
+.lock-notice strong,.lock-notice span{display:block;font-weight:bold;line-height:1.5}
+.lock-notice strong{font-size:20px;margin-bottom:7px}
+.lock-notice.closed{background:#fff0f2;border-color:#f3bdc7;color:#b42332}
+.lock-countdown{margin-top:5px;font-size:19px;font-weight:900}
+.bet-area{padding:10px 9px 0}
+.column-heading,.bet-row{display:grid;grid-template-columns:30px minmax(0,1.4fr) minmax(0,1fr) 22px;gap:5px}
+.column-heading{padding:10px 0;font-size:11px;font-weight:bold;color:#b8c8f0;text-align:center}
+.bet-row{align-items:center;margin-bottom:9px}
+.serial{text-align:center;font-size:14px;font-weight:bold;color:#d6e2ff}
+.bet-row input{width:100%;min-width:0;height:49px;border:2px solid #a9c8e9;background:linear-gradient(145deg,#fff,#dceeff);border-radius:13px;text-align:center;font-size:14px;font-weight:bold;color:#145b91;outline:none;padding:4px}
+.bet-row input:focus{border-color:#36c7ff;background:#fff}
+.bet-area.locked input{background:#303149;color:#9298ae;border-color:#444968}
+.remove-btn{border:0;background:transparent;color:#ff6f9f;font-size:23px;font-weight:bold;cursor:pointer}
+.remove-btn:disabled{opacity:.4;cursor:not-allowed}
+.add-area{display:flex;justify-content:flex-end;padding:5px 3px 18px}
+.add-btn{width:49px;height:49px;border-radius:50%;background:linear-gradient(145deg,#28b8ff,#0872d2);color:#fff;border:2px solid #75d9ff;font-size:31px;font-weight:bold;cursor:pointer}
+.add-btn:disabled{opacity:.4}
+.summary{padding:5px 11px}
+.summary-box{background:linear-gradient(120deg,#202c56,#25254d);border:1px solid #425b8d;border-radius:15px;padding:17px 7px;text-align:center;font-size:15px;margin-bottom:11px;color:#dce8ff}
+.summary-box strong{font-weight:900;color:#ffe76a;font-size:19px}
+.discount-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px}
+.discount-value{background:#fff;border:1px solid #9acbff;border-radius:8px;min-width:45px;padding:7px;font-weight:bold;color:#1769ad}
+.discount-amount{color:#70dcff!important}
+.place-btn{width:calc(100% - 22px);margin:17px 11px 0;padding:17px 8px;background:linear-gradient(100deg,#087bd7,#14b5ed,#763fd1);border:1px solid #64cfff;border-radius:13px;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+.place-btn:disabled{opacity:.6;cursor:not-allowed;background:#4b5067}
+.back-btn{display:block;margin:10px auto;border:0;background:transparent;color:#74d9ff;padding:10px;font-size:13px;cursor:pointer}
+.message{display:none;margin:12px 11px;padding:12px;border-radius:11px;font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.message.show{display:block}
+.message.error{background:#3b1c32;border:1px solid #b94d77;color:#ffb4c9}
+.message.success{background:#153b35;border:1px solid #39b88b;color:#9fffd1}
+.message.info{background:#172d50;border:1px solid #438acb;color:#a5dcff}
+@media(max-width:380px){
+ .bet-row input{height:45px;font-size:12px}
+ .column-heading{font-size:9px}
+ .bet-row{gap:3px}
+ .serial{font-size:12px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
   <div class="page-title">SINGLE NUMBER</div>
@@ -315,31 +67,25 @@ body {
     <span class="lock-countdown" id="lockCountdown"></span>
   </div>
 
-  <div id="pageMessage" class="message" role="status"></div>
+  <div id="pageMessage" class="message" role="status" aria-live="polite"></div>
 
   <section class="bet-area" id="betArea">
-
     <div class="column-heading">
       <span>#</span>
       <span>NUMBER</span>
       <span>STRAIGHT (D)</span>
       <span></span>
     </div>
-
     <div id="betRows"></div>
-
     <div class="add-area">
       <button class="add-btn" id="addRow" type="button">+</button>
     </div>
-
   </section>
 
   <section class="summary">
-
     <div class="summary-box">
       Total Amount = <strong id="totalAmount">0.00</strong>
     </div>
-
     <div class="summary-box">
       <div class="discount-line">
         <span>Discount</span>
@@ -348,453 +94,405 @@ body {
         <strong class="discount-amount" id="discountAmount">0.00</strong>
       </div>
     </div>
-
     <div class="summary-box">
       Bet Amount = <strong id="betAmount">0.00</strong>
     </div>
-
   </section>
 
-  <button class="place-btn" id="placeBet" type="button" disabled>
-    LOADING...
-  </button>
-
-  <button class="back-btn" id="backHome" type="button">
-    ← Back to Home
-  </button>
+  <button class="place-btn" id="placeBet" type="button" disabled>LOADING...</button>
+  <button class="back-btn" id="backHome" type="button">← Back to Home</button>
 
 </div>
 
 <script>
 "use strict";
 
-/* ==============================
-   CONFIGURATION
-============================== */
+/* CONFIGURATION */
+const API_BASE_URL="https://glo365-api.glo365thailand.workers.dev/api";
+const TOKEN_KEY="glo365_token";
+const MIN_ROWS=10;
+const MAX_ROWS=50;
+const LOCK_MINUTES=60;
+const MAX_BET_AMOUNT=100000;
 
-const API_BASE_URL =
-  "https://glo365-api.glo365thailand.workers.dev/api";
+/* ELEMENTS */
+const rowsContainer=document.getElementById("betRows");
+const addButton=document.getElementById("addRow");
+const placeButton=document.getElementById("placeBet");
 
-const TOKEN_KEY = "glo365_token";
+const totalElement=document.getElementById("totalAmount");
+const discountElement=document.getElementById("discountAmount");
+const discountPercentElement=document.getElementById("discountPercent");
+const betAmountElement=document.getElementById("betAmount");
 
-const MIN_ROWS = 10;
-const MAX_ROWS = 50;
-const LOCK_MINUTES = 60;
-const MAX_BET_AMOUNT = 100000;
+const lockNotice=document.getElementById("lockNotice");
+const lockTitle=document.getElementById("lockTitle");
+const lockMessage=document.getElementById("lockMessage");
+const lockCountdown=document.getElementById("lockCountdown");
+const betArea=document.getElementById("betArea");
+const pageMessage=document.getElementById("pageMessage");
 
-/* ==============================
-   ELEMENTS
-============================== */
+/* STATE */
+let wallet=0;
+let walletSummary=null;
+let authenticated=false;
+let settingsLoaded=false;
+let isBetLocked=true;
+let submitting=false;
+let drawSchedule=null;
+let countdownTimer=null;
+let refreshBusy=false;
+let messageTimer=null;
 
-const rowsContainer = document.getElementById("betRows");
-const addButton = document.getElementById("addRow");
-const placeButton = document.getElementById("placeBet");
-
-const totalElement = document.getElementById("totalAmount");
-const discountElement = document.getElementById("discountAmount");
-const discountPercentElement = document.getElementById("discountPercent");
-const betAmountElement = document.getElementById("betAmount");
-
-const lockNotice = document.getElementById("lockNotice");
-const lockTitle = document.getElementById("lockTitle");
-const lockMessage = document.getElementById("lockMessage");
-const lockCountdown = document.getElementById("lockCountdown");
-
-const betArea = document.getElementById("betArea");
-const pageMessage = document.getElementById("pageMessage");
-
-/* ==============================
-   STATE
-============================== */
-
-let wallet = 0;
-let authenticated = false;
-let settingsLoaded = false;
-let isBetLocked = true;
-let submitting = false;
-let drawSchedule = null;
-let countdownTimer = null;
-let refreshBusy = false;
-let messageTimer = null;
-
-/* ==============================
-   AUTHENTICATION
-============================== */
-
-function getToken() {
-  try {
-    return sessionStorage.getItem(TOKEN_KEY) || "";
-  } catch {
+/* AUTHENTICATION */
+function getToken(){
+  try{
+    return sessionStorage.getItem(TOKEN_KEY)||"";
+  }catch{
     return "";
   }
 }
 
-function redirectToLogin() {
-  try {
+function redirectToLogin(){
+  try{
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem("glo365_user");
     sessionStorage.removeItem("glo365_session");
-  } catch {}
+  }catch{}
 
-  location.replace(
-    "login.html?next=" + encodeURIComponent("single.html")
-  );
+  location.replace("login.html?next="+encodeURIComponent("single.html"));
 }
 
-/* ==============================
-   MESSAGE
-============================== */
-
-function showMessage(message, type = "info") {
+/* MESSAGE */
+function showMessage(message,type="info"){
   clearTimeout(messageTimer);
+  pageMessage.textContent=String(message||"");
+  pageMessage.className="message show "+type;
 
-  pageMessage.textContent = String(message || "");
-  pageMessage.className = "message show " + type;
-
-  messageTimer = setTimeout(() => {
-    pageMessage.textContent = "";
-    pageMessage.className = "message";
-  }, 10000);
+  messageTimer=setTimeout(()=>{
+    pageMessage.textContent="";
+    pageMessage.className="message";
+  },10000);
 }
 
-function clearMessage() {
+function clearMessage(){
   clearTimeout(messageTimer);
-  pageMessage.textContent = "";
-  pageMessage.className = "message";
+  pageMessage.textContent="";
+  pageMessage.className="message";
 }
 
-/* ==============================
-   API REQUEST
-============================== */
+/* API REQUEST */
+async function apiRequest(path,options={}){
+  const headers=new Headers(options.headers||{});
+  const token=getToken();
 
-async function apiRequest(path, options = {}) {
-  const headers = new Headers(options.headers || {});
-  const token = getToken();
+  headers.set("Accept","application/json");
 
-  headers.set("Accept", "application/json");
-
-  if (token) {
-    headers.set("Authorization", "Bearer " + token);
+  if(token){
+    headers.set("Authorization","Bearer "+token);
   }
 
-  let body = options.body;
+  let body=options.body;
 
-  if (body !== undefined && body !== null) {
-    if (typeof body !== "string") {
-      body = JSON.stringify(body);
+  if(body!==undefined&&body!==null){
+    if(typeof body!=="string"){
+      body=JSON.stringify(body);
     }
-
-    headers.set("Content-Type", "application/json");
+    headers.set("Content-Type","application/json");
   }
 
   let response;
 
-  try {
-    response = await fetch(API_BASE_URL + path, {
-      method: options.method || "GET",
+  try{
+    response=await fetch(API_BASE_URL+path,{
+      method:options.method||"GET",
       headers,
-      credentials: "include",
-      cache: "no-store",
+      credentials:"include",
+      cache:"no-store",
       body
     });
-  } catch {
-    throw new Error(
-      "Cannot connect to GLO 365 server. Check your internet connection."
-    );
+  }catch{
+    throw new Error("Cannot connect to GLO 365 server. Check your internet connection.");
   }
 
-  const raw = await response.text();
-  let data = {};
+  const raw=await response.text();
+  let data={};
 
-  if (raw) {
-    try {
-      data = JSON.parse(raw);
-    } catch {
+  if(raw){
+    try{
+      data=JSON.parse(raw);
+    }catch{
       throw new Error("Invalid server response.");
     }
   }
 
-  if (response.status === 401) {
-    authenticated = false;
+  if(response.status===401){
+    authenticated=false;
     redirectToLogin();
 
-    const error = new Error("Login session expired.");
-    error.status = 401;
+    const error=new Error("Login session expired.");
+    error.status=401;
     throw error;
   }
 
-  if (!response.ok || data.success === false) {
-    const error = new Error(
-      data.message || "Request failed (" + response.status + ")."
-    );
-
-    error.status = response.status;
+  if(!response.ok||data.success===false){
+    const error=new Error(data.message||"Request failed ("+response.status+").");
+    error.status=response.status;
     throw error;
   }
 
   return data;
 }
 
-/* ==============================
-   USER
-============================== */
+/* USER */
+async function loadCurrentUser(){
+  const response=await apiRequest("/auth/me");
 
-async function loadCurrentUser() {
-  const response = await apiRequest("/auth/me");
-
-  const user =
-    response.user ||
-    response.profile ||
-    response.data?.user ||
+  const user=
+    response.user||
+    response.profile||
+    response.data?.user||
     response.data?.profile;
 
-  if (!user || user.id === undefined) {
+  if(!user||user.id===undefined){
     throw new Error("Invalid user information returned by server.");
   }
 
-  if (
-    user.status &&
-    String(user.status).toLowerCase() !== "active"
-  ) {
+  if(user.status&&String(user.status).toLowerCase()!=="active"){
     throw new Error("Your account is not active.");
   }
 
-  authenticated = true;
+  authenticated=true;
 }
 
-/* ==============================
-   WALLET
-============================== */
-
-function formatPoints(value) {
-  const number = Number(value);
-
-  return Number.isFinite(number)
-    ? number.toFixed(2)
-    : "0.00";
+/* WALLET - MATCHES worker/routes/wallet.js */
+function formatPoints(value){
+  const number=Number(value);
+  return Number.isFinite(number)?number.toFixed(2):"0.00";
 }
 
-async function loadWallet() {
-  const response = await apiRequest("/wallet");
-  const data = response.data || response;
+async function loadWallet(){
+  const response=await apiRequest("/wallet");
 
-  if (data.currency && data.currency !== "DEMO") {
+  if(!response||response.success!==true){
+    throw new Error(response?.message||"Unable to load wallet.");
+  }
+
+  /*
+    Backend response:
+    {
+      success: true,
+      wallet: {
+        balance,
+        currency,
+        total_transactions,
+        total_credited,
+        total_debited,
+        account_created_at
+      }
+    }
+  */
+
+  const walletData=response.wallet;
+
+  if(!walletData||walletData.balance===undefined||walletData.balance===null){
+    throw new Error("Wallet balance was not returned by the server.");
+  }
+
+  if(walletData.currency!=="DEMO"){
     throw new Error("Unexpected wallet currency.");
   }
 
-  if (data.balance === undefined) {
-    throw new Error("Wallet balance was not returned.");
+  const balance=Number(walletData.balance);
+
+  if(!Number.isFinite(balance)||balance<0){
+    throw new Error("Invalid wallet balance returned by server.");
   }
 
-  wallet = Number(data.balance);
+  wallet=balance;
 
-  if (!Number.isFinite(wallet) || wallet < 0) {
-    throw new Error("Invalid wallet balance.");
-  }
+  walletSummary={
+    balance:wallet,
+    currency:walletData.currency,
+    total_transactions:Number(walletData.total_transactions||0),
+    total_credited:Number(walletData.total_credited||0),
+    total_debited:Number(walletData.total_debited||0),
+    account_created_at:walletData.account_created_at||null
+  };
+
+  return walletSummary;
 }
 
-/* ==============================
-   DRAW SETTINGS
-============================== */
+/* DRAW SETTINGS */
+async function loadDrawSettings(){
+  const response=await apiRequest("/results/settings");
 
-async function loadDrawSettings() {
-  const response = await apiRequest("/results/settings");
+  const settings=response.settings||response.data?.settings;
 
-  const settings =
-    response.settings ||
-    response.data?.settings;
-
-  if (!settings || !settings.draw_at) {
+  if(!settings||!settings.draw_at){
     throw new Error("Draw schedule is not configured.");
   }
 
-  const timestamp = Date.parse(settings.draw_at);
+  const timestamp=Date.parse(settings.draw_at);
 
-  if (!Number.isFinite(timestamp)) {
+  if(!Number.isFinite(timestamp)){
     throw new Error("Invalid draw schedule.");
   }
 
-  drawSchedule = {
+  drawSchedule={
     timestamp,
-    drawNumber: String(settings.draw_number || "")
+    drawNumber:String(settings.draw_number||"")
   };
 
-  settingsLoaded = true;
+  settingsLoaded=true;
   updateBettingStatus();
 }
 
-function formatDrawDate(timestamp) {
-  return new Date(timestamp).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric"
+function formatDrawDate(timestamp){
+  return new Date(timestamp).toLocaleDateString("en-GB",{
+    day:"2-digit",
+    month:"short",
+    year:"numeric"
   });
 }
 
-function formatRemaining(milliseconds) {
-  if (!Number.isFinite(milliseconds) || milliseconds <= 0) {
+function formatRemaining(milliseconds){
+  if(!Number.isFinite(milliseconds)||milliseconds<=0){
     return "00:00:00";
   }
 
-  const seconds = Math.floor(milliseconds / 1000);
+  const seconds=Math.floor(milliseconds/1000);
+  const hours=Math.floor(seconds/3600);
+  const minutes=Math.floor((seconds%3600)/60);
+  const remainingSeconds=seconds%60;
 
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const remainingSeconds = seconds % 60;
-
-  return [
-    hours,
-    minutes,
-    remainingSeconds
-  ].map(value => String(value).padStart(2, "0")).join(":");
+  return [hours,minutes,remainingSeconds]
+    .map(value=>String(value).padStart(2,"0"))
+    .join(":");
 }
 
-/* ==============================
-   BETTING STATUS
-============================== */
-
-function updateBettingStatus() {
-  if (!settingsLoaded || !drawSchedule) {
-    isBetLocked = true;
-
+/* BETTING STATUS */
+function updateBettingStatus(){
+  if(!settingsLoaded||!drawSchedule){
+    isBetLocked=true;
     lockNotice.classList.add("show");
     lockNotice.classList.remove("closed");
-
-    lockTitle.textContent = "BETTING UNAVAILABLE";
-    lockMessage.textContent = "Draw schedule is unavailable.";
-    lockCountdown.textContent = "";
-
+    lockTitle.textContent="BETTING UNAVAILABLE";
+    lockMessage.textContent="Draw schedule is unavailable.";
+    lockCountdown.textContent="";
     betArea.classList.add("locked");
     applyControls();
-
     return;
   }
 
-  const remaining = drawSchedule.timestamp - Date.now();
+  const remaining=drawSchedule.timestamp-Date.now();
 
-  isBetLocked =
-    remaining <= LOCK_MINUTES * 60 * 1000;
+  isBetLocked=remaining<=LOCK_MINUTES*60*1000;
 
   lockNotice.classList.add("show");
-  lockNotice.classList.toggle("closed", isBetLocked);
+  lockNotice.classList.toggle("closed",isBetLocked);
 
-  lockTitle.textContent = isBetLocked
-    ? "BETTING IS CLOSED"
-    : "BETTING IS OPEN";
+  lockTitle.textContent=isBetLocked?"BETTING IS CLOSED":"BETTING IS OPEN";
 
-  lockMessage.textContent =
-    "Draw Date: " + formatDrawDate(drawSchedule.timestamp) +
+  lockMessage.textContent=
+    "Draw Date: "+formatDrawDate(drawSchedule.timestamp)+
     " | Time remaining:";
 
-  lockCountdown.textContent = formatRemaining(remaining);
+  lockCountdown.textContent=formatRemaining(remaining);
 
-  betArea.classList.toggle("locked", isBetLocked);
-
+  betArea.classList.toggle("locked",isBetLocked);
   applyControls();
 }
 
-/* ==============================
-   CONTROLS
-============================== */
+/* CONTROLS */
+function applyControls(){
+  const disabled=isBetLocked||submitting||!authenticated||!settingsLoaded;
 
-function applyControls() {
-  const disabled =
-    isBetLocked ||
-    submitting ||
-    !authenticated ||
-    !settingsLoaded;
-
-  rowsContainer.querySelectorAll(".bet-row").forEach(row => {
-    row.querySelectorAll("input").forEach(input => {
-      input.disabled = disabled;
+  rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
+    row.querySelectorAll("input").forEach(input=>{
+      input.disabled=disabled;
     });
 
-    const removeButton = row.querySelector(".remove-btn");
-
-    if (removeButton) {
-      removeButton.disabled = disabled;
+    const removeButton=row.querySelector(".remove-btn");
+    if(removeButton){
+      removeButton.disabled=disabled;
     }
   });
 
-  const count =
-    rowsContainer.querySelectorAll(".bet-row").length;
+  const count=rowsContainer.querySelectorAll(".bet-row").length;
 
-  addButton.disabled = disabled || count >= MAX_ROWS;
-  placeButton.disabled = disabled;
+  addButton.disabled=disabled||count>=MAX_ROWS;
+  placeButton.disabled=disabled;
 
-  if (submitting) {
-    placeButton.textContent = "SUBMITTING...";
-  } else if (!authenticated) {
-    placeButton.textContent = "LOGIN REQUIRED";
-  } else if (!settingsLoaded) {
-    placeButton.textContent = "LOADING...";
-  } else if (isBetLocked) {
-    placeButton.textContent = "BETTING CLOSED";
-  } else {
-    placeButton.textContent = "PLACE BET";
+  if(submitting){
+    placeButton.textContent="SUBMITTING...";
+  }else if(!authenticated){
+    placeButton.textContent="LOGIN REQUIRED";
+  }else if(!settingsLoaded){
+    placeButton.textContent="LOADING...";
+  }else if(isBetLocked){
+    placeButton.textContent="BETTING CLOSED";
+  }else{
+    placeButton.textContent="PLACE BET";
   }
 }
 
-/* ==============================
-   ROW MANAGEMENT
-============================== */
-
-function updateSerials() {
-  rowsContainer.querySelectorAll(".bet-row").forEach((row, index) => {
-    row.querySelector(".serial").textContent = (index + 1) + ".";
+/* ROW MANAGEMENT */
+function updateSerials(){
+  rowsContainer.querySelectorAll(".bet-row").forEach((row,index)=>{
+    row.querySelector(".serial").textContent=(index+1)+".";
   });
-
   applyControls();
 }
 
-function createRow() {
-  const row = document.createElement("div");
-  row.className = "bet-row";
+function createRow(){
+  const row=document.createElement("div");
+  row.className="bet-row";
 
-  const serial = document.createElement("span");
-  serial.className = "serial";
+  const serial=document.createElement("span");
+  serial.className="serial";
 
-  const number = document.createElement("input");
-  number.type = "text";
-  number.inputMode = "numeric";
-  number.maxLength = 1;
-  number.placeholder = "Number";
-  number.autocomplete = "off";
-  number.dataset.field = "number";
+  const number=document.createElement("input");
+  number.type="text";
+  number.inputMode="numeric";
+  number.maxLength=1;
+  number.placeholder="Number";
+  number.autocomplete="off";
+  number.dataset.field="number";
 
-  const straight = document.createElement("input");
-  straight.type = "number";
-  straight.inputMode = "numeric";
-  straight.min = "1";
-  straight.step = "1";
-  straight.placeholder = "Points";
-  straight.dataset.field = "straight";
+  const straight=document.createElement("input");
+  straight.type="number";
+  straight.inputMode="numeric";
+  straight.min="1";
+  straight.step="1";
+  straight.placeholder="Points";
+  straight.dataset.field="straight";
 
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.className = "remove-btn";
-  remove.textContent = "×";
-  remove.title = "Remove row";
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="remove-btn";
+  remove.textContent="×";
+  remove.title="Remove row";
 
-  row.append(serial, number, straight, remove);
+  row.append(serial,number,straight,remove);
   rowsContainer.appendChild(row);
 
-  number.addEventListener("input", () => {
-    number.value = number.value.replace(/\D/g, "").slice(0, 1);
+  number.addEventListener("input",()=>{
+    number.value=number.value.replace(/\D/g,"").slice(0,1);
   });
 
-  straight.addEventListener("input", calculate);
+  straight.addEventListener("input",calculate);
 
-  remove.addEventListener("click", () => {
-    if (isBetLocked || submitting) return;
+  remove.addEventListener("click",()=>{
+    if(isBetLocked||submitting)return;
 
-    const count = rowsContainer.querySelectorAll(".bet-row").length;
+    const count=rowsContainer.querySelectorAll(".bet-row").length;
 
-    if (count > MIN_ROWS) {
+    if(count>MIN_ROWS){
       row.remove();
-    } else {
-      number.value = "";
-      straight.value = "";
+    }else{
+      number.value="";
+      straight.value="";
     }
 
     updateSerials();
@@ -805,10 +503,10 @@ function createRow() {
   calculate();
 }
 
-function resetRows() {
+function resetRows(){
   rowsContainer.replaceChildren();
 
-  for (let i = 0; i < MIN_ROWS; i++) {
+  for(let i=0;i<MIN_ROWS;i++){
     createRow();
   }
 
@@ -816,103 +514,75 @@ function resetRows() {
   calculate();
 }
 
-function getRows() {
-  const rows = [];
+function getRows(){
+  const rows=[];
 
-  rowsContainer.querySelectorAll(".bet-row").forEach(row => {
-    const number =
-      row.querySelector('[data-field="number"]').value.trim();
+  rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
+    const number=row.querySelector('[data-field="number"]').value.trim();
+    const amount=row.querySelector('[data-field="straight"]').value.trim();
 
-    const amount =
-      row.querySelector('[data-field="straight"]').value.trim();
-
-    if (number === "" && amount === "") return;
+    if(number===""&&amount==="")return;
 
     rows.push({
       number,
-      amount: amount === "" ? 0 : Number(amount)
+      amount:amount===""?0:Number(amount)
     });
   });
 
   return rows;
 }
 
-/* ==============================
-   CALCULATION
-============================== */
+/* CALCULATION */
+function calculate(){
+  let total=0;
 
-function calculate() {
-  let total = 0;
+  rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
+    const amount=Number(row.querySelector('[data-field="straight"]').value);
 
-  rowsContainer.querySelectorAll(".bet-row").forEach(row => {
-    const amount = Number(
-      row.querySelector('[data-field="straight"]').value
-    );
-
-    if (Number.isFinite(amount) && amount > 0) {
-      total += amount;
+    if(Number.isFinite(amount)&&amount>0){
+      total+=amount;
     }
   });
 
-  totalElement.textContent = formatPoints(total);
-  discountPercentElement.textContent = "0";
-  discountElement.textContent = "0.00";
-  betAmountElement.textContent = formatPoints(total);
+  total=Math.round((total+Number.EPSILON)*100)/100;
 
-  return {
+  totalElement.textContent=formatPoints(total);
+  discountPercentElement.textContent="0";
+  discountElement.textContent="0.00";
+  betAmountElement.textContent=formatPoints(total);
+
+  return{
     total,
-    finalAmount: total
+    finalAmount:total
   };
 }
 
-/* ==============================
-   VALIDATION
-============================== */
-
-function validateRows(rows) {
-  if (!rows.length) {
-    showMessage(
-      "Please enter at least one Single number and Straight amount.",
-      "error"
-    );
-
+/* VALIDATION */
+function validateRows(rows){
+  if(!rows.length){
+    showMessage("Please enter at least one Single number and Straight amount.","error");
     return false;
   }
 
-  let total = 0;
+  let total=0;
 
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i];
 
-    if (!/^\d$/.test(row.number)) {
-      showMessage(
-        "Row " + (i + 1) + ": Enter one digit from 0 to 9.",
-        "error"
-      );
-
+    if(!/^\d$/.test(row.number)){
+      showMessage("Row "+(i+1)+": Enter one digit from 0 to 9.","error");
       return false;
     }
 
-    if (
-      !Number.isSafeInteger(row.amount) ||
-      row.amount <= 0
-    ) {
-      showMessage(
-        "Row " + (i + 1) + ": Enter a valid whole-number amount.",
-        "error"
-      );
-
+    if(!Number.isSafeInteger(row.amount)||row.amount<=0){
+      showMessage("Row "+(i+1)+": Enter a valid whole-number amount.","error");
       return false;
     }
 
-    total += row.amount;
+    total+=row.amount;
 
-    if (total > MAX_BET_AMOUNT) {
-      showMessage(
-        "Total amount cannot exceed 100000 DEMO points.",
-        "error"
-      );
-
+    if(total>MAX_BET_AMOUNT){
+      showMessage("Total amount cannot exceed 100000 DEMO points.","error");
       return false;
     }
   }
@@ -920,80 +590,70 @@ function validateRows(rows) {
   return true;
 }
 
-/* ==============================
-   SUBMIT BET
-============================== */
-
-async function submitBet() {
-  if (submitting) return;
+/* SUBMIT BET */
+async function submitBet(){
+  if(submitting)return;
 
   clearMessage();
 
-  if (!authenticated) {
+  if(!authenticated){
     redirectToLogin();
     return;
   }
 
   updateBettingStatus();
 
-  if (isBetLocked) {
-    showMessage("Betting is closed.", "error");
+  if(isBetLocked){
+    showMessage("Betting is closed.","error");
     return;
   }
 
-  const rows = getRows();
+  const rows=getRows();
 
-  if (!validateRows(rows)) return;
+  if(!validateRows(rows))return;
 
-  const amounts = calculate();
+  const amounts=calculate();
 
-  if (amounts.total > wallet) {
-    showMessage(
-      "Insufficient demo points. Balance: " + formatPoints(wallet),
-      "error"
-    );
-
+  if(amounts.total>wallet){
+    showMessage("Insufficient demo points. Balance: "+formatPoints(wallet),"error");
     return;
   }
 
-  const confirmed = confirm(
-    "Confirm your Single entry?\n\n" +
-    "Numbers: " + rows.length +
-    "\nTotal Amount: " + formatPoints(amounts.total) +
-    " Points"
+  const confirmed=confirm(
+    "Confirm your Single entry?\n\n"+
+    "Numbers: "+rows.length+
+    "\nTotal Amount: "+formatPoints(amounts.total)+" Points"
   );
 
-  if (!confirmed) return;
+  if(!confirmed)return;
 
-  submitting = true;
+  submitting=true;
   applyControls();
 
-  const accepted = [];
+  const accepted=[];
 
-  try {
+  try{
     await loadWallet();
     await loadDrawSettings();
 
-    if (isBetLocked) {
+    if(isBetLocked){
       throw new Error("Betting has closed. Try the next draw.");
     }
 
-    if (amounts.total > wallet) {
+    if(amounts.total>wallet){
       throw new Error("Insufficient demo points.");
     }
 
-    const drawDate =
-      new Date(drawSchedule.timestamp).toISOString().slice(0, 10);
+    const drawDate=new Date(drawSchedule.timestamp).toISOString().slice(0,10);
 
-    for (const row of rows) {
-      await apiRequest("/betting", {
-        method: "POST",
-
-        body: {
-          game_name: "Single",
-          selection: row.number,
-          amount: row.amount,
-          draw_date: drawDate
+    for(const row of rows){
+      await apiRequest("/betting",{
+        method:"POST",
+        body:{
+          game_name:"Single",
+          selection:row.number,
+          amount:row.amount,
+          draw_date:drawDate
         }
       });
 
@@ -1003,56 +663,55 @@ async function submitBet() {
     await loadWallet();
 
     showMessage(
-      "Single entries submitted successfully!\n" +
-      "Accepted Entries: " + accepted.length +
-      "\nTotal Amount: " + formatPoints(amounts.total) +
-      " Points\nRemaining Points: " + formatPoints(wallet),
+      "Single entries submitted successfully!\n"+
+      "Accepted Entries: "+accepted.length+
+      "\nTotal Amount: "+formatPoints(amounts.total)+
+      " Points\nRemaining Points: "+formatPoints(wallet),
       "success"
     );
 
     resetRows();
 
-  } catch (error) {
-    console.error("Single bet error:", error);
+  }catch(error){
+    console.error("Single bet error:",error);
 
-    try {
+    try{
       await loadWallet();
-    } catch {}
-
-    if (accepted.length > 0) {
-      showMessage(
-        "Some entries were accepted before an error.\n" +
-        "Accepted Entries: " + accepted.length +
-        "\nCheck My Bets before submitting again.\n" +
-        "Error: " + error.message,
-        "error"
-      );
-    } else {
-      showMessage(error.message, "error");
+    }catch(walletError){
+      console.error("Wallet refresh error:",walletError);
     }
 
-    if (error.status === 401) {
-      authenticated = false;
+    if(accepted.length>0){
+      showMessage(
+        "Some entries were accepted before an error.\n"+
+        "Accepted Entries: "+accepted.length+
+        "\nCheck My Bets before submitting again.\n"+
+        "Error: "+error.message,
+        "error"
+      );
+    }else{
+      showMessage(error.message,"error");
+    }
+
+    if(error.status===401){
+      authenticated=false;
       redirectToLogin();
       return;
     }
 
-  } finally {
-    submitting = false;
+  }finally{
+    submitting=false;
     updateBettingStatus();
   }
 }
 
-/* ==============================
-   PAGE INITIALIZATION
-============================== */
+/* PAGE INITIALIZATION */
+async function refreshPageData(){
+  if(refreshBusy)return;
 
-async function refreshPageData() {
-  if (refreshBusy) return;
+  refreshBusy=true;
 
-  refreshBusy = true;
-
-  try {
+  try{
     await loadCurrentUser();
 
     await Promise.all([
@@ -1062,73 +721,67 @@ async function refreshPageData() {
 
     clearMessage();
 
-  } finally {
-    refreshBusy = false;
+  }finally{
+    refreshBusy=false;
   }
 }
 
-async function initialize() {
+async function initialize(){
   resetRows();
   applyControls();
 
-  try {
+  try{
     await refreshPageData();
 
-    if (!countdownTimer) {
-      countdownTimer = setInterval(updateBettingStatus, 1000);
+    if(!countdownTimer){
+      countdownTimer=setInterval(updateBettingStatus,1000);
     }
 
-  } catch (error) {
-    console.error("Single initialization error:", error);
+  }catch(error){
+    console.error("Single initialization error:",error);
 
-    settingsLoaded = false;
-    drawSchedule = null;
+    settingsLoaded=false;
+    drawSchedule=null;
 
     updateBettingStatus();
 
-    showMessage(
-      error.message || "Unable to load Single page.",
-      "error"
-    );
+    showMessage(error.message||"Unable to load Single page.","error");
 
-    if (error.status === 401) {
+    if(error.status===401){
       redirectToLogin();
     }
   }
 }
 
-/* ==============================
-   EVENTS
-============================== */
+/* EVENTS */
+addButton.addEventListener("click",()=>{
+  if(isBetLocked||submitting||!authenticated)return;
 
-addButton.addEventListener("click", () => {
-  if (isBetLocked || submitting || !authenticated) return;
+  const count=rowsContainer.querySelectorAll(".bet-row").length;
 
-  const count = rowsContainer.querySelectorAll(".bet-row").length;
-
-  if (count >= MAX_ROWS) {
-    showMessage("Maximum 50 rows allowed.", "error");
+  if(count>=MAX_ROWS){
+    showMessage("Maximum 50 rows allowed.","error");
     return;
   }
 
   createRow();
 });
 
-placeButton.addEventListener("click", submitBet);
+placeButton.addEventListener("click",submitBet);
 
-document.getElementById("backHome").addEventListener("click", () => {
-  location.href = "home.html";
+document.getElementById("backHome").addEventListener("click",()=>{
+  location.href="home.html";
 });
 
-window.addEventListener("focus", () => {
-  if (!submitting) {
-    refreshPageData().catch(console.error);
+window.addEventListener("focus",()=>{
+  if(!submitting){
+    refreshPageData().catch(error=>console.error(error));
   }
 });
 
-window.addEventListener("pageshow", () => {
-  if (!submitting) {
-    refreshPageData().catch(console.error);
+window.addEventListener("pageshow",()=>{
+  if(!submitting){
+    refreshPageData().catch(error=>console.error(error));
   }
 });
 
