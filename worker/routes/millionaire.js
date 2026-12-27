@@ -11,7 +11,8 @@ const json = (data, status = 200) =>
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
     }
   });
 
@@ -24,11 +25,23 @@ async function readBody(request) {
 }
 
 function getLimit(value) {
-  const n = Number.parseInt(value || "20", 10);
+  const n = Number(value);
 
-  return Number.isFinite(n)
-    ? Math.min(Math.max(n, 1), 100)
-    : 20;
+  if (!Number.isSafeInteger(n) || n < 1) {
+    return 20;
+  }
+
+  return Math.min(n, 100);
+}
+
+function getOffset(value) {
+  const n = Number(value);
+
+  if (!Number.isSafeInteger(n) || n < 0) {
+    return 0;
+  }
+
+  return Math.min(n, 1000000);
 }
 
 function validAmount(value) {
@@ -135,20 +148,17 @@ export async function handleMillionaireRoutes(request, env, url) {
       url.searchParams.get("limit")
     );
 
-    const offset = Math.max(
-      0,
-      Number.parseInt(
-        url.searchParams.get("offset") || "0",
-        10
-      ) || 0
+    const offset = getOffset(
+      url.searchParams.get("offset")
     );
 
     try {
-      const [user, result] = await Promise.all([
+      const [user, result, count] = await Promise.all([
         env.DB.prepare(`
           SELECT balance
           FROM users
           WHERE id = ?
+          LIMIT 1
         `).bind(userId).first(),
 
         env.DB.prepare(`
@@ -172,7 +182,13 @@ export async function handleMillionaireRoutes(request, env, url) {
           userId,
           limit,
           offset
-        ).all()
+        ).all(),
+
+        env.DB.prepare(`
+          SELECT COUNT(*) AS total
+          FROM millionaire_bets
+          WHERE user_id = ?
+        `).bind(userId).first()
       ]);
 
       if (!user) {
@@ -182,13 +198,18 @@ export async function handleMillionaireRoutes(request, env, url) {
         }, 404);
       }
 
+      const bets = result.results || [];
+      const total = Number(count?.total || 0);
+
       return json({
         success: true,
         balance: Number(user.balance || 0),
-        bets: result.results || [],
+        bets,
         pagination: {
           limit,
-          offset
+          offset,
+          total,
+          has_more: offset + bets.length < total
         }
       });
 
@@ -209,7 +230,11 @@ export async function handleMillionaireRoutes(request, env, url) {
   ) {
     const body = await readBody(request);
 
-    if (!body || typeof body !== "object") {
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
       return json({
         success: false,
         message: "Invalid request body."
@@ -241,7 +266,6 @@ export async function handleMillionaireRoutes(request, env, url) {
     }
 
     let totalAmount = 0;
-
     const cleanRows = [];
 
     for (let i = 0; i < rows.length; i++) {
@@ -280,7 +304,8 @@ export async function handleMillionaireRoutes(request, env, url) {
 
     if (
       !Number.isFinite(totalAmount) ||
-      totalAmount <= 0
+      totalAmount <= 0 ||
+      totalAmount > 50000000
     ) {
       return json({
         success: false,
@@ -297,14 +322,11 @@ export async function handleMillionaireRoutes(request, env, url) {
       /*
        * Bangladesh schedule:
        *
-       * Open:
-       * draw_at - 21 hours 45 minutes
+       * Open: 00:00
+       * Close: 21:15
+       * Draw: 21:45
        *
-       * Close:
-       * draw_at - 30 minutes
-       *
-       * SQL uses SQLite unixepoch('now'),
-       * so client-side clock changes cannot bypass it.
+       * Database time is authoritative.
        */
 
       const statements = [
@@ -358,7 +380,7 @@ export async function handleMillionaireRoutes(request, env, url) {
         );
       }
 
-      // One wallet transaction for the submission.
+      // One wallet transaction for this submission.
       statements.push(
         env.DB.prepare(`
           INSERT INTO wallet_transactions (
@@ -419,6 +441,7 @@ export async function handleMillionaireRoutes(request, env, url) {
         SELECT balance
         FROM users
         WHERE id = ?
+        LIMIT 1
       `).bind(userId).first();
 
       return json({
