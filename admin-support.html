@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,91 +46,604 @@ textarea:focus{border-color:#087acb}
 .send{min-width:82px;min-height:46px}
 .hint{font-size:11px;color:#8296a8;line-height:1.6;padding:0 13px 12px}
 .back{display:none}
+.status-pill{display:inline-block;padding:4px 7px;border-radius:20px;font-size:9px;font-weight:bold;background:#e8f8ed;color:#16834b;margin-top:5px}
+.status-pill.closed{background:#fff0f0;color:#b32626}
 footer{text-align:center;color:#8296a8;font-size:11px;padding:16px}
-@media(max-width:620px){.layout{display:block}.list-panel{margin-bottom:12px}.list{max-height:34vh}.chat{min-height:56vh}.messages{max-height:48vh}.back{display:inline-block}.layout.chat-open .list-panel{display:none}.layout:not(.chat-open) .chat-panel{display:none}.chat-head{flex-wrap:wrap}}
+@media(max-width:620px){
+ .layout{display:block}
+ .list-panel{margin-bottom:12px}
+ .list{max-height:34vh}
+ .chat{min-height:56vh}
+ .messages{max-height:48vh}
+ .back{display:inline-block}
+ .layout.chat-open .list-panel{display:none}
+ .layout:not(.chat-open) .chat-panel{display:none}
+ .chat-head{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
 <div class="app">
-<header><div class="logo">GLO <span>365</span></div><div class="admin-label">ADMIN LIVE SUPPORT</div></header>
-<div class="top"><h2>Live Support</h2><p id="adminInfo">Checking administrator access...</p></div>
+<header>
+ <div class="logo">GLO <span>365</span></div>
+ <div class="admin-label">ADMIN LIVE SUPPORT</div>
+</header>
+
+<div class="top">
+ <h2>Live Support</h2>
+ <p id="adminInfo">Checking administrator access...</p>
+</div>
+
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
 <div class="layout" id="layout">
  <section class="panel list-panel">
-  <div class="panel-head"><h3>Support Conversations</h3><button class="secondary" id="refreshButton" type="button">Refresh</button></div>
-  <div class="list" id="conversationList"><div class="empty">Loading conversations...</div></div>
+  <div class="panel-head">
+   <h3>Support Conversations</h3>
+   <button class="secondary" id="refreshButton" type="button">Refresh</button>
+  </div>
+  <div class="list" id="conversationList">
+   <div class="empty">Loading conversations...</div>
+  </div>
  </section>
+
  <section class="panel chat-panel">
   <div class="chat">
    <div class="chat-head">
-    <div class="chat-head-main"><button class="secondary back" id="backButton" type="button">← Back</button><strong id="chatTitle">Select a conversation</strong><small id="chatSubTitle">Choose a user from the conversation list.</small></div>
-    <div class="chat-actions"><button class="danger" id="closeButton" type="button" disabled>Close Chat &amp; Delete</button></div>
+    <div class="chat-head-main">
+     <button class="secondary back" id="backButton" type="button">← Back</button>
+     <strong id="chatTitle">Select a conversation</strong>
+     <small id="chatSubTitle">Choose a user from the conversation list.</small>
+     <div id="chatStatus"></div>
+    </div>
+    <div class="chat-actions">
+     <button class="danger" id="closeButton" type="button" disabled>Close Chat</button>
+    </div>
    </div>
-   <div class="messages" id="messages"><div class="empty">No conversation selected.</div></div>
-   <div class="composer"><textarea id="replyText" maxlength="5000" placeholder="Write your reply..." disabled></textarea><button class="primary send" id="sendButton" type="button" disabled>Send</button></div>
-   <div class="hint">You can reply only after the user has sent at least one message. Close Chat permanently deletes this conversation and its messages from the active database. The user can start a new conversation afterward. Maximum 5,000 characters.</div>
+
+   <div class="messages" id="messages">
+    <div class="empty">No conversation selected.</div>
+   </div>
+
+   <div class="composer">
+    <textarea id="replyText" maxlength="5000" placeholder="Write your reply..." disabled></textarea>
+    <button class="primary send" id="sendButton" type="button" disabled>Send</button>
+   </div>
+
+   <div class="hint">
+    Admin replies are saved in the GLO 365 support database.
+    Closing a chat changes its status to closed. Existing messages are preserved.
+    A closed conversation cannot receive further replies.
+   </div>
   </div>
  </section>
 </div>
+
 <footer>GLO 365 Admin · Live Support</footer>
 </div>
+
 <script>
 "use strict";
-const API_BASE="https://glo365.onrender.com/api";
+
+const API_BASE="https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY="glo365_token";
-let currentAdmin=null,conversations=[],selectedUserId=null,selectedConversation=null,refreshTimer=null,loading=false,redirecting=false,messageSignature="";
-function getToken(){try{return sessionStorage.getItem(TOKEN_KEY)||"";}catch(e){return "";}}
-function clearToken(){try{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem("glo365_user");sessionStorage.removeItem("glo365_session");}catch(e){}}
-function goToLogin(){if(redirecting)return;redirecting=true;clearToken();location.replace("login.html");}
-function showNotice(message,type="error"){const el=document.getElementById("notice");el.textContent=message;el.className="notice show "+(type==="success"?"success":"error");}
-function clearNotice(){const el=document.getElementById("notice");el.textContent="";el.className="notice";}
-function unwrap(data){if(!data||typeof data!=="object")return {};return data.data&&typeof data.data==="object"?data.data:data;}
+
+let currentAdmin=null;
+let conversations=[];
+let selectedConversation=null;
+let refreshTimer=null;
+let loadingList=false;
+let loadingMessages=false;
+let sending=false;
+let redirecting=false;
+let messageSignature="";
+let selectedRequest=0;
+
+const $=id=>document.getElementById(id);
+
+function getToken(){
+ try{return sessionStorage.getItem(TOKEN_KEY)||"";}
+ catch(e){return "";}
+}
+
+function clearToken(){
+ try{
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem("glo365_user");
+  sessionStorage.removeItem("glo365_session");
+ }catch(e){}
+}
+
+function goToLogin(){
+ if(redirecting)return;
+ redirecting=true;
+ clearToken();
+ location.replace("login.html");
+}
+
+function showNotice(message,type="error"){
+ const el=$("notice");
+ el.textContent=message;
+ el.className="notice show "+(type==="success"?"success":"error");
+}
+
+function clearNotice(){
+ $("notice").textContent="";
+ $("notice").className="notice";
+}
+
+function dateText(value){
+ if(!value)return "";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?"":date.toLocaleString();
+}
+
 async function api(path,options={}){
- const token=getToken();const headers={"Accept":"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(token?{"Authorization":"Bearer "+token}:{}),...(options.headers||{})};let response;
- try{response=await fetch(API_BASE+path,{method:options.method||"GET",headers,credentials:"include",cache:"no-store",body:options.body?JSON.stringify(options.body):undefined});}catch(e){throw new Error("Cannot connect to the server. Check your internet connection.");}
- const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(e){data={message:raw||"Invalid server response"};}
- if(response.status===401){goToLogin();const err=new Error("Session expired. Please log in again.");err.status=401;throw err;}
- if(!response.ok||data.success===false){const err=new Error(data.message||data.error||("Server request failed ("+response.status+")"));err.status=response.status;throw err;}
+ const token=getToken();
+
+ const headers={
+  "Accept":"application/json",
+  ...(options.body!==undefined?{"Content-Type":"application/json"}:{}),
+  ...(token?{"Authorization":"Bearer "+token}:{})
+ };
+
+ let response;
+
+ try{
+  response=await fetch(API_BASE+path,{
+   method:options.method||"GET",
+   headers,
+   credentials:"include",
+   cache:"no-store",
+   body:options.body!==undefined?JSON.stringify(options.body):undefined
+  });
+ }catch(e){
+  throw new Error("Cannot connect to the server. Check your internet connection.");
+ }
+
+ let data={};
+
+ try{
+  data=await response.json();
+ }catch(e){
+  throw new Error("Invalid server response.");
+ }
+
+ if(response.status===401){
+  goToLogin();
+  const error=new Error("Session expired. Please log in again.");
+  error.status=401;
+  throw error;
+ }
+
+ if(!response.ok||data.success===false){
+  const error=new Error(
+   data.message||data.error||"Server request failed ("+response.status+")."
+  );
+  error.status=response.status;
+  throw error;
+ }
+
  return data;
 }
-function dateText(value){if(!value)return "";const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString();}
+
+/* ADMIN AUTHENTICATION */
+
 async function verifyAdmin(){
- if(!getToken()){goToLogin();return false;}
- try{const data=unwrap(await api("/auth/me"));const user=data.user||data.profile||data;if(!user||String(user.role||"").toLowerCase()!=="admin"){showNotice("Admin access only.");clearToken();location.replace("login.html");return false;}currentAdmin=user;document.getElementById("adminInfo").textContent="Signed in as "+(user.username||user.full_name||"Admin")+". Manage user-initiated support conversations.";return true;}
- catch(error){if(!redirecting){document.getElementById("adminInfo").textContent="Administrator verification failed.";showNotice(error.message);}return false;}
+ if(!getToken()){
+  goToLogin();
+  return false;
+ }
+
+ try{
+  const data=await api("/auth/me");
+  const user=data.user||data.profile;
+
+  if(!user||String(user.role||"").toLowerCase()!=="admin"){
+   showNotice("Admin access only.");
+   clearToken();
+   location.replace("login.html");
+   return false;
+  }
+
+  currentAdmin=user;
+
+  $("adminInfo").textContent=
+   "Signed in as "+(user.username||user.full_name||"Admin")+
+   ". Manage user support conversations.";
+
+  return true;
+
+ }catch(error){
+  if(!redirecting){
+   $("adminInfo").textContent="Administrator verification failed.";
+   showNotice(error.message);
+  }
+  return false;
+ }
 }
+
+/* CONVERSATION LIST */
+
 function renderConversations(){
- const list=document.getElementById("conversationList");list.replaceChildren();
- if(!conversations.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No support conversations yet. Conversations appear after users send their first message.";list.appendChild(empty);return;}
- conversations.forEach(item=>{const button=document.createElement("button");button.type="button";button.className="conversation"+(String(item.user_id)===String(selectedUserId)?" active":"");const name=document.createElement("strong");name.textContent=item.username||("User #"+item.user_id);const meta=document.createElement("small");meta.textContent="Updated: "+dateText(item.updated_at||item.created_at);const preview=document.createElement("div");preview.className="preview";preview.textContent=(item.last_sender_role==="admin"?"You: ":"User: ")+(item.last_message||"No messages");button.append(name,meta,preview);button.addEventListener("click",()=>selectConversation(item));list.appendChild(button);});
+ const list=$("conversationList");
+ list.replaceChildren();
+
+ if(!conversations.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="No support conversations yet.";
+  list.appendChild(empty);
+  return;
+ }
+
+ conversations.forEach(item=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="conversation"+
+   (String(item.id)===String(selectedConversation?.id)?" active":"");
+
+  const name=document.createElement("strong");
+  name.textContent=item.username||("User #"+item.user_id);
+
+  const meta=document.createElement("small");
+  meta.textContent="Updated: "+dateText(item.updated_at||item.created_at);
+
+  const preview=document.createElement("div");
+  preview.className="preview";
+  preview.textContent=item.last_message||"No messages";
+
+  const status=document.createElement("small");
+  status.textContent="Status: "+String(item.status||"open").toUpperCase();
+
+  button.append(name,meta,preview,status);
+  button.addEventListener("click",()=>selectConversation(item));
+
+  list.appendChild(button);
+ });
 }
+
 async function loadConversations(){
- if(loading)return;loading=true;const button=document.getElementById("refreshButton");button.disabled=true;
- try{const raw=await api("/admin/support/conversations");const data=unwrap(raw);conversations=Array.isArray(data.conversations)?data.conversations:[];renderConversations();
-  if(selectedConversation){const stillExists=conversations.find(c=>String(c.id)===String(selectedConversation.id));if(stillExists){selectedConversation=stillExists;selectedUserId=stillExists.user_id;await loadMessages(false);}else{selectedUserId=null;selectedConversation=null;resetChat();}}
- }catch(error){if(error.status!==401)showNotice("Could not load support conversations: "+error.message);}finally{loading=false;button.disabled=false;}
+ if(loadingList)return;
+
+ loadingList=true;
+ $("refreshButton").disabled=true;
+
+ try{
+  const data=await api("/admin/support/conversations?limit=100");
+
+  conversations=Array.isArray(data.conversations)
+   ?data.conversations:[];
+
+  if(selectedConversation){
+   const updated=conversations.find(
+    item=>String(item.id)===String(selectedConversation.id)
+   );
+
+   if(updated){
+    selectedConversation=updated;
+   }else{
+    selectedConversation=null;
+    messageSignature="";
+    resetChat();
+   }
+  }
+
+  renderConversations();
+
+ }catch(error){
+  if(error.status!==401){
+   showNotice("Could not load conversations: "+error.message);
+  }
+ }finally{
+  loadingList=false;
+  $("refreshButton").disabled=false;
+ }
 }
-function resetChat(){document.getElementById("chatTitle").textContent="Select a conversation";document.getElementById("chatSubTitle").textContent="Choose a user from the conversation list.";const box=document.getElementById("messages");box.replaceChildren();const empty=document.createElement("div");empty.className="empty";empty.textContent="No conversation selected.";box.appendChild(empty);document.getElementById("replyText").disabled=true;document.getElementById("sendButton").disabled=true;document.getElementById("closeButton").disabled=true;document.getElementById("layout").classList.remove("chat-open");messageSignature="";}
-async function selectConversation(item){selectedConversation=item;selectedUserId=item.user_id;messageSignature="";renderConversations();document.getElementById("layout").classList.add("chat-open");await loadMessages(true);}
+
+/* CHAT RESET */
+
+function resetChat(){
+ $("chatTitle").textContent="Select a conversation";
+ $("chatSubTitle").textContent="Choose a user from the conversation list.";
+ $("chatStatus").replaceChildren();
+
+ const box=$("messages");
+ box.replaceChildren();
+
+ const empty=document.createElement("div");
+ empty.className="empty";
+ empty.textContent="No conversation selected.";
+ box.appendChild(empty);
+
+ $("replyText").disabled=true;
+ $("sendButton").disabled=true;
+ $("closeButton").disabled=true;
+
+ $("layout").classList.remove("chat-open");
+
+ messageSignature="";
+}
+
+/* SELECT CONVERSATION */
+
+async function selectConversation(item){
+ selectedConversation=item;
+ messageSignature="";
+ selectedRequest++;
+
+ $("layout").classList.add("chat-open");
+ renderConversations();
+
+ await loadMessages(true);
+}
+
+/* LOAD SELECTED CONVERSATION */
+
 async function loadMessages(showErrors=true){
- if(!selectedUserId||!selectedConversation)return;
- try{const data=unwrap(await api("/support/messages?user_id="+encodeURIComponent(selectedUserId)));const items=Array.isArray(data.messages)?data.messages:[];const signature=items.map(m=>[m.id,m.sender_role,m.message,m.created_at].join("|")).join("||");if(signature!==messageSignature){renderMessages(items);messageSignature=signature;}const name=selectedConversation.username||("User #"+selectedUserId);document.getElementById("chatTitle").textContent=name;document.getElementById("chatSubTitle").textContent=(selectedConversation.email||"Support conversation")+" · "+items.length+" message(s)";document.getElementById("replyText").disabled=false;document.getElementById("sendButton").disabled=false;document.getElementById("closeButton").disabled=false;
- }catch(error){if(showErrors&&error.status!==401)showNotice("Could not load this conversation: "+error.message);}
+ if(!selectedConversation||loadingMessages)return;
+
+ loadingMessages=true;
+ const requestNumber=selectedRequest;
+ const id=selectedConversation.id;
+
+ try{
+  const data=await api(
+   "/admin/support/conversations/"+encodeURIComponent(id)
+  );
+
+  if(requestNumber!==selectedRequest)return;
+
+  const conversation=data.conversation;
+
+  if(!conversation){
+   throw new Error("Conversation not found.");
+  }
+
+  selectedConversation=conversation;
+
+  const items=Array.isArray(data.messages)?data.messages:[];
+
+  const signature=items.map(message=>[
+   message.id,
+   message.sender_role,
+   message.message,
+   message.created_at
+  ].join("|")).join("||");
+
+  if(signature!==messageSignature){
+   renderMessages(items);
+   messageSignature=signature;
+  }
+
+  const closed=String(conversation.status).toLowerCase()==="closed";
+
+  $("chatTitle").textContent=
+   conversation.username||("User #"+conversation.user_id);
+
+  $("chatSubTitle").textContent=
+   "Conversation #"+conversation.id+
+   " · "+items.length+" message(s)";
+
+  const status=document.createElement("span");
+  status.className="status-pill"+(closed?" closed":"");
+  status.textContent=closed?"CLOSED":"OPEN";
+
+  $("chatStatus").replaceChildren(status);
+
+  $("replyText").disabled=closed;
+  $("sendButton").disabled=closed||sending;
+  $("closeButton").disabled=closed;
+
+ }catch(error){
+  if(showErrors&&error.status!==401){
+   showNotice("Could not load conversation: "+error.message);
+  }
+ }finally{
+  loadingMessages=false;
+ }
 }
-function renderMessages(items){const box=document.getElementById("messages");box.replaceChildren();if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="The conversation has no messages yet.";box.appendChild(empty);return;}items.forEach(message=>{const bubble=document.createElement("div");bubble.className="bubble "+(message.sender_role==="admin"?"admin":"user");const text=document.createElement("div");text.textContent=String(message.message??"");const time=document.createElement("small");time.textContent=(message.sender_role==="admin"?"Admin":"User")+" · "+dateText(message.created_at);bubble.append(text,time);box.appendChild(bubble);});box.scrollTop=box.scrollHeight;}
-async function sendReply(){if(!selectedUserId||!selectedConversation)return;const field=document.getElementById("replyText");const message=field.value.trim();if(!message){showNotice("Please write a message first.");return;}if(message.length>5000){showNotice("Message cannot exceed 5,000 characters.");return;}const button=document.getElementById("sendButton");button.disabled=true;
- try{await api("/support/messages",{method:"POST",body:{user_id:selectedUserId,message}});field.value="";clearNotice();await loadMessages(false);await loadConversations();showNotice("Reply sent.","success");}
- catch(error){if(error.status!==401)showNotice("Reply could not be sent: "+error.message);}finally{if(selectedConversation)button.disabled=false;field.focus();}}
-async function closeConversation(){if(!selectedConversation)return;const id=selectedConversation.id;if(!id){showNotice("Conversation ID is missing. Cannot close this chat.");return;}const confirmed=window.confirm("Close this chat and permanently delete this conversation and all its messages from the active database? This cannot be undone.");if(!confirmed)return;const button=document.getElementById("closeButton");button.disabled=true;
- try{await api("/admin/support/conversations/"+encodeURIComponent(id),{method:"DELETE"});selectedUserId=null;selectedConversation=null;messageSignature="";resetChat();clearNotice();await loadConversations();showNotice("Chat closed. Conversation and messages were deleted.","success");}
- catch(error){if(error.status!==401)showNotice("Could not close chat: "+error.message);if(selectedConversation)button.disabled=false;}}
-document.getElementById("sendButton").addEventListener("click",sendReply);
-document.getElementById("closeButton").addEventListener("click",closeConversation);
-document.getElementById("replyText").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendReply();}});
-document.getElementById("refreshButton").addEventListener("click",async()=>{clearNotice();await loadConversations();if(selectedUserId)await loadMessages(false);});
-document.getElementById("backButton").addEventListener("click",()=>document.getElementById("layout").classList.remove("chat-open"));
-(async function init(){if(!await verifyAdmin())return;await loadConversations();refreshTimer=setInterval(()=>{if(!document.hidden)loadConversations();},7000);})();
-window.addEventListener("beforeunload",()=>{if(refreshTimer)clearInterval(refreshTimer);});
+
+/* RENDER MESSAGES */
+
+function renderMessages(items){
+ const box=$("messages");
+ box.replaceChildren();
+
+ if(!items.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="The conversation has no messages yet.";
+  box.appendChild(empty);
+  return;
+ }
+
+ items.forEach(message=>{
+  const bubble=document.createElement("div");
+
+  bubble.className="bubble"+
+   (message.sender_role==="admin"?" admin":" user");
+
+  const text=document.createElement("div");
+  text.textContent=String(message.message??"");
+
+  const time=document.createElement("small");
+  time.textContent=
+   (message.sender_role==="admin"?"Admin":"User")+
+   " · "+dateText(message.created_at);
+
+  bubble.append(text,time);
+  box.appendChild(bubble);
+ });
+
+ box.scrollTop=box.scrollHeight;
+}
+
+/* SEND ADMIN REPLY */
+
+async function sendReply(){
+ if(sending||!selectedConversation)return;
+
+ const field=$("replyText");
+ const message=field.value.trim();
+
+ if(!message){
+  showNotice("Please write a message first.");
+  return;
+ }
+
+ if(message.length>5000){
+  showNotice("Message cannot exceed 5,000 characters.");
+  return;
+ }
+
+ if(String(selectedConversation.status).toLowerCase()!=="open"){
+  showNotice("This conversation is closed.");
+  return;
+ }
+
+ sending=true;
+ $("sendButton").disabled=true;
+ clearNotice();
+
+ try{
+  const id=selectedConversation.id;
+
+  await api(
+   "/admin/support/conversations/"+
+   encodeURIComponent(id)+"/messages",
+   {
+    method:"POST",
+    body:{message}
+   }
+  );
+
+  field.value="";
+  messageSignature="";
+
+  await loadMessages(false);
+  await loadConversations();
+
+  showNotice("Reply sent successfully.","success");
+
+ }catch(error){
+  if(error.status!==401){
+   showNotice("Reply could not be sent: "+error.message);
+  }
+ }finally{
+  sending=false;
+
+  const closed=
+   String(selectedConversation?.status||"").toLowerCase()==="closed";
+
+  $("sendButton").disabled=!selectedConversation||closed;
+  $("replyText").disabled=!selectedConversation||closed;
+ }
+}
+
+/* CLOSE CONVERSATION
+   Backend supports PATCH status=closed.
+   It does NOT delete messages.
+*/
+
+async function closeConversation(){
+ if(!selectedConversation)return;
+
+ const id=selectedConversation.id;
+
+ if(!id){
+  showNotice("Conversation ID is missing.");
+  return;
+ }
+
+ if(!window.confirm(
+  "Close this support conversation?\n\nExisting messages will be preserved. The user cannot send further messages in this conversation."
+  )){
+  return;
+ }
+
+ const button=$("closeButton");
+ button.disabled=true;
+
+ try{
+  await api(
+   "/admin/support/conversations/"+encodeURIComponent(id),
+   {
+    method:"PATCH",
+    body:{status:"closed"}
+   }
+  );
+
+  selectedConversation.status="closed";
+  messageSignature="";
+
+  await loadMessages(false);
+  await loadConversations();
+
+  showNotice("Support conversation closed successfully.","success");
+
+ }catch(error){
+  if(error.status!==401){
+   showNotice("Could not close conversation: "+error.message);
+  }
+
+  button.disabled=false;
+ }
+}
+
+/* EVENTS */
+
+$("sendButton").addEventListener("click",sendReply);
+
+$("closeButton").addEventListener("click",closeConversation);
+
+$("replyText").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendReply();
+ }
+});
+
+$("refreshButton").addEventListener("click",async()=>{
+ clearNotice();
+ await loadConversations();
+
+ if(selectedConversation){
+  await loadMessages(false);
+ }
+});
+
+$("backButton").addEventListener("click",()=>{
+ $("layout").classList.remove("chat-open");
+});
+
+/* AUTO REFRESH */
+
+async function refreshSupport(){
+ if(document.hidden||loadingList||sending)return;
+
+ await loadConversations();
+
+ if(selectedConversation&&!loadingMessages){
+  await loadMessages(false);
+ }
+}
+
+/* INITIALIZE */
+
+(async function init(){
+ if(!await verifyAdmin())return;
+
+ resetChat();
+
+ await loadConversations();
+
+ refreshTimer=setInterval(refreshSupport,7000);
+})();
+
+window.addEventListener("beforeunload",()=>{
+ if(refreshTimer)clearInterval(refreshTimer);
+});
 </script>
 </body>
 </html>
