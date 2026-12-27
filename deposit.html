@@ -20,7 +20,9 @@ header{height:72px;background:linear-gradient(110deg,#100a2c,#211638);color:#fff
 .methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .method{min-height:88px;border:1px solid #ddd;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:9px;cursor:pointer;position:relative;min-width:0;text-align:left}
 .method.active{border:2px solid #e54b67;background:#fff0f2}
-.method-logo{width:48px;height:48px;border-radius:50%;background:#211638;color:white;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;flex-shrink:0}
+.method-logo{width:48px;height:48px;border-radius:11px;background:#fff;border:1px solid #e9e9e9;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;padding:3px}
+.method-logo svg{width:100%;height:100%;display:block}
+.method-logo .fallback{width:100%;height:100%;border-radius:8px;background:#211638;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
 .method-info{min-width:0;flex:1}
 .method-name{font-size:12px;font-weight:800;text-align:left;overflow-wrap:anywhere}
 .method-currency{font-size:10px;color:#927e7e;margin-top:5px}
@@ -40,7 +42,8 @@ input:focus{border-color:#2196e8;box-shadow:0 0 0 3px #2196e81a}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .toast{display:none;position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#211638;color:#fff;padding:13px 18px;border-radius:10px;font-size:13px;z-index:200;max-width:90%;text-align:center;line-height:1.5;overflow-wrap:anywhere}
 .splash{position:fixed;inset:0;background:linear-gradient(140deg,#100a2c,#211638);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff}
-.splash-logo{width:100px;height:100px;border-radius:22px;background:#fff;color:#211638;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;margin-bottom:22px}
+.splash-logo{width:100px;height:100px;border-radius:22px;background:#fff;color:#211638;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;margin-bottom:22px;overflow:hidden;padding:8px}
+.splash-logo svg{width:100%;height:100%}
 .splash h2{font-size:22px;text-align:center;padding:0 15px}
 .splash p{font-size:13px;color:#ddd;margin-top:10px}
 .loader{width:42px;height:42px;border:4px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-top:25px}
@@ -51,7 +54,7 @@ input:focus{border-color:#2196e8;box-shadow:0 0 0 3px #2196e81a}
 .rate-note{font-size:11px;color:#8b7777;margin-top:9px;line-height:1.6}
 @media(max-width:360px){
  .method{gap:6px;padding:7px}
- .method-logo{width:42px;height:42px;font-size:13px}
+ .method-logo{width:42px;height:42px}
  .method-name{font-size:11px}
  .summary strong{font-size:14px}
 }
@@ -70,7 +73,6 @@ Deposit
 
 <section class="card">
 <div class="title">Deposit Method</div>
-
 <div class="methods" id="methods">
 <div class="empty">Loading payment methods...</div>
 </div>
@@ -78,24 +80,10 @@ Deposit
 
 <section class="card">
 <div class="title">Deposit Amount</div>
-
 <div class="field">
 <label for="amount">Deposit Amount</label>
-
-<input
- id="amount"
- type="number"
- min="0.01"
- step="0.01"
- placeholder="Please enter amount"
- inputmode="decimal"
- disabled
->
-
-<div class="hint" id="limitText">
-Please select a payment method first.
-</div>
-
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Please enter amount" inputmode="decimal" disabled>
+<div class="hint" id="limitText">Please select a payment method first.</div>
 <div class="rate-note" id="rateText"></div>
 </div>
 </section>
@@ -108,10 +96,7 @@ Please select a payment method first.
 <div>GET<strong id="getAmount">0.00</strong></div>
 <div>BONUS<strong>-</strong></div>
 </div>
-
-<button class="btn" id="continueBtn" disabled>
-Confirm Deposit
-</button>
+<button class="btn" id="continueBtn" disabled>Confirm Deposit</button>
 </div>
 
 </div>
@@ -128,71 +113,113 @@ Confirm Deposit
 <script>
 "use strict";
 
+const API_BASE_URL="https://glo365-api.glo365thailand.workers.dev/api";
+const TOKEN_KEY="glo365_token";
+const PENDING_KEY="glo365_pending_deposit";
+const LOGO_PAGE="diposit-logo.html";
+
+const $=id=>document.getElementById(id);
+
+let methods=[];
+let selectedMethod=null;
+let toastTimer=null;
+let loading=false;
+let paymentLogos={};
+
 /* =====================================
-   GLO 365 - CLOUDFLARE WORKER API
+   LOGO LOADER
 ===================================== */
 
-const API_BASE_URL =
- "https://glo365-api.glo365thailand.workers.dev/api";
+function normalizeLogoName(value){
+ return String(value||"")
+  .toLowerCase()
+  .replace(/&/g,"and")
+  .replace(/[^a-z0-9]/g,"");
+}
 
-const TOKEN_KEY = "glo365_token";
-const PENDING_KEY = "glo365_pending_deposit";
+async function loadPaymentLogos(){
+ try{
+  const response=await fetch(LOGO_PAGE,{cache:"no-cache"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
 
-const $ = id => document.getElementById(id);
+  const html=await response.text();
+  const doc=new DOMParser().parseFromString(html,"text/html");
 
-let methods = [];
-let selectedMethod = null;
-let toastTimer = null;
-let loading = false;
+  doc.querySelectorAll(".card[data-name]").forEach(card=>{
+   const key=normalizeLogoName(card.dataset.name);
+   const svg=card.querySelector("svg");
+   if(key&&svg)paymentLogos[key]=svg.cloneNode(true);
+  });
+
+  const aliases={
+   tetherusdt:"tether",
+   mpesa:"mpesa"
+  };
+
+  Object.entries(aliases).forEach(([key,alias])=>{
+   if(!paymentLogos[key]&&paymentLogos[alias]){
+    paymentLogos[key]=paymentLogos[alias].cloneNode(true);
+   }
+  });
+
+  return true;
+ }catch(error){
+  console.error("Payment logo loading error:",error);
+  paymentLogos={};
+  return false;
+ }
+}
+
+function createLogo(methodName){
+ const logo=document.createElement("div");
+ logo.className="method-logo";
+
+ const key=normalizeLogoName(methodName);
+ const svg=paymentLogos[key];
+
+ if(svg){
+  logo.append(svg.cloneNode(true));
+ }else{
+  const fallback=document.createElement("div");
+  fallback.className="fallback";
+  fallback.textContent=String(methodName||"PAY").trim().substring(0,3).toUpperCase();
+  logo.append(fallback);
+ }
+
+ return logo;
+}
 
 /* =====================================
    HELPERS
 ===================================== */
 
 function getToken(){
- return sessionStorage.getItem(TOKEN_KEY) || "";
+ return sessionStorage.getItem(TOKEN_KEY)||"";
 }
 
 function showToast(message){
- const el = $("toast");
- el.textContent = String(message || "Something went wrong.");
- el.style.display = "block";
-
+ const el=$("toast");
+ el.textContent=String(message||"Something went wrong.");
+ el.style.display="block";
  clearTimeout(toastTimer);
-
- toastTimer = setTimeout(()=>{
-  el.style.display = "none";
- },4500);
+ toastTimer=setTimeout(()=>{el.style.display="none"},4500);
 }
 
 function isCardMethod(value){
- const text = String(value || "").toLowerCase();
-
- return [
-  "card",
-  "credit card",
-  "debit card",
-  "visa",
-  "mastercard",
-  "amex"
- ].some(word=>text.includes(word));
+ const text=String(value||"").toLowerCase();
+ return ["card","credit card","debit card","visa","mastercard","amex"]
+  .some(word=>text.includes(word));
 }
 
 function formatNumber(value){
- return Number(value || 0).toLocaleString("en-US",{
+ return Number(value||0).toLocaleString("en-US",{
   minimumFractionDigits:2,
   maximumFractionDigits:2
  });
 }
 
-function methodInitial(method){
- const name = String(method.name || "PM").trim();
-
- return name.substring(0,3).toUpperCase();
-}
-
 function getCurrency(method){
- return String(method.currency || "BDT").toUpperCase();
+ return String(method.currency||"BDT").toUpperCase();
 }
 
 /* =====================================
@@ -200,57 +227,38 @@ function getCurrency(method){
 ===================================== */
 
 async function api(path,options={}){
- const headers = {
+ const headers={
   "Accept":"application/json",
-  ...(options.headers || {})
+  ...(options.headers||{})
  };
 
- const currentToken = getToken();
-
- if(currentToken){
-  headers.Authorization = "Bearer " + currentToken;
- }
-
- if(options.body){
-  headers["Content-Type"] = "application/json";
- }
+ const currentToken=getToken();
+ if(currentToken)headers.Authorization="Bearer "+currentToken;
+ if(options.body)headers["Content-Type"]="application/json";
 
  let response;
-
  try{
-  response = await fetch(API_BASE_URL + path,{
-   ...options,
-   headers,
-   credentials:"include",
-   cache:"no-store"
+  response=await fetch(API_BASE_URL+path,{
+   ...options,headers,credentials:"include",cache:"no-store"
   });
  }catch(error){
-  throw new Error(
-   "Server connection failed. Please check your internet connection."
-  );
+  throw new Error("Server connection failed. Please check your internet connection.");
  }
 
- let data = {};
-
+ let data={};
  try{
-  data = await response.json();
+  data=await response.json();
  }catch(error){
-  throw new Error(
-   "Server থেকে সঠিক Response পাওয়া যায়নি। HTTP " + response.status
-  );
+  throw new Error("Server থেকে সঠিক Response পাওয়া যায়নি। HTTP "+response.status);
  }
 
- if(response.status === 401){
+ if(response.status===401){
   sessionStorage.removeItem(TOKEN_KEY);
   throw new Error("Session expired. Please login again.");
  }
 
- if(!response.ok || data.success === false){
-  throw new Error(
-   data.message ||
-   data.error ||
-   "Server request failed. HTTP " + response.status
-  );
+ if(!response.ok||data.success===false){
+  throw new Error(data.message||data.error||"Server request failed. HTTP "+response.status);
  }
 
  return data;
@@ -266,9 +274,8 @@ async function verifyAccount(){
   return false;
  }
 
- const data = await api("/auth/me");
-
- if(!data.user || !data.user.id){
+ const data=await api("/auth/me");
+ if(!data.user||!data.user.id){
   throw new Error("Your account could not be verified.");
  }
 
@@ -280,32 +287,24 @@ async function verifyAccount(){
 ===================================== */
 
 async function loadMethods(){
- const box = $("methods");
+ const box=$("methods");
+ box.innerHTML='<div class="empty">Loading payment methods...</div>';
 
- box.innerHTML = '<div class="empty">Loading payment methods...</div>';
-
- const data = await api("/deposit/methods");
-
+ const data=await api("/deposit/methods");
  if(!Array.isArray(data.methods)){
   throw new Error("Payment Methods response is invalid.");
  }
 
- methods = data.methods.filter(method=>{
-  if(!method || !method.id) return false;
-
-  if(isCardMethod(method.name) || isCardMethod(method.preset)){
-   return false;
-  }
-
-  return Number(method.rate_amount) > 0 &&
-         Number(method.rate_points) > 0;
+ methods=data.methods.filter(method=>{
+  if(!method||!method.id)return false;
+  if(isCardMethod(method.name)||isCardMethod(method.preset))return false;
+  return Number(method.rate_amount)>0&&Number(method.rate_points)>0;
  });
 
  renderMethods();
 
  if(!methods.length){
-  $("limitText").textContent =
-   "এই মুহূর্তে কোনো Active Payment Method পাওয়া যায়নি।";
+  $("limitText").textContent="এই মুহূর্তে কোনো Active Payment Method পাওয়া যায়নি।";
  }
 }
 
@@ -314,52 +313,43 @@ async function loadMethods(){
 ===================================== */
 
 function renderMethods(){
- const box = $("methods");
-
+ const box=$("methods");
  box.replaceChildren();
 
  if(!methods.length){
-  const empty = document.createElement("div");
-  empty.className = "empty";
-  empty.textContent =
-   "No active payment methods available. Please contact Admin.";
-
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="No active payment methods available. Please contact Admin.";
   box.append(empty);
   return;
  }
 
  methods.forEach(method=>{
-  const button = document.createElement("button");
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="method";
 
-  button.type = "button";
-  button.className = "method";
+  const logo=createLogo(method.name);
 
-  const logo = document.createElement("div");
-  logo.className = "method-logo";
-  logo.textContent = methodInitial(method);
+  const info=document.createElement("div");
+  info.className="method-info";
 
-  const info = document.createElement("div");
-  info.className = "method-info";
+  const name=document.createElement("div");
+  name.className="method-name";
+  name.textContent=method.label||method.name;
 
-  const name = document.createElement("div");
-  name.className = "method-name";
-  name.textContent = method.label || method.name;
+  const currency=document.createElement("div");
+  currency.className="method-currency";
+  currency.textContent=getCurrency(method);
 
-  const currency = document.createElement("div");
-  currency.className = "method-currency";
-  currency.textContent = getCurrency(method);
-
-  const check = document.createElement("span");
-  check.className = "check";
-  check.textContent = "✓";
+  const check=document.createElement("span");
+  check.className="check";
+  check.textContent="✓";
 
   info.append(name,currency);
   button.append(logo,info,check);
 
-  button.addEventListener("click",()=>{
-   selectMethod(method,button);
-  });
-
+  button.addEventListener("click",()=>selectMethod(method,button));
   box.append(button);
  });
 }
@@ -369,25 +359,18 @@ function renderMethods(){
 ===================================== */
 
 function selectMethod(method,button){
- selectedMethod = method;
+ selectedMethod=method;
 
- document.querySelectorAll(".method").forEach(el=>{
-  el.classList.remove("active");
- });
-
+ document.querySelectorAll(".method").forEach(el=>el.classList.remove("active"));
  button.classList.add("active");
 
- $("amount").disabled = false;
- $("amount").value = "";
+ $("amount").disabled=false;
+ $("amount").value="";
+ $("limitText").textContent="Enter your amount in "+getCurrency(method)+".";
 
- $("limitText").textContent =
-  "Enter your amount in " + getCurrency(method) + ".";
-
- $("rateText").textContent =
-  "Rate: " +
-  formatNumber(method.rate_amount) + " " +
-  getCurrency(method) + " = " +
-  formatNumber(method.rate_points) + " Points";
+ $("rateText").textContent=
+  "Rate: "+formatNumber(method.rate_amount)+" "+getCurrency(method)+
+  " = "+formatNumber(method.rate_points)+" Points";
 
  updateSummary();
 }
@@ -399,50 +382,32 @@ function selectMethod(method,button){
 function calculatePoints(amount,method){
  if(!method)return 0;
 
- const rateAmount = Number(method.rate_amount);
- const ratePoints = Number(method.rate_points);
+ const rateAmount=Number(method.rate_amount);
+ const ratePoints=Number(method.rate_points);
 
- if(
-  !Number.isFinite(amount) ||
-  amount <= 0 ||
-  !Number.isFinite(rateAmount) ||
-  rateAmount <= 0 ||
-  !Number.isFinite(ratePoints) ||
-  ratePoints <= 0
- ){
-  return 0;
- }
+ if(!Number.isFinite(amount)||amount<=0||
+  !Number.isFinite(rateAmount)||rateAmount<=0||
+  !Number.isFinite(ratePoints)||ratePoints<=0)return 0;
 
- return Math.round(
-  (amount / rateAmount) * ratePoints * 100
- ) / 100;
+ return Math.round((amount/rateAmount)*ratePoints*100)/100;
 }
 
 function updateSummary(){
- const amount = Number($("amount").value);
+ const amount=Number($("amount").value);
 
- const validAmount =
-  Number.isFinite(amount) &&
-  amount > 0 &&
-  amount <= 100000000 &&
-  Math.round(amount * 100) === amount * 100;
+ const validAmount=Number.isFinite(amount)&&amount>0&&
+  amount<=100000000&&Math.round(amount*100)===amount*100;
 
- const points = validAmount
-  ? calculatePoints(amount,selectedMethod)
-  : 0;
+ const points=validAmount?calculatePoints(amount,selectedMethod):0;
 
- $("depositAmount").textContent =
-  selectedMethod
-   ? formatNumber(validAmount ? amount : 0) + " " + getCurrency(selectedMethod)
-   : "0.00";
+ $("depositAmount").textContent=selectedMethod
+  ?formatNumber(validAmount?amount:0)+" "+getCurrency(selectedMethod)
+  :"0.00";
 
- $("getAmount").textContent = formatNumber(points);
+ $("getAmount").textContent=formatNumber(points);
 
- $("continueBtn").disabled =
-  !selectedMethod ||
-  !validAmount ||
-  points <= 0 ||
-  loading;
+ $("continueBtn").disabled=
+  !selectedMethod||!validAmount||points<=0||loading;
 }
 
 /* =====================================
@@ -457,14 +422,10 @@ async function continueDeposit(){
   return;
  }
 
- const amount = Number($("amount").value);
+ const amount=Number($("amount").value);
 
- if(
-  !Number.isFinite(amount) ||
-  amount <= 0 ||
-  amount > 100000000 ||
-  Math.round(amount * 100) !== amount * 100
- ){
+ if(!Number.isFinite(amount)||amount<=0||amount>100000000||
+  Math.round(amount*100)!==amount*100){
   showToast("Please enter a valid deposit amount.");
   $("amount").focus();
   return;
@@ -481,17 +442,16 @@ async function continueDeposit(){
   return;
  }
 
- const points = calculatePoints(amount,selectedMethod);
-
- if(points <= 0){
+ const points=calculatePoints(amount,selectedMethod);
+ if(points<=0){
   showToast("Payment Method Point Rate is invalid.");
   return;
  }
 
- const pending = {
+ const pending={
   payment_method_id:selectedMethod.id,
   method_name:selectedMethod.name,
-  method_label:selectedMethod.label || "",
+  method_label:selectedMethod.label||"",
   amount:amount,
   currency:getCurrency(selectedMethod),
   rate_amount:Number(selectedMethod.rate_amount),
@@ -507,18 +467,15 @@ async function continueDeposit(){
   return;
  }
 
- loading = true;
+ loading=true;
  updateSummary();
 
- $("splashLogo").textContent = methodInitial(selectedMethod);
- $("splashName").textContent =
-  selectedMethod.label || selectedMethod.name;
-
+ const splashLogo=$("splashLogo");
+ splashLogo.replaceChildren(createLogo(selectedMethod.name));
+ $("splashName").textContent=selectedMethod.label||selectedMethod.name;
  $("splash").classList.remove("hidden");
 
- setTimeout(()=>{
-  location.href = "deposit-confarm.html";
- },700);
+ setTimeout(()=>{location.href="deposit-confarm.html"},700);
 }
 
 /* =====================================
@@ -526,7 +483,6 @@ async function continueDeposit(){
 ===================================== */
 
 $("amount").addEventListener("input",updateSummary);
-
 $("continueBtn").addEventListener("click",continueDeposit);
 
 /* =====================================
@@ -536,6 +492,11 @@ $("continueBtn").addEventListener("click",continueDeposit);
 async function initialize(){
  try{
   await verifyAccount();
+
+  // First load SVG logos from diposit-logo.html.
+  await loadPaymentLogos();
+
+  // Then load active methods from the existing API.
   await loadMethods();
 
  }catch(error){
@@ -543,11 +504,9 @@ async function initialize(){
 
   $("methods").replaceChildren();
 
-  const message = document.createElement("div");
-  message.className = "empty error";
-  message.textContent =
-   "Payment Methods Load Error: " + error.message;
-
+  const message=document.createElement("div");
+  message.className="empty error";
+  message.textContent="Payment Methods Load Error: "+error.message;
   $("methods").append(message);
 
   showToast(error.message);
@@ -559,7 +518,6 @@ async function initialize(){
 }
 
 initialize();
-
 </script>
 </body>
 </html>
