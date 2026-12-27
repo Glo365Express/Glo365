@@ -1,4 +1,3 @@
-
 /**
  * GLO 365
  * Authentication Routes
@@ -452,6 +451,7 @@ async function register(request, env) {
 
   /* ======================================
      INSERT USER
+     NEW USER BALANCE = 0
   ====================================== */
 
   try {
@@ -477,7 +477,7 @@ async function register(request, env) {
           ?, ?, ?, ?, ?, ?, ?,
           'user',
           'active',
-          ?, ?, ?, 0, 10000
+          ?, ?, ?, 0, 0
         )
       `).bind(
         userId,
