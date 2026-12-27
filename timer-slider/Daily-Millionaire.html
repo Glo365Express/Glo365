@@ -36,18 +36,18 @@ html,body{
   pointer-events:none;
 }
 #digit1{left:51.5%}
-#digit2{left:66.0%}
-#digit3{left:80.5%}
+#digit2{left:67.3%}
+#digit3{left:83.2%}
 .draw-number{
   position:absolute;left:76.0%;top:81.5%;width:23%;height:8.2%;
   transform:translate(-50%,-50%);z-index:5;
   display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#ffffff 0%,#f7fbff 100%);
-  border:1px solid rgba(15,45,90,.22);border-radius:999px;
+  background:transparent;
+  border:0;border-radius:0;
   color:#111111;font-weight:900;font-size:clamp(11px,3.1vw,28px);
-  line-height:1;white-space:nowrap;letter-spacing:.3px;overflow:hidden;
-  padding:0 8px;text-shadow:none;
-  box-shadow:0 2px 5px rgba(0,0,0,.22);
+  line-height:1;white-space:nowrap;letter-spacing:.3px;overflow:visible;
+  padding:0;text-shadow:0 1px 1px rgba(255,255,255,.75);
+  box-shadow:none;
   pointer-events:none;
 }
 .digit.pop{animation:numberPop .65s cubic-bezier(.2,.8,.3,1)}
@@ -72,7 +72,7 @@ html,body{
   background:rgba(0,10,45,.82);color:#fff;font-size:8px;white-space:nowrap;
 }
 @media(max-width:380px){
-  .draw-number{font-size:clamp(10px,3.2vw,16px);height:8.2%;width:23%;padding:0 5px}
+  .draw-number{font-size:clamp(10px,3.2vw,16px);height:8.2%;width:23%;padding:0}
   .digit{font-size:clamp(16px,5.2vw,25px)}
 }
 @media(prefers-reduced-motion:reduce){
