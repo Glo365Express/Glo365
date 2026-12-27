@@ -252,8 +252,8 @@ input:focus{
    <input id="drawAt" type="datetime-local">
   </div>
 
-  <button class="save-btn" id="saveButton" type="button">
-   SAVE DRAW SCHEDULE
+  <button class="save-btn" id="saveButton" type="button" disabled>
+   VERIFYING ADMIN...
   </button>
  </section>
 
@@ -281,7 +281,7 @@ input:focus{
   </div>
 
   <div class="lock-info">
-   Betting automatically closes 45 minutes before the draw.
+   Betting automatically closes 60 minutes before the draw.
   </div>
  </section>
 
@@ -303,27 +303,24 @@ input:focus{
 
 /* =========================================
    GLO 365 - DRAW TIMER SETTINGS
-   Authentication:
-   1. HttpOnly Cookie
-   2. sessionStorage fallback
-
-   Server/PostgreSQL remains the source
-   of truth for draw settings.
+   Cloudflare Workers + D1
 ========================================= */
 
-const API_BASE="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
+const API_BASE =
+ "https://glo365-api.glo365thailand.workers.dev/api";
 
-const LOCK_MINUTES=45;
-const LOCK_MS=LOCK_MINUTES*60*1000;
+const TOKEN_KEY = "glo365_token";
 
-const statusBox=document.getElementById("status");
-const saveButton=document.getElementById("saveButton");
+const LOCK_MINUTES = 60;
+const LOCK_MS = LOCK_MINUTES * 60 * 1000;
 
-let currentDraw=null;
-let timerInterval=null;
-let currentAdmin=null;
-let saving=false;
+const statusBox = document.getElementById("status");
+const saveButton = document.getElementById("saveButton");
+
+let currentDraw = null;
+let timerInterval = null;
+let currentAdmin = null;
+let saving = false;
 
 /* =========================================
    AUTHENTICATION
@@ -331,12 +328,11 @@ let saving=false;
 
 function getToken(){
  try{
-  return sessionStorage.getItem(TOKEN_KEY)||"";
+  return sessionStorage.getItem(TOKEN_KEY) || "";
  }catch(error){
-  console.warn("Session storage unavailable:",error);
+  console.warn("Session storage unavailable:", error);
   return "";
-}
-
+ }
 }
 
 function clearSession(){
@@ -345,7 +341,7 @@ function clearSession(){
   sessionStorage.removeItem("glo365_user");
   sessionStorage.removeItem("glo365_session");
  }catch(error){
-  console.warn("Session cleanup failed:",error);
+  console.warn("Session cleanup failed:", error);
  }
 }
 
@@ -359,13 +355,13 @@ function redirectToLogin(){
 ========================================= */
 
 function showStatus(message,type="info"){
- statusBox.textContent=message;
- statusBox.className="status show "+type;
+ statusBox.textContent = message;
+ statusBox.className = "status show " + type;
 }
 
 function clearStatus(){
- statusBox.textContent="";
- statusBox.className="status";
+ statusBox.textContent = "";
+ statusBox.className = "status";
 }
 
 /* =========================================
@@ -374,61 +370,59 @@ function clearStatus(){
 
 async function apiRequest(path,options={}){
 
- const token=getToken();
+ const token = getToken();
 
- const headers={
+ const headers = {
   "Accept":"application/json",
-  ...(options.body?{"Content-Type":"application/json"}:{}),
-  ...(token?{"Authorization":"Bearer "+token}:{})
+  ...(options.body ? {"Content-Type":"application/json"} : {}),
+  ...(token ? {"Authorization":"Bearer " + token} : {})
  };
 
- const response=await fetch(API_BASE+path,{
-  method:options.method||"GET",
+ const response = await fetch(API_BASE + path,{
+  method:options.method || "GET",
   headers,
   credentials:"include",
   cache:"no-store",
   body:options.body
-   ?(typeof options.body==="string"
-      ?options.body
-      :JSON.stringify(options.body))
-   :undefined
+   ? JSON.stringify(options.body)
+   : undefined
  });
 
- const raw=await response.text();
+ const raw = await response.text();
 
- let data={};
+ let data = {};
 
  try{
-  data=raw?JSON.parse(raw):{};
+  data = raw ? JSON.parse(raw) : {};
  }catch(error){
   throw new Error("Invalid server response.");
  }
 
- if(response.status===401){
+ if(response.status === 401){
   redirectToLogin();
   throw new Error("Your login session has expired. Please log in again.");
  }
 
- if(response.status===403){
+ if(response.status === 403){
   throw new Error(
-   data.message||
-   data.error||
+   data.message ||
+   data.error ||
    "Access denied. Admin permission is required."
   );
  }
 
  if(!response.ok){
   throw new Error(
-   data.message||
-   data.error||
-   "Server request failed ("+response.status+")."
+   data.message ||
+   data.error ||
+   "Server request failed (" + response.status + ")."
   );
  }
 
- if(data.success===false){
+ if(data.success === false){
   throw new Error(
-   data.message||
-   data.error||
+   data.message ||
+   data.error ||
    "Request failed."
   );
  }
@@ -441,11 +435,14 @@ async function apiRequest(path,options={}){
 ========================================= */
 
 function unwrap(data){
- if(!data||typeof data!=="object")return {};
 
- return data.data&&typeof data.data==="object"
-  ?data.data
-  :data;
+ if(!data || typeof data !== "object"){
+  return {};
+ }
+
+ return data.data && typeof data.data === "object"
+  ? data.data
+  : data;
 }
 
 /* =========================================
@@ -454,9 +451,9 @@ function unwrap(data){
 
 function formatDate(value){
 
- if(!value)return "Not configured";
+ if(!value) return "Not configured";
 
- const date=new Date(value);
+ const date = new Date(value);
 
  if(Number.isNaN(date.getTime())){
   return "Invalid date";
@@ -474,14 +471,14 @@ function formatDate(value){
 
 function formatRemaining(ms){
 
- if(!Number.isFinite(ms)||ms<=0){
+ if(!Number.isFinite(ms) || ms <= 0){
   return "00:00:00";
  }
 
- const seconds=Math.floor(ms/1000);
- const hours=Math.floor(seconds/3600);
- const minutes=Math.floor((seconds%3600)/60);
- const remaining=seconds%60;
+ const seconds = Math.floor(ms / 1000);
+ const hours = Math.floor(seconds / 3600);
+ const minutes = Math.floor((seconds % 3600) / 60);
+ const remaining = seconds % 60;
 
  return [
   String(hours).padStart(2,"0"),
@@ -492,14 +489,14 @@ function formatRemaining(ms){
 
 function toLocalDateTimeInput(value){
 
- if(!value)return "";
+ if(!value) return "";
 
- const date=new Date(value);
+ const date = new Date(value);
 
- if(Number.isNaN(date.getTime()))return "";
+ if(Number.isNaN(date.getTime())) return "";
 
- const localValue=new Date(
-  date.getTime()-date.getTimezoneOffset()*60000
+ const localValue = new Date(
+  date.getTime() - date.getTimezoneOffset() * 60000
  );
 
  return localValue.toISOString().slice(0,16);
@@ -511,24 +508,24 @@ function toLocalDateTimeInput(value){
 
 async function checkAdmin(){
 
- const response=await apiRequest("/auth/me");
- const data=unwrap(response);
+ const response = await apiRequest("/auth/me");
+ const data = unwrap(response);
 
- const user=data.user||data.profile||data;
+ const user = data.user || data.profile || data;
 
- if(!user||!user.id){
+ if(!user || !user.id){
   throw new Error("Unable to verify your account.");
  }
 
- const role=String(user.role||"").toLowerCase();
+ const role = String(user.role || "").toLowerCase();
 
- if(role!=="admin"){
+ if(role !== "admin"){
   throw new Error(
    "Access denied. Only Admin can manage draw settings."
   );
  }
 
- currentAdmin=user;
+ currentAdmin = user;
 
  return user;
 }
@@ -539,47 +536,60 @@ async function checkAdmin(){
 
 function updateDisplay(){
 
- if(!currentDraw||!currentDraw.draw_at){
+ if(!currentDraw || !currentDraw.draw_at){
 
-  document.getElementById("currentNumber").textContent="Not configured";
-  document.getElementById("currentTime").textContent="Not configured";
-  document.getElementById("currentStatus").textContent="Unavailable";
-  document.getElementById("countdown").textContent="--:--:--";
+  document.getElementById("currentNumber").textContent =
+   "Not configured";
+
+  document.getElementById("currentTime").textContent =
+   "Not configured";
+
+  document.getElementById("currentStatus").textContent =
+   "Unavailable";
+
+  document.getElementById("countdown").textContent =
+   "--:--:--";
 
   return;
  }
 
- const timestamp=new Date(currentDraw.draw_at).getTime();
+ const timestamp = new Date(currentDraw.draw_at).getTime();
 
  if(!Number.isFinite(timestamp)){
-  document.getElementById("currentStatus").textContent="Invalid schedule";
-  document.getElementById("countdown").textContent="--:--:--";
+
+  document.getElementById("currentStatus").textContent =
+   "Invalid schedule";
+
+  document.getElementById("countdown").textContent =
+   "--:--:--";
+
   return;
  }
 
- const remaining=timestamp-Date.now();
- const locked=remaining<=LOCK_MS;
+ const remaining = timestamp - Date.now();
+ const locked = remaining <= LOCK_MS;
 
- document.getElementById("currentNumber").textContent=
-  currentDraw.draw_number||"Not set";
+ document.getElementById("currentNumber").textContent =
+  currentDraw.draw_number || "Not set";
 
- document.getElementById("currentTime").textContent=
+ document.getElementById("currentTime").textContent =
   formatDate(currentDraw.draw_at);
 
- const statusElement=document.getElementById("currentStatus");
+ const statusElement =
+  document.getElementById("currentStatus");
 
- statusElement.textContent=locked
-  ?"BETTING CLOSED"
-  :"BETTING OPEN";
+ statusElement.textContent = locked
+  ? "BETTING CLOSED"
+  : "BETTING OPEN";
 
- statusElement.style.color=locked
-  ?"var(--red)"
-  :"var(--green)";
+ statusElement.style.color = locked
+  ? "var(--red)"
+  : "var(--green)";
 
- document.getElementById("countdown").textContent=
-  remaining<=0
-   ?"DRAW TIME REACHED"
-   :formatRemaining(remaining);
+ document.getElementById("countdown").textContent =
+  remaining <= 0
+   ? "DRAW TIME REACHED"
+   : formatRemaining(remaining);
 }
 
 /* =========================================
@@ -590,51 +600,27 @@ async function loadSettings(){
 
  clearStatus();
 
- try{
+ const response = await apiRequest("/admin/draw-settings");
 
-  const response=await apiRequest("/admin/draw-settings");
-  const data=unwrap(response);
+ const data = unwrap(response);
 
-  currentDraw=
-   data.drawSettings||
-   data.draw_settings||
-   data.settings||
-   null;
+ // Worker API returns { success:true, settings:{...} }
+ currentDraw = data.settings || null;
 
-  if(currentDraw){
+ if(currentDraw){
 
-   document.getElementById("drawNumber").value=
-    currentDraw.draw_number||
-    currentDraw.drawNumber||
-    "";
+  document.getElementById("drawNumber").value =
+   currentDraw.draw_number || "";
 
-   const drawAt=
-    currentDraw.draw_at||
-    currentDraw.drawAt||
-    currentDraw.draw_time||
-    currentDraw.drawTime;
+  document.getElementById("drawAt").value =
+   toLocalDateTimeInput(currentDraw.draw_at);
+ }else{
 
-   if(drawAt){
-    document.getElementById("drawAt").value=
-     toLocalDateTimeInput(drawAt);
-   }
-
-   if(!currentDraw.draw_at&&drawAt){
-    currentDraw.draw_at=drawAt;
-   }
-
-   if(!currentDraw.draw_number&&currentDraw.drawNumber){
-    currentDraw.draw_number=currentDraw.drawNumber;
-   }
-  }
-
-  updateDisplay();
-
- }catch(error){
-
-  showStatus(error.message,"error");
-  throw error;
+  document.getElementById("drawNumber").value = "";
+  document.getElementById("drawAt").value = "";
  }
+
+ updateDisplay();
 }
 
 /* =========================================
@@ -643,14 +629,14 @@ async function loadSettings(){
 
 async function saveSettings(){
 
- if(saving)return;
+ if(saving) return;
 
  clearStatus();
 
- const drawNumber=
+ const drawNumber =
   document.getElementById("drawNumber").value.trim();
 
- const drawAt=
+ const drawAt =
   document.getElementById("drawAt").value;
 
  if(!drawNumber){
@@ -663,36 +649,36 @@ async function saveSettings(){
   return;
  }
 
- const localDate=new Date(drawAt);
+ const localDate = new Date(drawAt);
 
  if(Number.isNaN(localDate.getTime())){
   showStatus("Invalid Draw Date or Time.","error");
   return;
  }
 
- if(localDate.getTime()<=Date.now()){
+ if(localDate.getTime() <= Date.now()){
   showStatus("Draw Date and Time must be in the future.","error");
   return;
  }
 
- const isoDate=localDate.toISOString();
+ const isoDate = localDate.toISOString();
 
- const confirmed=confirm(
-  "Save this Draw Schedule?\n\n"+
-  "Draw Number: "+drawNumber+
-  "\nDraw Time: "+formatDate(isoDate)+
-  "\n\nBetting will close 45 minutes before the draw."
+ const confirmed = confirm(
+  "Save this Draw Schedule?\n\n" +
+  "Draw Number: " + drawNumber +
+  "\nDraw Time: " + formatDate(isoDate) +
+  "\n\nBetting will close 60 minutes before the draw."
  );
 
- if(!confirmed)return;
+ if(!confirmed) return;
 
- saving=true;
- saveButton.disabled=true;
- saveButton.textContent="SAVING...";
+ saving = true;
+ saveButton.disabled = true;
+ saveButton.textContent = "SAVING...";
 
  try{
 
-  const response=await apiRequest("/admin/draw-settings",{
+  const response = await apiRequest("/admin/draw-settings",{
    method:"PUT",
    body:{
     draw_number:drawNumber,
@@ -700,29 +686,17 @@ async function saveSettings(){
    }
   });
 
-  const data=unwrap(response);
+  const data = unwrap(response);
 
-  currentDraw=
-   data.drawSettings||
-   data.draw_settings||
-   data.settings||
-   {
-    draw_number:drawNumber,
-    draw_at:isoDate
-   };
-
-  if(!currentDraw.draw_at){
-   currentDraw.draw_at=isoDate;
-  }
-
-  if(!currentDraw.draw_number){
-   currentDraw.draw_number=drawNumber;
-  }
+  currentDraw = data.settings || {
+   draw_number:drawNumber,
+   draw_at:isoDate
+  };
 
   updateDisplay();
 
   showStatus(
-   data.message||"Draw Schedule saved successfully.",
+   data.message || "Draw Schedule saved successfully.",
    "success"
   );
 
@@ -732,9 +706,9 @@ async function saveSettings(){
 
  }finally{
 
-  saving=false;
-  saveButton.disabled=false;
-  saveButton.textContent="SAVE DRAW SCHEDULE";
+  saving = false;
+  saveButton.disabled = false;
+  saveButton.textContent = "SAVE DRAW SCHEDULE";
  }
 }
 
@@ -744,16 +718,11 @@ async function saveSettings(){
 
 async function initialize(){
 
- saveButton.disabled=true;
- saveButton.textContent="VERIFYING ADMIN...";
+ saveButton.disabled = true;
+ saveButton.textContent = "VERIFYING ADMIN...";
 
  try{
 
-  /*
-   * No localStorage token requirement.
-   * Cookie or sessionStorage token can
-   * authenticate /auth/me.
-   */
   await checkAdmin();
 
   await loadSettings();
@@ -762,10 +731,10 @@ async function initialize(){
    clearInterval(timerInterval);
   }
 
-  timerInterval=setInterval(updateDisplay,1000);
+  timerInterval = setInterval(updateDisplay,1000);
 
-  saveButton.disabled=false;
-  saveButton.textContent="SAVE DRAW SCHEDULE";
+  saveButton.disabled = false;
+  saveButton.textContent = "SAVE DRAW SCHEDULE";
 
  }catch(error){
 
@@ -773,8 +742,8 @@ async function initialize(){
 
   showStatus(error.message,"error");
 
-  saveButton.disabled=true;
-  saveButton.textContent="ADMIN ACCESS REQUIRED";
+  saveButton.disabled = true;
+  saveButton.textContent = "ADMIN ACCESS REQUIRED";
  }
 }
 
@@ -785,22 +754,26 @@ async function initialize(){
 saveButton.addEventListener("click",saveSettings);
 
 window.addEventListener("focus",async()=>{
- if(currentAdmin&&!saving){
+
+ if(currentAdmin && !saving){
+
   try{
    await loadSettings();
   }catch(error){
-   console.warn(error);
+   console.warn("Unable to refresh draw settings:",error);
   }
  }
 });
 
 window.addEventListener("pageshow",()=>{
- if(currentAdmin&&!saving){
+
+ if(currentAdmin && !saving){
   updateDisplay();
  }
 });
 
 window.addEventListener("beforeunload",()=>{
+
  if(timerInterval){
   clearInterval(timerInterval);
  }
