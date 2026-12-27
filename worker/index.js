@@ -13,6 +13,7 @@ import { handleWithdrawalRoutes } from "./routes/withdrawal.js";
 import { handleBettingRoutes } from "./routes/betting.js";
 import { handleResultsRoutes } from "./routes/results.js";
 import { handleMillionaireRoutes } from "./routes/millionaire.js";
+import { handleMillionaireAdminRoutes } from "./routes/millionaire-admin.js";
 import { handleAdminRoutes } from "./routes/admin.js";
 import { handleAdminWithdrawalRoutes } from "./routes/admin-withdrawals.js";
 import { handleDrawSettingsRoutes } from "./routes/draw-settings.js";
@@ -459,6 +460,18 @@ async function handleApi(request, env, url) {
   ====================================== */
 
   result = await handleResultsRoutes(request, env, url);
+  if (result !== null) return result;
+
+  /* ======================================
+     MILLIONAIRE ADMIN
+  ====================================== */
+
+  result = await handleMillionaireAdminRoutes(
+    request,
+    env,
+    url
+  );
+
   if (result !== null) return result;
 
   /* ======================================
