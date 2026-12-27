@@ -2,6 +2,13 @@
 import { authenticate } from "../middleware/auth.js";
 import { requireAdminPermission } from "../middleware/permissions.js";
 
+import {
+  ensureMillionaireDraws,
+  getMillionaireSchedule
+} from "../utils/millionaire-schedule.js";
+
+const BASE_PATH = "/api/admin/daily-millionaire";
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -21,13 +28,15 @@ async function readBody(request) {
   }
 }
 
-export async function handleMillionaireAdminRoutes(request, env, url) {
+export async function handleMillionaireAdminRoutes(
+  request,
+  env,
+  url
+) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
-  const basePath = "/api/admin/daily-millionaire";
-
-  if (!path.startsWith(basePath)) {
+  if (!path.startsWith(BASE_PATH)) {
     return null;
   }
 
@@ -39,14 +48,28 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
   }
 
   if (
-    path !== `${basePath}/draws` &&
-    path !== `${basePath}/results`
+    path !== `${BASE_PATH}/draws` &&
+    path !== `${BASE_PATH}/results`
   ) {
     return json({
       success: false,
       message: "Millionaire Admin endpoint not found."
     }, 404);
   }
+
+  if (
+    (path === `${BASE_PATH}/draws` && method !== "GET") ||
+    (path === `${BASE_PATH}/results` && method !== "POST")
+  ) {
+    return json({
+      success: false,
+      message: "Method not allowed."
+    }, 405);
+  }
+
+  /* =========================================
+     ADMIN AUTHENTICATION
+  ========================================= */
 
   const auth = await authenticate(request, env);
 
@@ -69,12 +92,16 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
   const adminId = String(auth.user.id);
 
   /* =========================================
-     GET DRAW RECORDS
+     GET DRAWS
      GET /api/admin/daily-millionaire/draws
+
+     Automatically creates upcoming draws.
   ========================================= */
 
-  if (path === `${basePath}/draws` && method === "GET") {
+  if (path === `${BASE_PATH}/draws`) {
     try {
+      const schedule = await ensureMillionaireDraws(env);
+
       const result = await env.DB.prepare(`
         SELECT
           d.id,
@@ -113,41 +140,44 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
           ) AS loss_entries
 
         FROM millionaire_draws d
-        ORDER BY d.draw_at DESC
+        ORDER BY d.draw_at ASC
         LIMIT 100
       `).all();
 
-      const now = Date.now();
-
       const draws = (result.results || []).map(draw => {
-        const drawTime = new Date(draw.draw_at).getTime();
-        const closeTime = drawTime - 3600000;
+        const timing = getMillionaireSchedule(draw);
 
         return {
           ...draw,
           id: Number(draw.id),
+
           total_entries: Number(draw.total_entries || 0),
           pending_entries: Number(draw.pending_entries || 0),
           win_entries: Number(draw.win_entries || 0),
           loss_entries: Number(draw.loss_entries || 0),
-          betting_locked:
-            draw.result !== null ||
-            !Number.isFinite(drawTime) ||
-            now >= closeTime
+
+          betting_locked: timing.betting_locked,
+          betting_status: timing.betting_status,
+          betting_closes_at: timing.betting_closes_at
         };
       });
 
       return json({
         success: true,
+        message: "Millionaire draws loaded successfully.",
+        schedule,
         draws
       });
 
     } catch (error) {
-      console.error("Millionaire Admin draws error:", error);
+      console.error(
+        "Millionaire Admin draws error:",
+        error
+      );
 
       return json({
         success: false,
-        message: "Unable to load Millionaire draw records."
+        message: "Unable to generate or load Millionaire draws."
       }, 500);
     }
   }
@@ -162,14 +192,18 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
        "result": "123"
      }
 
-     Published result cannot be edited.
-     Wallet balances are not changed.
+     No edit endpoint.
+     No wallet changes.
   ========================================= */
 
-  if (path === `${basePath}/results` && method === "POST") {
+  if (path === `${BASE_PATH}/results`) {
     const body = await readBody(request);
 
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
       return json({
         success: false,
         message: "Invalid request body."
@@ -179,7 +213,10 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
     const drawId = Number(body.draw_id);
     const winningNumber = String(body.result ?? "").trim();
 
-    if (!Number.isSafeInteger(drawId) || drawId <= 0) {
+    if (
+      !Number.isSafeInteger(drawId) ||
+      drawId <= 0
+    ) {
       return json({
         success: false,
         message: "Please select a valid draw."
@@ -189,7 +226,7 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
     if (!/^\d{3}$/.test(winningNumber)) {
       return json({
         success: false,
-        message: "Result must contain exactly three digits from 000 to 999."
+        message: "Result must contain exactly three digits."
       }, 400);
     }
 
@@ -217,18 +254,20 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
       if (draw.result !== null) {
         return json({
           success: false,
-          message: "This draw result has already been published. Editing is not allowed."
+          message: "This result has already been published. Editing is not allowed."
         }, 409);
       }
 
       /*
-       * The unique publication timestamp is used as an operation marker.
-       * The second SQL statement can settle entries only if this request
-       * successfully published this exact draw.
+       * Generate a publication marker.
+       * The settlement statement can only run
+       * when this request publishes the draw.
        */
+
       const publishedAt = new Date().toISOString();
 
-      const statements = [
+      const results = await env.DB.batch([
+
         env.DB.prepare(`
           UPDATE millionaire_draws
           SET
@@ -267,9 +306,7 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
           winningNumber,
           publishedAt
         )
-      ];
-
-      const results = await env.DB.batch(statements);
+      ]);
 
       const publishedChanges = Number(
         results?.[0]?.meta?.changes || 0
@@ -278,7 +315,7 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
       if (publishedChanges !== 1) {
         return json({
           success: false,
-          message: "This draw was already published or could not be updated."
+          message: "Draw was already published or could not be updated."
         }, 409);
       }
 
@@ -309,6 +346,7 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
       return json({
         success: true,
         message: "Daily Millionaire result published successfully.",
+
         draw: {
           id: drawId,
           draw_date: draw.draw_date,
@@ -317,6 +355,7 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
           result: winningNumber,
           published_at: publishedAt
         },
+
         settlement: {
           settled_entries: settledEntries,
           total_entries: Number(counts?.total_entries || 0),
@@ -324,11 +363,15 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
           losses: Number(counts?.losses || 0),
           pending: Number(counts?.pending || 0)
         },
+
         wallet_changed: false
       });
 
     } catch (error) {
-      console.error("Millionaire Admin publish error:", error);
+      console.error(
+        "Millionaire Admin publish error:",
+        error
+      );
 
       return json({
         success: false,
@@ -339,6 +382,6 @@ export async function handleMillionaireAdminRoutes(request, env, url) {
 
   return json({
     success: false,
-    message: "Method not allowed."
-  }, 405);
+    message: "Millionaire Admin endpoint not found."
+  }, 404);
 }
