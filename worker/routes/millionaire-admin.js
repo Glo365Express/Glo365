@@ -67,10 +67,7 @@ export async function handleMillionaireAdminRoutes(
     }, 405);
   }
 
-  /* =========================================
-     ADMIN AUTHENTICATION
-  ========================================= */
-
+  // ADMIN AUTHENTICATION
   const auth = await authenticate(request, env);
 
   if (!auth?.user) {
@@ -91,13 +88,7 @@ export async function handleMillionaireAdminRoutes(
 
   const adminId = String(auth.user.id);
 
-  /* =========================================
-     GET DRAWS
-     GET /api/admin/daily-millionaire/draws
-
-     Automatically creates upcoming draws.
-  ========================================= */
-
+  // GET /api/admin/daily-millionaire/draws
   if (path === `${BASE_PATH}/draws`) {
     try {
       const schedule = await ensureMillionaireDraws(env);
@@ -144,28 +135,54 @@ export async function handleMillionaireAdminRoutes(
         LIMIT 100
       `).all();
 
+      const now = Date.now();
+
       const draws = (result.results || []).map(draw => {
-        const timing = getMillionaireSchedule(draw);
+        const timing = getMillionaireSchedule(
+          draw,
+          now
+        );
 
         return {
           ...draw,
+
           id: Number(draw.id),
 
-          total_entries: Number(draw.total_entries || 0),
-          pending_entries: Number(draw.pending_entries || 0),
-          win_entries: Number(draw.win_entries || 0),
-          loss_entries: Number(draw.loss_entries || 0),
+          total_entries: Number(
+            draw.total_entries || 0
+          ),
+
+          pending_entries: Number(
+            draw.pending_entries || 0
+          ),
+
+          win_entries: Number(
+            draw.win_entries || 0
+          ),
+
+          loss_entries: Number(
+            draw.loss_entries || 0
+          ),
 
           betting_locked: timing.betting_locked,
           betting_status: timing.betting_status,
-          betting_closes_at: timing.betting_closes_at
+          betting_opens_at: timing.betting_opens_at || null,
+          betting_closes_at: timing.betting_closes_at || null
         };
       });
 
       return json({
         success: true,
         message: "Millionaire draws loaded successfully.",
-        schedule,
+
+        schedule: {
+          ...schedule,
+          timezone: "Asia/Dhaka",
+          draw_time: "21:45",
+          betting_open: "00:00",
+          betting_close: "21:15"
+        },
+
         draws
       });
 
@@ -182,20 +199,8 @@ export async function handleMillionaireAdminRoutes(
     }
   }
 
-  /* =========================================
-     PUBLISH RESULT
-     POST /api/admin/daily-millionaire/results
-
-     Body:
-     {
-       "draw_id": 1,
-       "result": "123"
-     }
-
-     No edit endpoint.
-     No wallet changes.
-  ========================================= */
-
+  // POST /api/admin/daily-millionaire/results
+  // Publishes a result once. Editing is not supported.
   if (path === `${BASE_PATH}/results`) {
     const body = await readBody(request);
 
@@ -211,7 +216,9 @@ export async function handleMillionaireAdminRoutes(
     }
 
     const drawId = Number(body.draw_id);
-    const winningNumber = String(body.result ?? "").trim();
+    const winningNumber = String(
+      body.result ?? ""
+    ).trim();
 
     if (
       !Number.isSafeInteger(drawId) ||
@@ -258,16 +265,11 @@ export async function handleMillionaireAdminRoutes(
         }, 409);
       }
 
-      /*
-       * Generate a publication marker.
-       * The settlement statement can only run
-       * when this request publishes the draw.
-       */
-
       const publishedAt = new Date().toISOString();
 
       const results = await env.DB.batch([
 
+        // Publish result once.
         env.DB.prepare(`
           UPDATE millionaire_draws
           SET
@@ -284,6 +286,7 @@ export async function handleMillionaireAdminRoutes(
           drawId
         ),
 
+        // Settle pending entries only for this publication.
         env.DB.prepare(`
           UPDATE millionaire_bets
           SET status = CASE
@@ -358,7 +361,9 @@ export async function handleMillionaireAdminRoutes(
 
         settlement: {
           settled_entries: settledEntries,
-          total_entries: Number(counts?.total_entries || 0),
+          total_entries: Number(
+            counts?.total_entries || 0
+          ),
           wins: Number(counts?.wins || 0),
           losses: Number(counts?.losses || 0),
           pending: Number(counts?.pending || 0)
