@@ -1,13 +1,19 @@
-
 /**
  * GLO 365 - Thai Results API
  * Cloudflare Workers + D1
  *
- * Supports:
- * - Independent Near First and Adjacent First prizes
- * - Independent publish/unpublish for every prize
- * - Safe draft updates (all publication flags reset on save)
- * - Public API hides unpublished prize values
+ * Result publication and automatic bet settlement.
+ *
+ * Settlement:
+ * - 6UP: Each 6-digit prize publishes independently.
+ *         Winning bets become WIN immediately.
+ *         Remaining bets become LOSS only after all
+ *         seven 6-digit prize categories are published.
+ * - 3UP: Settled when upThree is published.
+ * - Single: Any digit appearing in upThree is WIN.
+ * - 2D: Settled when lastTwo is published.
+ *
+ * Published results are immutable.
  */
 
 import { authenticate } from "../middleware/auth.js";
@@ -23,6 +29,16 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 const MAX_LIMIT = 100;
+
+const SIX_UP_PRIZES = [
+  "firstPrize",
+  "nearFirst",
+  "adjacentFirst",
+  "secondPrize",
+  "thirdPrize",
+  "fourthPrize",
+  "fifthPrize"
+];
 
 const PRIZES = {
   firstPrize: {
@@ -148,22 +164,6 @@ const COLUMNS = `
   fourth_prize_published,
   fifth_prize_published,
   published_at, updated_at, updated_by
-`;
-
-const RESET_PUBLICATION = `
-  first_prize_published = 0,
-  near_first_published = 0,
-  adjacent_first_published = 0,
-  first_three_published = 0,
-  last_three_published = 0,
-  last_two_published = 0,
-  up_three_published = 0,
-  triple_prize_published = 0,
-  special_prize_published = 0,
-  second_prize_published = 0,
-  third_prize_published = 0,
-  fourth_prize_published = 0,
-  fifth_prize_published = 0
 `;
 
 function limitOf(value, fallback = 100) {
@@ -648,7 +648,373 @@ async function getByDate(env, date) {
   });
 }
 
-async function saveResult(request, env, auth, id = null) {
+/* =====================================================
+   SETTLEMENT HELPERS
+===================================================== */
+
+function digitSignature(value) {
+  return String(value).split("").sort().join("");
+}
+
+function matchesNumber(row, resultNumbers, digits) {
+  const number = String(row.number ?? "").trim();
+
+  if (!new RegExp("^\\d{" + digits + "}$").test(number)) {
+    return false;
+  }
+
+  const straight = Number(row.straight ?? 0) > 0;
+  const rumble = Number(row.rumble ?? 0) > 0;
+
+  return resultNumbers.some(result => {
+    const target = String(result).trim();
+
+    if (number === target && straight) {
+      return true;
+    }
+
+    if (
+      rumble &&
+      digitSignature(number) === digitSignature(target)
+    ) {
+      return true;
+    }
+
+    return false;
+  });
+}
+
+async function settleThreeUp(env, drawDate, resultNumbers) {
+  const bets = await env.DB.prepare(`
+    SELECT id, rows_json
+    FROM demo_3up_bets
+    WHERE draw_date = ?
+      AND status = 'pending'
+  `).bind(drawDate).all();
+
+  const statements = [];
+
+  for (const bet of bets.results || []) {
+    const rows = safeArray(bet.rows_json);
+
+    const won = rows.some(row =>
+      matchesNumber(row, resultNumbers, 3)
+    );
+
+    if (won) {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE demo_3up_bets
+          SET status = 'win'
+          WHERE id = ?
+            AND status = 'pending'
+        `).bind(bet.id)
+      );
+    }
+  }
+
+  if (statements.length) {
+    await env.DB.batch(statements);
+  }
+
+  // 3UP has one relevant result category.
+  await env.DB.prepare(`
+    UPDATE demo_3up_bets
+    SET status = 'loss'
+    WHERE draw_date = ?
+      AND status = 'pending'
+  `).bind(drawDate).run();
+
+  return {
+    checked: (bets.results || []).length,
+    winners: statements.length
+  };
+}
+
+async function settleSingle(env, drawDate, resultNumbers) {
+  const winningDigits = new Set();
+
+  for (const number of resultNumbers) {
+    for (const digit of String(number)) {
+      winningDigits.add(digit);
+    }
+  }
+
+  const digits = [...winningDigits];
+
+  const bets = await env.DB.prepare(`
+    SELECT id, selection
+    FROM demo_bets
+    WHERE draw_date = ?
+      AND game_name = 'Single'
+      AND status = 'pending'
+  `).bind(drawDate).all();
+
+  const statements = [];
+
+  for (const bet of bets.results || []) {
+    const selection = String(bet.selection ?? "").trim();
+
+    if (digits.has(selection)) {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE demo_bets
+          SET status = 'win',
+              result_id = (
+                SELECT id FROM draw_results
+                WHERE draw_date = ?
+                LIMIT 1
+              )
+          WHERE id = ?
+            AND status = 'pending'
+        `).bind(drawDate, bet.id)
+      );
+    }
+  }
+
+  if (statements.length) {
+    await env.DB.batch(statements);
+  }
+
+  await env.DB.prepare(`
+    UPDATE demo_bets
+    SET status = 'loss',
+        result_id = (
+          SELECT id FROM draw_results
+          WHERE draw_date = ?
+          LIMIT 1
+        )
+    WHERE draw_date = ?
+      AND game_name = 'Single'
+      AND status = 'pending'
+  `).bind(drawDate, drawDate).run();
+
+  return {
+    checked: (bets.results || []).length,
+    winners: statements.length
+  };
+}
+
+function parseTwoDigitSelections(selection) {
+  const text = String(selection ?? "").trim();
+
+  // Supports numeric values stored by older clients.
+  // Also supports comma-separated numbers.
+  return text
+    .split(/[,\s]+/)
+    .map(value => value.trim())
+    .filter(value => /^\d{2}$/.test(value));
+}
+
+async function settleTwoD(env, drawDate, resultNumber) {
+  const bets = await env.DB.prepare(`
+    SELECT id, selection
+    FROM demo_bets
+    WHERE draw_date = ?
+      AND game_name = '2D'
+      AND status = 'pending'
+  `).bind(drawDate).all();
+
+  const statements = [];
+
+  for (const bet of bets.results || []) {
+    const selections = parseTwoDigitSelections(bet.selection);
+
+    if (selections.includes(String(resultNumber))) {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE demo_bets
+          SET status = 'win',
+              result_id = (
+                SELECT id FROM draw_results
+                WHERE draw_date = ?
+                LIMIT 1
+              )
+          WHERE id = ?
+            AND status = 'pending'
+        `).bind(drawDate, bet.id)
+      );
+    }
+  }
+
+  if (statements.length) {
+    await env.DB.batch(statements);
+  }
+
+  await env.DB.prepare(`
+    UPDATE demo_bets
+    SET status = 'loss',
+        result_id = (
+          SELECT id FROM draw_results
+          WHERE draw_date = ?
+          LIMIT 1
+        )
+    WHERE draw_date = ?
+      AND game_name = '2D'
+      AND status = 'pending'
+  `).bind(drawDate, drawDate).run();
+
+  return {
+    checked: (bets.results || []).length,
+    winners: statements.length
+  };
+}
+
+async function settleSixUpCategory(env, drawDate, resultNumbers) {
+  const bets = await env.DB.prepare(`
+    SELECT id, rows_json
+    FROM demo_6up_bets
+    WHERE draw_date = ?
+      AND status = 'pending'
+  `).bind(drawDate).all();
+
+  const statements = [];
+
+  for (const bet of bets.results || []) {
+    const rows = safeArray(bet.rows_json);
+
+    const won = rows.some(row =>
+      matchesNumber(row, resultNumbers, 6)
+    );
+
+    if (won) {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE demo_6up_bets
+          SET status = 'win'
+          WHERE id = ?
+            AND status = 'pending'
+        `).bind(bet.id)
+      );
+    }
+  }
+
+  if (statements.length) {
+    await env.DB.batch(statements);
+  }
+
+  return {
+    checked: (bets.results || []).length,
+    winners: statements.length
+  };
+}
+
+async function settleSixUpLossesIfComplete(env, drawDate) {
+  const row = await env.DB.prepare(`
+    SELECT
+      first_prize_published,
+      near_first_published,
+      adjacent_first_published,
+      second_prize_published,
+      third_prize_published,
+      fourth_prize_published,
+      fifth_prize_published
+    FROM draw_results
+    WHERE draw_date = ?
+    LIMIT 1
+  `).bind(drawDate).first();
+
+  if (!row) return false;
+
+  const allPublished = [
+    row.first_prize_published,
+    row.near_first_published,
+    row.adjacent_first_published,
+    row.second_prize_published,
+    row.third_prize_published,
+    row.fourth_prize_published,
+    row.fifth_prize_published
+  ].every(value => Number(value) === 1);
+
+  if (!allPublished) return false;
+
+  await env.DB.prepare(`
+    UPDATE demo_6up_bets
+    SET status = 'loss'
+    WHERE draw_date = ?
+      AND status = 'pending'
+  `).bind(drawDate).run();
+
+  return true;
+}
+
+async function settlePublishedPrize(env, drawDate, prizeKey) {
+  const row = await env.DB.prepare(`
+    SELECT ${COLUMNS}
+    FROM draw_results
+    WHERE draw_date = ?
+    LIMIT 1
+  `).bind(drawDate).first();
+
+  if (!row) {
+    throw new Error("Published result row could not be loaded.");
+  }
+
+  const prize = PRIZES[prizeKey];
+
+  if (!prize) {
+    throw new Error("Unknown prize category.");
+  }
+
+  const resultNumbers = prize.type === "list"
+    ? safeArray(row[prize.column])
+    : [String(row[prize.column] ?? "").trim()].filter(Boolean);
+
+  if (prizeKey === "upThree") {
+    const threeUp = await settleThreeUp(
+      env,
+      drawDate,
+      resultNumbers
+    );
+
+    const single = await settleSingle(
+      env,
+      drawDate,
+      resultNumbers
+    );
+
+    return {
+      threeUp,
+      single
+    };
+  }
+
+  if (prizeKey === "lastTwo") {
+    return {
+      twoD: await settleTwoD(
+        env,
+        drawDate,
+        String(row.last_two ?? "").trim()
+      )
+    };
+  }
+
+  if (SIX_UP_PRIZES.includes(prizeKey)) {
+    const sixUp = await settleSixUpCategory(
+      env,
+      drawDate,
+      resultNumbers
+    );
+
+    const completed = await settleSixUpLossesIfComplete(
+      env,
+      drawDate
+    );
+
+    return {
+      sixUp,
+      allSixUpCategoriesPublished: completed
+    };
+  }
+
+  return {};
+}
+
+/* =====================================================
+   SAVE RESULT AS DRAFT
+===================================================== */
+
+async function saveResult(request, env, auth) {
   const body = await readBody(request);
 
   if (!body) {
@@ -672,89 +1038,41 @@ async function saveResult(request, env, auth, id = null) {
   const values = payloadValues(p, String(auth.user.id));
 
   try {
-    if (id !== null) {
-      const existing = await env.DB.prepare(`
-        SELECT id
-        FROM draw_results
-        WHERE id = ?
-        LIMIT 1
-      `).bind(id).first();
+    const existing = await env.DB.prepare(`
+      SELECT id
+      FROM draw_results
+      WHERE draw_date = ?
+      LIMIT 1
+    `).bind(p.drawDate).first();
 
-      if (!existing) {
-        return json({
-          success: false,
-          message: "Result not found."
-        }, 404);
-      }
-
-      await env.DB.prepare(`
-        UPDATE draw_results SET
-          draw_number = ?,
-          draw_date = ?,
-          first_prize = ?,
-          last_two = ?,
-          front_three = ?,
-          near_first = ?,
-          adjacent_first = ?,
-          last_three = ?,
-          up_three = ?,
-          triple_prize = ?,
-          special_prize = ?,
-          second_prize = ?,
-          third_prize = ?,
-          fourth_prize = ?,
-          fifth_prize = ?,
-          updated_by = ?,
-          updated_at = CURRENT_TIMESTAMP,
-          ${RESET_PUBLICATION}
-        WHERE id = ?
-      `).bind(
-        ...values,
-        id
-      ).run();
-
-    } else {
-      await env.DB.prepare(`
-        INSERT INTO draw_results (
-          draw_number,
-          draw_date,
-          first_prize,
-          last_two,
-          front_three,
-          near_first,
-          adjacent_first,
-          last_three,
-          up_three,
-          triple_prize,
-          special_prize,
-          second_prize,
-          third_prize,
-          fourth_prize,
-          fifth_prize,
-          updated_by
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-
-        ON CONFLICT(draw_date) DO UPDATE SET
-          draw_number = excluded.draw_number,
-          first_prize = excluded.first_prize,
-          last_two = excluded.last_two,
-          front_three = excluded.front_three,
-          near_first = excluded.near_first,
-          adjacent_first = excluded.adjacent_first,
-          last_three = excluded.last_three,
-          up_three = excluded.up_three,
-          triple_prize = excluded.triple_prize,
-          special_prize = excluded.special_prize,
-          second_prize = excluded.second_prize,
-          third_prize = excluded.third_prize,
-          fourth_prize = excluded.fourth_prize,
-          fifth_prize = excluded.fifth_prize,
-          updated_by = excluded.updated_by,
-          updated_at = CURRENT_TIMESTAMP,
-          ${RESET_PUBLICATION}
-      `).bind(...values).run();
+    if (existing) {
+      return json({
+        success: false,
+        message: "A result already exists for this draw date. Existing results cannot be overwritten."
+      }, 409);
     }
+
+    await env.DB.prepare(`
+      INSERT INTO draw_results (
+        draw_number,
+        draw_date,
+        first_prize,
+        last_two,
+        front_three,
+        near_first,
+        adjacent_first,
+        last_three,
+        up_three,
+        triple_prize,
+        special_prize,
+        second_prize,
+        third_prize,
+        fourth_prize,
+        fifth_prize,
+        updated_by
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(...values).run();
 
     const saved = await env.DB.prepare(`
       SELECT ${COLUMNS}
@@ -767,7 +1085,7 @@ async function saveResult(request, env, auth, id = null) {
       success: true,
       message: "Thai result saved as draft. Publish prizes separately.",
       result: formatResult(saved, false)
-    }, id === null ? 201 : 200);
+    }, 201);
 
   } catch (error) {
     console.error("Thai result save error:", error);
@@ -779,6 +1097,10 @@ async function saveResult(request, env, auth, id = null) {
   }
 }
 
+/* =====================================================
+   PUBLISH PRIZE
+===================================================== */
+
 async function setPrizePublication(env, auth, id, prizeKey, published) {
   const prize = PRIZES[prizeKey];
 
@@ -789,8 +1111,17 @@ async function setPrizePublication(env, auth, id, prizeKey, published) {
     }, 400);
   }
 
+  if (!published) {
+    return json({
+      success: false,
+      message: "Published prize results cannot be unpublished."
+    }, 409);
+  }
+
   const row = await env.DB.prepare(`
-    SELECT id, ${prize.column} AS prize_value
+    SELECT id, draw_date,
+           ${prize.column} AS prize_value,
+           ${prize.published} AS is_published
     FROM draw_results
     WHERE id = ?
     LIMIT 1
@@ -803,33 +1134,76 @@ async function setPrizePublication(env, auth, id, prizeKey, published) {
     }, 404);
   }
 
+  if (Number(row.is_published) === 1) {
+    return json({
+      success: false,
+      message: "This prize has already been published.",
+      alreadyPublished: true
+    }, 409);
+  }
+
   const empty = prize.type === "list"
     ? safeArray(row.prize_value).length === 0
     : String(row.prize_value ?? "").trim() === "";
 
-  if (published && empty) {
+  if (empty) {
     return json({
       success: false,
       message: prize.label + " has no value to publish."
     }, 400);
   }
 
-  await env.DB.prepare(`
+  /*
+   * First publish the category once.
+   * Then settle only the relevant pending bets.
+   */
+  const update = await env.DB.prepare(`
     UPDATE draw_results
-    SET ${prize.published} = ?,
+    SET ${prize.published} = 1,
         updated_by = ?,
         updated_at = CURRENT_TIMESTAMP,
-        published_at = CASE
-          WHEN ? = 1 THEN CURRENT_TIMESTAMP
-          ELSE published_at
-        END
+        published_at = COALESCE(published_at, CURRENT_TIMESTAMP)
     WHERE id = ?
+      AND ${prize.published} = 0
   `).bind(
-    published ? 1 : 0,
     String(auth.user.id),
-    published ? 1 : 0,
     id
   ).run();
+
+  if (Number(update.meta?.changes ?? 0) !== 1) {
+    return json({
+      success: false,
+      message: "Prize publication was already processed. Refresh and check the result."
+    }, 409);
+  }
+
+  let settlement;
+
+  try {
+    settlement = await settlePublishedPrize(
+      env,
+      row.draw_date,
+      prizeKey
+    );
+  } catch (error) {
+    /*
+     * Publication is kept. Do not unpublish after settlement
+     * may have partially run. Log for manual recovery.
+     */
+    console.error("Prize settlement error:", {
+      id,
+      drawDate: row.draw_date,
+      prizeKey,
+      error
+    });
+
+    return json({
+      success: false,
+      message: "Prize was published, but automatic settlement encountered an error. Do not publish it again. Contact technical support.",
+      published: true,
+      settlementError: true
+    }, 500);
+  }
 
   const updated = await env.DB.prepare(`
     SELECT ${COLUMNS}
@@ -840,12 +1214,15 @@ async function setPrizePublication(env, auth, id, prizeKey, published) {
 
   return json({
     success: true,
-    message: published
-      ? prize.label + " published."
-      : prize.label + " unpublished.",
+    message: prize.label + " published and related bets evaluated.",
+    settlement,
     result: formatResult(updated, false)
   });
 }
+
+/* =====================================================
+   ROUTER
+===================================================== */
 
 export async function handleResultsRoutes(request, env, url) {
   const path = url.pathname.replace(/\/+$/, "");
@@ -985,27 +1362,11 @@ export async function handleResultsRoutes(request, env, url) {
           }, 400);
         }
 
-        if (method === "PUT") {
-          return await saveResult(request, env, auth, id);
-        }
-
-        if (method === "DELETE") {
-          const deleted = await env.DB.prepare(`
-            DELETE FROM draw_results
-            WHERE id = ?
-          `).bind(id).run();
-
-          if (!deleted.meta?.changes) {
-            return json({
-              success: false,
-              message: "Result not found."
-            }, 404);
-          }
-
+        if (method === "PUT" || method === "DELETE") {
           return json({
-            success: true,
-            message: "Result deleted successfully."
-          });
+            success: false,
+            message: "Result editing and deletion are disabled to protect published results and bet settlement."
+          }, 405);
         }
       }
     }
