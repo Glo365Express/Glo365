@@ -2,6 +2,12 @@
 /**
  * GLO 365 - Thai Results API
  * Cloudflare Workers + D1
+ *
+ * Supports:
+ * - Independent Near First and Adjacent First prizes
+ * - Independent publish/unpublish for every prize
+ * - Safe draft updates (all publication flags reset on save)
+ * - Public API hides unpublished prize values
  */
 
 import { authenticate } from "../middleware/auth.js";
@@ -33,6 +39,14 @@ const PRIZES = {
     digits: 6,
     max: 10,
     label: "Near First Prize"
+  },
+  adjacentFirst: {
+    column: "adjacent_first",
+    published: "adjacent_first_published",
+    type: "list",
+    digits: 6,
+    max: 10,
+    label: "Adjacent First Prize"
   },
   firstThree: {
     column: "front_three",
@@ -120,13 +134,36 @@ const COLUMNS = `
   up_three, triple_prize, special_prize,
   second_prize, third_prize, fourth_prize,
   fifth_prize,
-  first_prize_published, near_first_published,
-  first_three_published, last_three_published,
-  last_two_published, up_three_published,
-  triple_prize_published, special_prize_published,
-  second_prize_published, third_prize_published,
-  fourth_prize_published, fifth_prize_published,
+  first_prize_published,
+  near_first_published,
+  adjacent_first_published,
+  first_three_published,
+  last_three_published,
+  last_two_published,
+  up_three_published,
+  triple_prize_published,
+  special_prize_published,
+  second_prize_published,
+  third_prize_published,
+  fourth_prize_published,
+  fifth_prize_published,
   published_at, updated_at, updated_by
+`;
+
+const RESET_PUBLICATION = `
+  first_prize_published = 0,
+  near_first_published = 0,
+  adjacent_first_published = 0,
+  first_three_published = 0,
+  last_three_published = 0,
+  last_two_published = 0,
+  up_three_published = 0,
+  triple_prize_published = 0,
+  special_prize_published = 0,
+  second_prize_published = 0,
+  third_prize_published = 0,
+  fourth_prize_published = 0,
+  fifth_prize_published = 0
 `;
 
 function limitOf(value, fallback = 100) {
@@ -280,6 +317,7 @@ function formatResult(row, isPublic = false) {
 
   const first = get("firstPrize");
   const near = get("nearFirst");
+  const adjacent = get("adjacentFirst");
   const firstThree = get("firstThree");
   const lastThree = get("lastThree");
   const lastTwo = get("lastTwo");
@@ -307,6 +345,9 @@ function formatResult(row, isPublic = false) {
 
     nearFirst: near,
     near_first: near,
+
+    adjacentFirst: adjacent,
+    adjacent_first: adjacent,
 
     firstThree,
     first_three: firstThree,
@@ -339,11 +380,6 @@ function formatResult(row, isPublic = false) {
 
     fifthPrize: fifth,
     fifth_prize: fifth,
-
-    adjacent_first:
-      isPublic && Number(row.near_first_published) !== 1
-        ? []
-        : safeArray(row.adjacent_first),
 
     publishedAt: row.published_at,
     published_at: row.published_at,
@@ -395,27 +431,44 @@ function buildPayload(body) {
 
     firstThree: parseList(
       pick(body, "firstThree", "first_three", "frontThree", "front_three"),
-      3, "First 3 Digits", 20
+      3,
+      "First 3 Digits",
+      20
     ),
 
     nearFirst: parseList(
       pick(body, "nearFirst", "near_first"),
-      6, "Near First Prize", 10
+      6,
+      "Near First Prize",
+      10
+    ),
+
+    adjacentFirst: parseList(
+      pick(body, "adjacentFirst", "adjacent_first"),
+      6,
+      "Adjacent First Prize",
+      10
     ),
 
     lastThree: parseList(
       pick(body, "lastThree", "last_three"),
-      3, "Last 3 Digits", 20
+      3,
+      "Last 3 Digits",
+      20
     ),
 
     upThree: parseList(
       pick(body, "upThree", "up_three", "threeUp", "three_up"),
-      3, "3 UP Digits", 20
+      3,
+      "3 UP Digits",
+      20
     ),
 
     triple: parseList(
       pick(body, "triplePrize", "triple_prize", "triple"),
-      3, "Triple Digit Prize", 100
+      3,
+      "Triple Digit Prize",
+      100
     ),
 
     specialPrize: parseSpecial(
@@ -424,22 +477,30 @@ function buildPayload(body) {
 
     second: parseList(
       pick(body, "secondPrize", "second_prize", "second"),
-      6, "2nd Prize", 100
+      6,
+      "2nd Prize",
+      100
     ),
 
     third: parseList(
       pick(body, "thirdPrize", "third_prize", "third"),
-      6, "3rd Prize", 100
+      6,
+      "3rd Prize",
+      100
     ),
 
     fourth: parseList(
       pick(body, "fourthPrize", "fourth_prize", "fourth"),
-      6, "4th Prize", 100
+      6,
+      "4th Prize",
+      100
     ),
 
     fifth: parseList(
       pick(body, "fifthPrize", "fifth_prize", "fifth"),
-      6, "5th Prize", 100
+      6,
+      "5th Prize",
+      100
     )
   };
 }
@@ -452,7 +513,7 @@ function payloadValues(p, userId) {
     p.lastTwo,
     JSON.stringify(p.firstThree),
     JSON.stringify(p.nearFirst),
-    JSON.stringify(p.nearFirst),
+    JSON.stringify(p.adjacentFirst),
     JSON.stringify(p.lastThree),
     JSON.stringify(p.upThree),
     JSON.stringify(p.triple),
@@ -494,6 +555,7 @@ async function checkAdmin(request, env) {
 const PUBLISHED_WHERE = `
   first_prize_published = 1
   OR near_first_published = 1
+  OR adjacent_first_published = 1
   OR first_three_published = 1
   OR last_three_published = 1
   OR last_two_published = 1
@@ -607,10 +669,13 @@ async function saveResult(request, env, auth, id = null) {
     }, 400);
   }
 
+  const values = payloadValues(p, String(auth.user.id));
+
   try {
     if (id !== null) {
       const existing = await env.DB.prepare(`
-        SELECT id FROM draw_results
+        SELECT id
+        FROM draw_results
         WHERE id = ?
         LIMIT 1
       `).bind(id).first();
@@ -640,11 +705,11 @@ async function saveResult(request, env, auth, id = null) {
           fourth_prize = ?,
           fifth_prize = ?,
           updated_by = ?,
-          updated_at = CURRENT_TIMESTAMP
+          updated_at = CURRENT_TIMESTAMP,
+          ${RESET_PUBLICATION}
         WHERE id = ?
       `).bind(
-        ...payloadValues(p, String(auth.user.id)).slice(0, 15),
-        String(auth.user.id),
+        ...values,
         id
       ).run();
 
@@ -686,10 +751,9 @@ async function saveResult(request, env, auth, id = null) {
           fourth_prize = excluded.fourth_prize,
           fifth_prize = excluded.fifth_prize,
           updated_by = excluded.updated_by,
-          updated_at = CURRENT_TIMESTAMP
-      `).bind(
-        ...payloadValues(p, String(auth.user.id))
-      ).run();
+          updated_at = CURRENT_TIMESTAMP,
+          ${RESET_PUBLICATION}
+      `).bind(...values).run();
     }
 
     const saved = await env.DB.prepare(`
@@ -710,7 +774,7 @@ async function saveResult(request, env, auth, id = null) {
 
     return json({
       success: false,
-      message: "Unable to save result. Check that migration 0005 has been applied."
+      message: "Unable to save result. Check database schema and draw date."
     }, 500);
   }
 }
