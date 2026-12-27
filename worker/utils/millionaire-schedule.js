@@ -4,11 +4,11 @@
  *
  * Timezone: Asia/Dhaka
  * Draw: 09:45 PM
+ * Betting opens: 12:00 AM
  * Betting closes: 09:15 PM
- * Betting opens: 12:00 AM on draw date
  * First draw number: 1976
  *
- * Existing draw records are preserved.
+ * Existing draw records and results are preserved.
  */
 
 const TIME_ZONE = "Asia/Dhaka";
@@ -25,9 +25,6 @@ const BETTING_OPEN_BEFORE_DRAW_MS =
 const BETTING_CLOSE_BEFORE_DRAW_MS =
   30 * 60 * 1000;
 
-/**
- * Returns current Bangladesh date as YYYY-MM-DD.
- */
 function getDhakaDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: TIME_ZONE,
@@ -49,9 +46,6 @@ function getDhakaDate() {
   );
 }
 
-/**
- * Adds days to a YYYY-MM-DD date.
- */
 function addDays(dateString, amount) {
   const [year, month, day] = dateString
     .split("-")
@@ -68,9 +62,9 @@ function addDays(dateString, amount) {
   ].join("-");
 }
 
-/**
- * Bangladesh is UTC+6.
- * 09:45 PM Bangladesh = 03:45 PM UTC.
+/*
+ * Bangladesh time is UTC+6.
+ * 21:45 Bangladesh = 15:45 UTC.
  */
 function getDrawDateTime(drawDate) {
   const [year, month, day] = drawDate
@@ -90,14 +84,15 @@ function getDrawDateTime(drawDate) {
   ).toISOString();
 }
 
-/**
- * Generates upcoming daily draw records.
+/*
+ * Generate upcoming draws.
  *
- * Empty table starts from 1976.
- * Existing draw numbers continue sequentially
- * from the highest existing numeric draw number.
- *
- * Existing records are never overwritten.
+ * Important:
+ * - Empty table starts at 1976.
+ * - Existing draw records are not deleted.
+ * - Existing published results are not changed.
+ * - Existing valid draw numbers are preserved.
+ * - Missing draw numbers are repaired safely.
  */
 export async function ensureMillionaireDraws(env) {
   if (!env?.DB) {
@@ -105,11 +100,81 @@ export async function ensureMillionaireDraws(env) {
   }
 
   const today = getDhakaDate();
+
+  const existingResult = await env.DB.prepare(`
+    SELECT
+      id,
+      draw_date,
+      draw_number,
+      draw_at
+    FROM millionaire_draws
+    ORDER BY draw_at ASC, id ASC
+  `).all();
+
+  const existingDraws = existingResult.results || [];
+
+  let highestNumber = FIRST_DRAW_NUMBER - 1;
+
+  for (const draw of existingDraws) {
+    const number = Number(draw.draw_number);
+
+    if (
+      draw.draw_number !== null &&
+      draw.draw_number !== undefined &&
+      /^\d+$/.test(String(draw.draw_number)) &&
+      Number.isSafeInteger(number)
+    ) {
+      highestNumber = Math.max(
+        highestNumber,
+        number
+      );
+    }
+  }
+
   const statements = [];
 
+  /*
+   * Repair old records that have NULL or empty
+   * draw numbers without changing existing numbers.
+   */
+  for (const draw of existingDraws) {
+    const currentNumber = String(
+      draw.draw_number ?? ""
+    ).trim();
+
+    if (!currentNumber) {
+      highestNumber++;
+
+      statements.push(
+        env.DB.prepare(`
+          UPDATE millionaire_draws
+          SET
+            draw_number = ?,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+            AND (
+              draw_number IS NULL
+              OR draw_number = ''
+            )
+        `).bind(
+          String(highestNumber),
+          draw.id
+        )
+      );
+    }
+  }
+
+  /*
+   * Create missing dates.
+   *
+   * COALESCE(MAX(...), 1975) ensures that
+   * the first new draw number is 1976.
+   */
   for (let i = 0; i < GENERATE_DAYS; i++) {
     const drawDate = addDays(today, i);
     const drawAt = getDrawDateTime(drawDate);
+
+    highestNumber++;
 
     statements.push(
       env.DB.prepare(`
@@ -121,20 +186,19 @@ export async function ensureMillionaireDraws(env) {
         SELECT
           ?,
           CAST(
-            MAX(
-              FIRST_NUMBER,
-              COALESCE(
-                MAX(CAST(draw_number AS INTEGER)),
-                FIRST_NUMBER
-              )
+            COALESCE(
+              (
+                SELECT MAX(
+                  CAST(draw_number AS INTEGER)
+                )
+                FROM millionaire_draws
+                WHERE draw_number GLOB '[0-9]*'
+              ),
+              ?
             ) + 1
             AS TEXT
           ),
           ?
-        FROM millionaire_draws
-        CROSS JOIN (
-          SELECT ? AS FIRST_NUMBER
-        )
         WHERE NOT EXISTS (
           SELECT 1
           FROM millionaire_draws
@@ -142,14 +206,16 @@ export async function ensureMillionaireDraws(env) {
         )
       `).bind(
         drawDate,
-        drawAt,
         FIRST_DRAW_NUMBER - 1,
+        drawAt,
         drawDate
       )
     );
   }
 
-  await env.DB.batch(statements);
+  if (statements.length > 0) {
+    await env.DB.batch(statements);
+  }
 
   return {
     success: true,
@@ -162,13 +228,8 @@ export async function ensureMillionaireDraws(env) {
   };
 }
 
-/**
- * Returns schedule status for a draw.
- *
- * Betting opens at 12:00 AM Bangladesh time
- * on the draw date.
- *
- * Betting closes at 09:15 PM Bangladesh time.
+/*
+ * Return betting schedule status.
  */
 export function getMillionaireSchedule(
   draw,
@@ -181,7 +242,9 @@ export function getMillionaireSchedule(
     };
   }
 
-  const drawTime = new Date(draw.draw_at).getTime();
+  const drawTime = new Date(
+    draw.draw_at
+  ).getTime();
 
   if (!Number.isFinite(drawTime)) {
     return {
