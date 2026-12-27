@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -145,160 +146,819 @@ header:after{content:"";position:absolute;width:80px;height:80px;border-radius:5
 
 <script>
 "use strict";
-const API_BASE_URL="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
-const $=id=>document.getElementById(id);
-let currentUser=null,serverMessages=[],localMessages=[],conversationId=null;
-let sending=false,loading=false,refreshTimer=null,lastMessageSignature="";
-let humanSupportMode=false,typingTimer=null;
 
-function getToken(){try{return sessionStorage.getItem(TOKEN_KEY)||"";}catch(_){return"";}}
-function showNotice(message,type="info"){$("notice").textContent=message;$("notice").className="notice show "+type;}
-function hideNotice(){$("notice").textContent="";$("notice").className="notice";}
-async function apiRequest(path,options={}){
- const token=getToken();
- const headers={"Accept":"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(token?{"Authorization":"Bearer "+token}:{})};
- const response=await fetch(API_BASE_URL+path,{method:options.method||"GET",headers,credentials:"include",cache:"no-store",body:options.body?JSON.stringify(options.body):undefined});
- let data={};try{data=await response.json();}catch(_){}
- if(!response.ok||data.success===false){const error=new Error(data.message||data.error||"Request failed ("+response.status+")");error.status=response.status;throw error;}
- return data;
-}
-async function checkLogin(){
- const data=await apiRequest("/auth/me");
- if(!data||data.success!==true||!data.user){const error=new Error("Please log in to continue.");error.status=401;throw error;}
- currentUser=data.user;
- if(currentUser.status&&String(currentUser.status).toLowerCase()!=="active")throw new Error("Your account is not active.");
- if(String(currentUser.role||"user").toLowerCase()==="admin"){location.replace("admin.html");return null;}
- return currentUser;
-}
-function redirectToLogin(){try{sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem("glo365_user");}catch(_){}location.replace("login.html");}
-function normalizeMessage(item){return{id:item.id??item.message_id??"",sender_role:String(item.sender_role||item.senderRole||item.role||"").toLowerCase(),message:String(item.message||item.content||item.text||""),created_at:item.created_at||item.createdAt||null};}
-function isUserMessage(item){return["user","customer","member"].includes(String(item.sender_role||"").toLowerCase());}
-function formatMessageTime(value){if(!value)return"";const date=new Date(value);if(Number.isNaN(date.getTime()))return"";return date.toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
-function makeMessage(item){
- const row=document.createElement("div"),role=item.sender_role,userMessage=isUserMessage(item),isAI=role==="ai";
- row.className="message "+(userMessage?"user":isAI?"ai":"admin");
- const sender=document.createElement("div");sender.className="sender";sender.textContent=userMessage?"You":isAI?"🤖 GLO AI Assistant":"GLO 365 Support";
- const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=item.message;
- const time=document.createElement("div");time.className="message-time";time.textContent=formatMessageTime(item.created_at);
- row.append(sender,bubble,time);return row;
-}
-function renderMessages(){
- const area=$("chatArea");area.replaceChildren();const all=[...serverMessages,...localMessages];
- if(!all.length){
-  const welcome=document.createElement("div");welcome.className="welcome";
-  const icon=document.createElement("div");icon.className="welcome-icon";icon.textContent="🤖";
-  const title=document.createElement("h3");title.textContent="Welcome to GLO 365 Support";
-  const paragraph=document.createElement("p");paragraph.textContent="Choose a topic above or type your question. Our AI assistant is ready to help.";
-  welcome.append(icon,title,paragraph);area.appendChild(welcome);
- }else all.forEach(item=>area.appendChild(makeMessage(item)));
- area.scrollTop=area.scrollHeight;updateComposerNote();
-}
-function updateComposerNote(){$("firstMessageNote").textContent=humanSupportMode?"Human Support mode: Your message will be sent to the Admin support conversation.":"Ask a question to GLO AI Assistant. For personal help, choose Human Support.";}
-function addLocalMessage(role,message){localMessages.push({id:"local-"+Date.now()+"-"+Math.random().toString(16).slice(2),sender_role:role,message,created_at:new Date().toISOString()});renderMessages();}
-function showTyping(){
- hideTyping();const row=document.createElement("div");row.className="message ai";row.id="typingIndicator";
- const sender=document.createElement("div");sender.className="sender";sender.textContent="🤖 GLO AI Assistant";
- const dots=document.createElement("div");dots.className="typing";for(let i=0;i<3;i++)dots.appendChild(document.createElement("i"));
- row.append(sender,dots);$("chatArea").appendChild(row);$("chatArea").scrollTop=$("chatArea").scrollHeight;
-}
-function hideTyping(){const item=$("typingIndicator");if(item)item.remove();if(typingTimer){clearTimeout(typingTimer);typingTimer=null;}}
+/* ==========================================
+   GLO 365 CLOUDFLARE API
+========================================== */
 
-/* ENGLISH FAQ KNOWLEDGE BASE */
-const FAQ={
- login:"If you cannot log in:\n\n1. Check that your username and password are correct.\n2. Make sure your internet connection is working.\n3. Refresh the page and try again.\n4. If the problem continues, contact Human Support.\n\nFor your security, never share your password or OTP.",
- password:"For password problems, use the official Forgot Password option if available on your login page. If you cannot reset it, contact Human Support for account assistance.\n\nNever share your current password or OTP.",
- points:"GLO 365 uses Points for entertainment and demonstration. You can check your available points in your account wallet or profile.\n\nIf your balance looks incorrect, contact Human Support and describe the issue. Do not share your password or OTP.",
- deposit:"For a deposit-related question:\n\n1. Open the Deposit section and read the available instructions.\n2. Submit the required transaction reference through the official form, if applicable.\n3. Wait for Admin verification.\n4. If you need help, contact Human Support with the relevant request details.\n\nNever share your PIN, OTP, CVV or card details.",
- withdraw:"For a withdrawal-related question:\n\n1. Check your request status in the relevant section.\n2. Review the details you submitted.\n3. If the request is pending or has an issue, contact Human Support with the request details.\n\nThe AI cannot approve or process requests. Only the authorized Admin team can review them.",
- kyc:"For KYC verification:\n\n1. Open the KYC/Profile verification section.\n2. Check that the submitted information is correct.\n3. Wait for Admin review.\n4. If verification is delayed, contact Human Support.\n\nDo not post your full identity document number in chat. Never share OTP or account passwords.",
- account:"For account or profile issues, open your Profile section and check the information shown there. If you need an account change or your profile information is incorrect, contact Human Support. The AI cannot directly change account information.",
- result:"For result-related questions, open the Results section of GLO 365 and check the published result information. If you see missing or incorrect information, contact Human Support and explain what you found.",
- human:"Human Support mode is now selected. Write your message and press Send. Your message will use the existing GLO 365 Live Support system so the Admin team can review it.\n\nPlease do not send passwords, PINs, OTPs or CVV.",
- general:"I can help with common questions about Login, Password, Points, Deposit, Withdrawal, KYC, Account and Results.\n\nChoose a Quick Help topic above. If your question needs personal account checking, select Human Support."
+const API_BASE_URL = "https://glo365-api.glo365thailand.workers.dev/api";
+const TOKEN_KEY = "glo365_token";
+const POLL_INTERVAL = 5000;
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let serverMessages = [];
+let localMessages = [];
+let conversationId = null;
+let conversationStatus = "open";
+
+let sending = false;
+let loading = false;
+let refreshTimer = null;
+let typingTimer = null;
+
+let humanSupportMode = false;
+let lastMessageSignature = "";
+
+/* ==========================================
+   AUTHENTICATION
+========================================== */
+
+function getToken() {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY) || "";
+  } catch (_) {
+    return "";
+  }
+}
+
+function redirectToLogin() {
+  try {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem("glo365_user");
+  } catch (_) {}
+
+  location.replace("login.html");
+}
+
+async function checkLogin() {
+  const data = await apiRequest("/auth/me");
+
+  if (!data?.success || !data.user) {
+    const error = new Error("Please log in to continue.");
+    error.status = 401;
+    throw error;
+  }
+
+  currentUser = data.user;
+
+  if (
+    currentUser.status &&
+    String(currentUser.status).toLowerCase() !== "active"
+  ) {
+    throw new Error("Your account is not active.");
+  }
+
+  if (
+    String(currentUser.role || "user").toLowerCase() === "admin"
+  ) {
+    location.replace("admin.html");
+    return null;
+  }
+
+  return currentUser;
+}
+
+/* ==========================================
+   API REQUEST
+========================================== */
+
+async function apiRequest(path, options = {}) {
+  const token = getToken();
+
+  const headers = {
+    "Accept": "application/json"
+  };
+
+  if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (token) {
+    headers["Authorization"] = "Bearer " + token;
+  }
+
+  const response = await fetch(API_BASE_URL + path, {
+    method: options.method || "GET",
+    headers,
+    credentials: "include",
+    cache: "no-store",
+    body: options.body !== undefined
+      ? JSON.stringify(options.body)
+      : undefined
+  });
+
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch (_) {
+    throw new Error("Server returned an invalid response.");
+  }
+
+  if (response.status === 401) {
+    const error = new Error(
+      data.message || "Your login session has expired."
+    );
+    error.status = 401;
+    throw error;
+  }
+
+  if (!response.ok || data.success === false) {
+    const error = new Error(
+      data.message ||
+      data.error ||
+      "Request failed (" + response.status + ")."
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
+
+/* ==========================================
+   NOTICES
+========================================== */
+
+function showNotice(message, type = "info") {
+  $("notice").textContent = message;
+  $("notice").className = "notice show " + type;
+}
+
+function hideNotice() {
+  $("notice").textContent = "";
+  $("notice").className = "notice";
+}
+
+/* ==========================================
+   MESSAGE HELPERS
+========================================== */
+
+function normalizeMessage(item) {
+  return {
+    id: item.id ?? item.message_id ?? "",
+    sender_role: String(
+      item.sender_role ||
+      item.senderRole ||
+      item.role ||
+      ""
+    ).toLowerCase(),
+    message: String(
+      item.message ||
+      item.content ||
+      item.text ||
+      ""
+    ),
+    created_at: item.created_at || item.createdAt || null
+  };
+}
+
+function isUserMessage(item) {
+  return ["user", "customer", "member"].includes(
+    String(item.sender_role || "").toLowerCase()
+  );
+}
+
+function formatMessageTime(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function makeMessage(item) {
+  const row = document.createElement("div");
+
+  const role = item.sender_role;
+  const userMessage = isUserMessage(item);
+  const isAI = role === "ai";
+
+  row.className = "message " +
+    (userMessage ? "user" : isAI ? "ai" : "admin");
+
+  const sender = document.createElement("div");
+  sender.className = "sender";
+
+  sender.textContent = userMessage
+    ? "You"
+    : isAI
+      ? "🤖 GLO AI Assistant"
+      : "GLO 365 Support";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = item.message;
+
+  const time = document.createElement("div");
+  time.className = "message-time";
+  time.textContent = formatMessageTime(item.created_at);
+
+  row.append(sender, bubble, time);
+
+  return row;
+}
+
+/* ==========================================
+   RENDER CHAT
+========================================== */
+
+function renderMessages() {
+  const area = $("chatArea");
+
+  area.replaceChildren();
+
+  const all = [...serverMessages, ...localMessages];
+
+  if (!all.length) {
+    const welcome = document.createElement("div");
+    welcome.className = "welcome";
+
+    const icon = document.createElement("div");
+    icon.className = "welcome-icon";
+    icon.textContent = "🤖";
+
+    const title = document.createElement("h3");
+    title.textContent = "Welcome to GLO 365 Support";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent =
+      "Choose a topic above or type your question. Our AI assistant is ready to help.";
+
+    welcome.append(icon, title, paragraph);
+    area.appendChild(welcome);
+
+  } else {
+    all.forEach(item => {
+      area.appendChild(makeMessage(item));
+    });
+  }
+
+  area.scrollTop = area.scrollHeight;
+
+  updateComposerNote();
+}
+
+function updateComposerNote() {
+  if (humanSupportMode) {
+    $("firstMessageNote").textContent =
+      conversationStatus === "closed"
+        ? "This support conversation is closed."
+        : "Human Support mode: Your message will be sent to the Admin support conversation.";
+  } else {
+    $("firstMessageNote").textContent =
+      "Ask a question to GLO AI Assistant. For personal help, choose Human Support.";
+  }
+
+  $("messageInput").disabled =
+    humanSupportMode && conversationStatus !== "open";
+
+  $("sendButton").disabled =
+    sending ||
+    (humanSupportMode && conversationStatus !== "open");
+}
+
+function addLocalMessage(role, message) {
+  localMessages.push({
+    id: "local-" + Date.now() + "-" +
+      Math.random().toString(16).slice(2),
+    sender_role: role,
+    message,
+    created_at: new Date().toISOString()
+  });
+
+  renderMessages();
+}
+
+/* ==========================================
+   TYPING INDICATOR
+========================================== */
+
+function showTyping() {
+  hideTyping();
+
+  const row = document.createElement("div");
+  row.className = "message ai";
+  row.id = "typingIndicator";
+
+  const sender = document.createElement("div");
+  sender.className = "sender";
+  sender.textContent = "🤖 GLO AI Assistant";
+
+  const dots = document.createElement("div");
+  dots.className = "typing";
+
+  for (let i = 0; i < 3; i++) {
+    dots.appendChild(document.createElement("i"));
+  }
+
+  row.append(sender, dots);
+
+  $("chatArea").appendChild(row);
+  $("chatArea").scrollTop = $("chatArea").scrollHeight;
+}
+
+function hideTyping() {
+  const item = $("typingIndicator");
+
+  if (item) item.remove();
+
+  if (typingTimer) {
+    clearTimeout(typingTimer);
+    typingTimer = null;
+  }
+}
+
+/* ==========================================
+   LOCAL FAQ KNOWLEDGE BASE
+========================================== */
+
+const FAQ = {
+  login:
+    "If you cannot log in:\n\n" +
+    "1. Check that your username and password are correct.\n" +
+    "2. Make sure your internet connection is working.\n" +
+    "3. Refresh the page and try again.\n" +
+    "4. If the problem continues, contact Human Support.\n\n" +
+    "For your security, never share your password or OTP.",
+
+  password:
+    "For password problems, use the official Forgot Password option if available on your login page. If you cannot reset it, contact Human Support for account assistance.\n\nNever share your current password or OTP.",
+
+  points:
+    "GLO 365 uses Points for entertainment and demonstration. You can check your available points in your account wallet or profile.\n\nIf your balance looks incorrect, contact Human Support and describe the issue. Do not share your password or OTP.",
+
+  deposit:
+    "For a deposit-related question:\n\n" +
+    "1. Open the Deposit section and read the available instructions.\n" +
+    "2. Submit the required transaction reference through the official form, if applicable.\n" +
+    "3. Wait for Admin verification.\n" +
+    "4. If you need help, contact Human Support with the relevant request details.\n\n" +
+    "Never share your PIN, OTP, CVV or card details.",
+
+  withdraw:
+    "For a withdrawal-related question:\n\n" +
+    "1. Check your request status in the relevant section.\n" +
+    "2. Review the details you submitted.\n" +
+    "3. If the request is pending or has an issue, contact Human Support with the request details.\n\n" +
+    "The AI cannot approve or process requests. Only the authorized Admin team can review them.",
+
+  kyc:
+    "For KYC verification:\n\n" +
+    "1. Open the KYC/Profile verification section.\n" +
+    "2. Check that the submitted information is correct.\n" +
+    "3. Wait for Admin review.\n" +
+    "4. If verification is delayed, contact Human Support.\n\n" +
+    "Do not post your full identity document number in chat. Never share OTP or account passwords.",
+
+  account:
+    "For account or profile issues, open your Profile section and check the information shown there. If you need an account change or your profile information is incorrect, contact Human Support. The AI cannot directly change account information.",
+
+  result:
+    "For result-related questions, open the Results section of GLO 365 and check the published result information. If you see missing or incorrect information, contact Human Support and explain what you found.",
+
+  human:
+    "Human Support mode is now selected. Write your message and press Send. Your message will be saved in the GLO 365 Live Support system so the Admin team can review it.\n\nPlease do not send passwords, PINs, OTPs or CVV.",
+
+  general:
+    "I can help with common questions about Login, Password, Points, Deposit, Withdrawal, KYC, Account and Results.\n\nChoose a Quick Help topic above. If your question needs personal account checking, select Human Support."
 };
-function detectTopic(text){
- const t=text.toLowerCase();
- if(/human support|admin|agent|support team/.test(t))return"human";
- if(/login|log in/.test(t))return"login";
- if(/password/.test(t))return"password";
- if(/point|balance|wallet/.test(t))return"points";
- if(/deposit/.test(t))return"deposit";
- if(/withdraw|withdrawal/.test(t))return"withdraw";
- if(/kyc|nid|passport|verification/.test(t))return"kyc";
- if(/result/.test(t))return"result";
- if(/account|profile/.test(t))return"account";
- return"general";
-}
-function getFAQAnswer(text,forcedTopic){return FAQ[forcedTopic||detectTopic(text)]||FAQ.general;}
-function addAIAnswer(text,forcedTopic){
- showTyping();const delay=650+Math.min(text.length*8,800);
- typingTimer=setTimeout(()=>{hideTyping();const topic=forcedTopic||detectTopic(text);addLocalMessage("ai",getFAQAnswer(text,topic));if(topic==="human"){humanSupportMode=true;updateComposerNote();}},delay);
+
+function detectTopic(text) {
+  const t = text.toLowerCase();
+
+  if (/human support|admin|agent|support team/.test(t)) return "human";
+  if (/login|log in/.test(t)) return "login";
+  if (/password/.test(t)) return "password";
+  if (/point|balance|wallet/.test(t)) return "points";
+  if (/deposit/.test(t)) return "deposit";
+  if (/withdraw|withdrawal/.test(t)) return "withdraw";
+  if (/kyc|nid|passport|verification/.test(t)) return "kyc";
+  if (/result/.test(t)) return "result";
+  if (/account|profile/.test(t)) return "account";
+
+  return "general";
 }
 
-/* LOAD EXISTING SERVER MESSAGES */
-async function loadMessages(options={}){
- if(loading)return;loading=true;
- try{
-  const data=await apiRequest("/support/messages");
-  if(!data||data.success!==true)throw new Error("Unable to load support messages.");
-  const incoming=Array.isArray(data.messages)?data.messages:[];
-  const normalized=incoming.map(normalizeMessage);
-  const signature=normalized.map(item=>String(item.id)+"|"+item.sender_role+"|"+item.message+"|"+item.created_at).join("||");
-  conversationId=data.conversation?.id||null;
-  if(signature!==lastMessageSignature){serverMessages=normalized;lastMessageSignature=signature;renderMessages();}
- }catch(error){
-  console.error("Support message loading failed:",error);
-  if(options.initial){$("chatArea").replaceChildren();const item=document.createElement("div");item.className="empty";item.textContent=error.message||"Unable to load support chat.";$("chatArea").appendChild(item);}
-  if(error.status===401)redirectToLogin();
- }finally{loading=false;}
-}
-async function sendHumanMessage(message){return apiRequest("/support/messages",{method:"POST",body:{message}});}
-async function sendMessage(event){
- event.preventDefault();if(sending)return;
- const input=$("messageInput"),message=input.value.trim();
- if(!message){showNotice("Please write a message first.","error");return;}
- if(message.length>5000){showNotice("Message cannot exceed 5000 characters.","error");return;}
- hideNotice();
- if(!humanSupportMode){input.value="";input.style.height="42px";addLocalMessage("user",message);addAIAnswer(message);return;}
- sending=true;$("sendButton").disabled=true;input.disabled=true;$("sendButton").textContent="…";
- try{
-  const data=await sendHumanMessage(message);
-  if(!data||data.success!==true)throw new Error(data.message||"Message could not be sent.");
-  input.value="";input.style.height="42px";
-  if(data.message){serverMessages.push(normalizeMessage(data.message));lastMessageSignature="";renderMessages();}
-  await loadMessages();showNotice("Your message has been sent to GLO 365 Support.","success");
- }catch(error){
-  console.error("Sending support message failed:",error);
-  if(error.status===401){redirectToLogin();return;}
-  showNotice(error.message||"Unable to send your message.","error");
- }finally{sending=false;$("sendButton").disabled=false;input.disabled=false;$("sendButton").textContent="➤";}
+function getFAQAnswer(text, forcedTopic) {
+  return FAQ[forcedTopic || detectTopic(text)] || FAQ.general;
 }
 
-/* QUICK HELP */
-document.querySelectorAll(".quick-btn").forEach(button=>{
- button.addEventListener("click",()=>{
-  const topic=button.dataset.topic,label=button.textContent.replace(/^[^\w]+/,"").trim();
-  if(topic==="human"){humanSupportMode=true;addLocalMessage("user",label);addAIAnswer(label,"human");showNotice("Human Support mode selected. Your next message will be sent to Admin.","info");return;}
-  humanSupportMode=false;addLocalMessage("user",label);addAIAnswer(label,topic);
- });
+function addAIAnswer(text, forcedTopic) {
+  showTyping();
+
+  const delay = 650 + Math.min(text.length * 8, 800);
+
+  typingTimer = setTimeout(() => {
+    hideTyping();
+
+    const topic = forcedTopic || detectTopic(text);
+
+    addLocalMessage("ai", getFAQAnswer(text, topic));
+
+    if (topic === "human") {
+      humanSupportMode = true;
+      updateComposerNote();
+    }
+  }, delay);
+}
+
+/* ==========================================
+   D1 SUPPORT CONVERSATION API
+========================================== */
+
+/*
+  Current backend endpoints:
+
+  GET  /api/support/conversations
+  POST /api/support/conversations
+
+  GET  /api/support/conversations/:id
+  POST /api/support/conversations/:id/messages
+*/
+
+async function findOpenConversation() {
+  const data = await apiRequest(
+    "/support/conversations?limit=30"
+  );
+
+  const conversations = Array.isArray(data.conversations)
+    ? data.conversations
+    : [];
+
+  const open = conversations.find(
+    item => String(item.status).toLowerCase() === "open"
+  );
+
+  if (open) {
+    conversationId = Number(open.id);
+    conversationStatus = "open";
+
+    await loadConversation();
+
+    return true;
+  }
+
+  conversationId = null;
+  conversationStatus = "open";
+
+  return false;
+}
+
+async function loadConversation() {
+  if (!conversationId) return;
+
+  const data = await apiRequest(
+    "/support/conversations/" + encodeURIComponent(conversationId)
+  );
+
+  if (data.conversation) {
+    conversationStatus = String(
+      data.conversation.status || "open"
+    ).toLowerCase();
+  }
+
+  const incoming = Array.isArray(data.messages)
+    ? data.messages.map(normalizeMessage)
+    : [];
+
+  const signature = incoming.map(item =>
+    String(item.id) + "|" +
+    item.sender_role + "|" +
+    item.message + "|" +
+    item.created_at
+  ).join("||");
+
+  if (signature !== lastMessageSignature) {
+    serverMessages = incoming;
+    lastMessageSignature = signature;
+    renderMessages();
+  } else {
+    updateComposerNote();
+  }
+}
+
+async function loadMessages(options = {}) {
+  if (loading) return;
+
+  loading = true;
+
+  try {
+    if (!conversationId) {
+      const found = await findOpenConversation();
+
+      if (!found) {
+        serverMessages = [];
+        lastMessageSignature = "";
+        renderMessages();
+      }
+
+      return;
+    }
+
+    await loadConversation();
+
+  } catch (error) {
+    console.error("Support message loading failed:", error);
+
+    if (options.initial) {
+      $("chatArea").replaceChildren();
+
+      const item = document.createElement("div");
+      item.className = "empty";
+      item.textContent =
+        error.message || "Unable to load support chat.";
+
+      $("chatArea").appendChild(item);
+    }
+
+    if (error.status === 401) {
+      redirectToLogin();
+    }
+
+  } finally {
+    loading = false;
+  }
+}
+
+/* ==========================================
+   CREATE OR REUSE SUPPORT CONVERSATION
+========================================== */
+
+async function sendHumanMessage(message) {
+  // If an open conversation exists, send to it.
+  if (conversationId) {
+    return apiRequest(
+      "/support/conversations/" +
+      encodeURIComponent(conversationId) +
+      "/messages",
+      {
+        method: "POST",
+        body: { message }
+      }
+    );
+  }
+
+  // Otherwise create a new conversation.
+  const data = await apiRequest(
+    "/support/conversations",
+    {
+      method: "POST",
+      body: { message }
+    }
+  );
+
+  if (data.conversation_id) {
+    conversationId = Number(data.conversation_id);
+    conversationStatus = "open";
+  }
+
+  return data;
+}
+
+/* ==========================================
+   SEND MESSAGE
+========================================== */
+
+async function sendMessage(event) {
+  event.preventDefault();
+
+  if (sending) return;
+
+  const input = $("messageInput");
+  const message = input.value.trim();
+
+  if (!message) {
+    showNotice("Please write a message first.", "error");
+    return;
+  }
+
+  if (message.length > 5000) {
+    showNotice("Message cannot exceed 5000 characters.", "error");
+    return;
+  }
+
+  hideNotice();
+
+  // LOCAL FAQ MODE
+  if (!humanSupportMode) {
+    input.value = "";
+    input.style.height = "42px";
+
+    addLocalMessage("user", message);
+    addAIAnswer(message);
+
+    return;
+  }
+
+  // HUMAN SUPPORT MODE
+  if (conversationStatus !== "open") {
+    showNotice(
+      "This support conversation is closed. Please contact support again later.",
+      "error"
+    );
+    return;
+  }
+
+  sending = true;
+
+  $("sendButton").disabled = true;
+  input.disabled = true;
+  $("sendButton").textContent = "…";
+
+  try {
+    await sendHumanMessage(message);
+
+    input.value = "";
+    input.style.height = "42px";
+
+    // Reload from D1 so the actual server message is displayed.
+    await loadMessages();
+
+    showNotice(
+      "Your message has been sent to GLO 365 Support.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Sending support message failed:", error);
+
+    if (error.status === 401) {
+      redirectToLogin();
+      return;
+    }
+
+    // If the previous conversation was closed,
+    // refresh the list before allowing another send.
+    if (error.status === 403 || error.status === 404) {
+      conversationId = null;
+      conversationStatus = "open";
+
+      try {
+        await findOpenConversation();
+      } catch (_) {}
+    }
+
+    showNotice(
+      error.message || "Unable to send your message.",
+      "error"
+    );
+
+  } finally {
+    sending = false;
+
+    input.disabled = false;
+    $("sendButton").disabled = false;
+    $("sendButton").textContent = "➤";
+
+    updateComposerNote();
+  }
+}
+
+/* ==========================================
+   QUICK HELP
+========================================== */
+
+document.querySelectorAll(".quick-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    const topic = button.dataset.topic;
+
+    const label = button.textContent
+      .replace(/^[^\w]+/, "")
+      .trim();
+
+    if (topic === "human") {
+      humanSupportMode = true;
+
+      updateComposerNote();
+
+      if (conversationStatus !== "open") {
+        showNotice(
+          "This conversation is closed. A new message can start a new support conversation if no open conversation exists.",
+          "info"
+        );
+      } else {
+        showNotice(
+          "Human Support mode selected. Your next message will be sent to Admin.",
+          "info"
+        );
+      }
+
+      addLocalMessage("user", label);
+      addAIAnswer(label, "human");
+
+      return;
+    }
+
+    humanSupportMode = false;
+
+    updateComposerNote();
+
+    addLocalMessage("user", label);
+    addAIAnswer(label, topic);
+  });
 });
-$("backButton").addEventListener("click",()=>{if(history.length>1)history.back();else location.href="profile.html";});
-$("messageForm").addEventListener("submit",sendMessage);
-$("messageInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();$("messageForm").requestSubmit();}});
-$("messageInput").addEventListener("input",function(){this.style.height="42px";this.style.height=Math.min(this.scrollHeight,110)+"px";});
-function startAutoRefresh(){if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(!document.hidden&&!sending)loadMessages();},5000);}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMessages();});
-async function initializeSupport(){
- try{const user=await checkLogin();if(!user)return;await loadMessages({initial:true});startAutoRefresh();}
- catch(error){
-  console.error("Support initialization failed:",error);
-  if(error.status===401){redirectToLogin();return;}
-  $("chatArea").replaceChildren();const item=document.createElement("div");item.className="empty";item.textContent=error.message||"Unable to open support.";$("chatArea").appendChild(item);
- }
+
+/* ==========================================
+   EVENT LISTENERS
+========================================== */
+
+$("backButton").addEventListener("click", () => {
+  if (history.length > 1) {
+    history.back();
+  } else {
+    location.href = "profile.html";
+  }
+});
+
+$("messageForm").addEventListener(
+  "submit",
+  sendMessage
+);
+
+$("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("messageForm").requestSubmit();
+  }
+});
+
+$("messageInput").addEventListener("input", function() {
+  this.style.height = "42px";
+  this.style.height = Math.min(this.scrollHeight, 110) + "px";
+});
+
+/* ==========================================
+   AUTO REFRESH
+========================================== */
+
+function startAutoRefresh() {
+  if (refreshTimer) {
+    clearInterval(refreshTimer);
+  }
+
+  refreshTimer = setInterval(() => {
+    if (!document.hidden && !sending) {
+      loadMessages();
+    }
+  }, POLL_INTERVAL);
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    loadMessages();
+  }
+});
+
+/* ==========================================
+   INITIALIZE SUPPORT
+========================================== */
+
+async function initializeSupport() {
+  try {
+    const user = await checkLogin();
+
+    if (!user) return;
+
+    await loadMessages({ initial: true });
+
+    startAutoRefresh();
+
+  } catch (error) {
+    console.error("Support initialization failed:", error);
+
+    if (error.status === 401) {
+      redirectToLogin();
+      return;
+    }
+
+    $("chatArea").replaceChildren();
+
+    const item = document.createElement("div");
+    item.className = "empty";
+    item.textContent =
+      error.message || "Unable to open support.";
+
+    $("chatArea").appendChild(item);
+  }
+}
+
 initializeSupport();
-window.addEventListener("beforeunload",()=>{if(refreshTimer)clearInterval(refreshTimer);if(typingTimer)clearTimeout(typingTimer);});
+
+window.addEventListener("beforeunload", () => {
+  if (refreshTimer) clearInterval(refreshTimer);
+  if (typingTimer) clearTimeout(typingTimer);
+});
 </script>
 </body>
 </html>
