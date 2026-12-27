@@ -14,6 +14,11 @@
  * GET   /api/admin/support/conversations/:id
  * POST  /api/admin/support/conversations/:id/messages
  * PATCH /api/admin/support/conversations/:id
+ *
+ * IMPORTANT:
+ * users.id is TEXT / UUID.
+ * support_conversations.id is INTEGER.
+ * support_messages.sender_id is TEXT.
  */
 
 import { authenticate, requireAdmin } from "../middleware/auth.js";
@@ -43,7 +48,10 @@ function cleanMessage(value) {
 
 function validId(value) {
   const id = Number(value);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+
+  return Number.isSafeInteger(id) && id > 0
+    ? id
+    : null;
 }
 
 function getLimit(value, fallback = 30) {
@@ -106,7 +114,7 @@ async function addMessage(
     VALUES(?,?,?,?)
   `).bind(
     conversationId,
-    senderId,
+    String(senderId),
     senderRole,
     message
   ).run();
@@ -166,7 +174,15 @@ export async function handleSupportRoutes(request, env, url) {
     }, 401);
   }
 
-  const userId = Number(auth.user.id);
+  // User IDs are TEXT / UUID. Never convert them to Number.
+  const userId = String(auth.user.id || "").trim();
+
+  if (!userId || userId.length > 100) {
+    return json({
+      success: false,
+      message: "Invalid authenticated user ID."
+    }, 401);
+  }
 
   if (isAdminRoute) {
     const denied = requireAdmin(auth);
@@ -248,9 +264,14 @@ export async function handleSupportRoutes(request, env, url) {
         VALUES(?, 'open')
       `).bind(userId).run();
 
-      const conversationId = Number(created.meta?.last_row_id);
+      const conversationId = Number(
+        created.meta?.last_row_id
+      );
 
-      if (!conversationId) {
+      if (
+        !Number.isSafeInteger(conversationId) ||
+        conversationId <= 0
+      ) {
         return json({
           success: false,
           message: "Could not create support conversation."
@@ -301,7 +322,7 @@ export async function handleSupportRoutes(request, env, url) {
 
       if (
         !conversation ||
-        Number(conversation.user_id) !== userId
+        String(conversation.user_id) !== userId
       ) {
         return json({
           success: false,
@@ -349,7 +370,7 @@ export async function handleSupportRoutes(request, env, url) {
 
       if (
         !conversation ||
-        Number(conversation.user_id) !== userId
+        String(conversation.user_id) !== userId
       ) {
         return json({
           success: false,
@@ -617,6 +638,8 @@ export async function handleSupportRoutes(request, env, url) {
     }, 405);
 
   } catch (error) {
+    console.error("GLO365 Support route error:", error);
+
     return json({
       success: false,
       message: "Support request failed."
