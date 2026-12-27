@@ -9,311 +9,51 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
- font-family:Arial,sans-serif;
- background:#f0f7fd;
- color:#18334d;
-}
-
-.app{
- max-width:850px;
- min-height:100vh;
- margin:auto;
- background:#fff;
- padding-bottom:35px;
- box-shadow:0 0 25px #163c5c0b;
-}
-
-.header{
- background:linear-gradient(120deg,#1687d5,#2196e8);
- padding:18px 16px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
-}
-
-.logo{
- font-size:27px;
- font-weight:900;
- color:#fff;
-}
-
+body{font-family:Arial,sans-serif;background:#f0f7fd;color:#18334d}
+.app{max-width:850px;min-height:100vh;margin:auto;background:#fff;padding-bottom:35px;box-shadow:0 0 25px #163c5c0b}
+.header{background:linear-gradient(120deg,#1687d5,#2196e8);padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:27px;font-weight:900;color:#fff}
 .logo span{color:#d9f0ff}
-
-.admin-label{
- background:#fff;
- color:#167fc4;
- padding:9px 13px;
- border-radius:30px;
- font-size:12px;
- font-weight:bold;
-}
-
-.page-title{
- background:#2196e8;
- color:#fff;
- text-align:center;
- padding:17px 10px;
- font-size:20px;
- font-weight:900;
-}
-
-.subtitle{
- background:#eff8ff;
- color:#167fc4;
- text-align:center;
- padding:12px;
- font-size:13px;
- font-weight:bold;
-}
-
+.admin-label{background:#fff;color:#167fc4;padding:9px 13px;border-radius:30px;font-size:12px;font-weight:bold}
+.page-title{background:#2196e8;color:#fff;text-align:center;padding:17px 10px;font-size:20px;font-weight:900}
+.subtitle{background:#eff8ff;color:#167fc4;text-align:center;padding:12px;font-size:13px;font-weight:bold}
 .container{padding:15px}
-
-.card{
- background:#fff;
- border:1px solid #dcebf6;
- border-radius:13px;
- padding:16px;
- margin-bottom:15px;
- box-shadow:0 3px 12px #163c5c08;
-}
-
-.card-title{
- color:#167fc4;
- font-size:16px;
- font-weight:900;
- margin-bottom:14px;
-}
-
+.card{background:#fff;border:1px solid #dcebf6;border-radius:13px;padding:16px;margin-bottom:15px;box-shadow:0 3px 12px #163c5c08}
+.card-title{color:#167fc4;font-size:16px;font-weight:900;margin-bottom:14px}
 .field{margin-bottom:13px}
-
-.field label{
- display:block;
- color:#526f87;
- font-size:12px;
- font-weight:bold;
- margin-bottom:7px;
-}
-
-.field input,
-.field select{
- width:100%;
- height:46px;
- border:1px solid #cbdfee;
- border-radius:9px;
- padding:8px 12px;
- outline:none;
- background:#f7fbff;
- color:#18334d;
- font-size:15px;
-}
-
-.field input:focus,
-.field select:focus{
- border-color:#2196e8;
- background:#fff;
- box-shadow:0 0 0 3px #2196e817;
-}
-
-.result-input{
- text-align:center;
- font-size:25px!important;
- font-weight:900;
- letter-spacing:8px;
-}
-
-.primary-btn{
- width:100%;
- border:0;
- border-radius:9px;
- padding:14px 10px;
- background:linear-gradient(90deg,#1687d5,#2196e8);
- color:#fff;
- font-size:15px;
- font-weight:900;
- cursor:pointer;
-}
-
-.primary-btn:disabled{
- opacity:.55;
- cursor:not-allowed;
-}
-
-.secondary-btn{
- border:1px solid #cbdfee;
- border-radius:8px;
- padding:9px 12px;
- background:#eff8ff;
- color:#167fc4;
- font-size:12px;
- font-weight:bold;
- cursor:pointer;
-}
-
-.danger-btn{
- border:1px solid #f0c4c8;
- border-radius:8px;
- padding:9px 12px;
- background:#fff2f2;
- color:#b42332;
- font-size:12px;
- font-weight:bold;
- cursor:pointer;
-}
-
-.status{
- padding:13px;
- border-radius:9px;
- background:#eff8ff;
- border:1px solid #dcebf6;
- color:#526f87;
- font-size:12px;
- line-height:1.7;
- margin-bottom:14px;
- overflow-wrap:anywhere;
-}
-
-.status strong{
- display:block;
- color:#167fc4;
- font-size:13px;
- margin-bottom:3px;
-}
-
-.status.success{
- background:#effbf3;
- border-color:#b9e4ca;
- color:#187344;
-}
-
-.status.error{
- background:#fff0f0;
- border-color:#f0b8b8;
- color:#b42332;
-}
-
-.schedule-grid{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:8px;
-}
-
-.schedule-item{
- background:#eff8ff;
- border:1px solid #dcebf6;
- border-radius:9px;
- padding:12px 5px;
- text-align:center;
- min-width:0;
-}
-
-.schedule-item span{
- display:block;
- color:#8195a8;
- font-size:10px;
- margin-bottom:6px;
-}
-
-.schedule-item strong{
- color:#0874c5;
- font-size:13px;
- overflow-wrap:anywhere;
-}
-
-.table-wrap{
- overflow-x:auto;
- width:100%;
-}
-
-table{
- width:100%;
- border-collapse:collapse;
- min-width:580px;
-}
-
-th,td{
- padding:11px 9px;
- border-bottom:1px solid #e7f0f7;
- text-align:left;
- font-size:12px;
- vertical-align:middle;
-}
-
-th{
- background:#eff8ff;
- color:#167fc4;
- font-weight:900;
-}
-
+.field label{display:block;color:#526f87;font-size:12px;font-weight:bold;margin-bottom:7px}
+.field input,.field select{width:100%;height:46px;border:1px solid #cbdfee;border-radius:9px;padding:8px 12px;outline:none;background:#f7fbff;color:#18334d;font-size:15px}
+.field input:focus,.field select:focus{border-color:#2196e8;background:#fff;box-shadow:0 0 0 3px #2196e817}
+.result-input{text-align:center;font-size:25px!important;font-weight:900;letter-spacing:8px}
+.primary-btn{width:100%;border:0;border-radius:9px;padding:14px 10px;background:linear-gradient(90deg,#1687d5,#2196e8);color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+.primary-btn:disabled{opacity:.55;cursor:not-allowed}
+.secondary-btn{border:1px solid #cbdfee;border-radius:8px;padding:9px 12px;background:#eff8ff;color:#167fc4;font-size:12px;font-weight:bold;cursor:pointer}
+.danger-btn{border:1px solid #f0c4c8;border-radius:8px;padding:9px 12px;background:#fff2f2;color:#b42332;font-size:12px;font-weight:bold;cursor:pointer}
+.status{padding:13px;border-radius:9px;background:#eff8ff;border:1px solid #dcebf6;color:#526f87;font-size:12px;line-height:1.7;margin-bottom:14px;overflow-wrap:anywhere}
+.status strong{display:block;color:#167fc4;font-size:13px;margin-bottom:3px}
+.status.success{background:#effbf3;border-color:#b9e4ca;color:#187344}
+.status.success strong{color:#187344}
+.status.error{background:#fff0f0;border-color:#f0b8b8;color:#b42332}
+.status.error strong{color:#b42332}
+.schedule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.schedule-item{background:#eff8ff;border:1px solid #dcebf6;border-radius:9px;padding:12px 5px;text-align:center;min-width:0}
+.schedule-item span{display:block;color:#8195a8;font-size:10px;margin-bottom:6px}
+.schedule-item strong{color:#0874c5;font-size:13px;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;width:100%}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{padding:11px 9px;border-bottom:1px solid #e7f0f7;text-align:left;font-size:12px;vertical-align:middle}
+th{background:#eff8ff;color:#167fc4;font-weight:900}
 td{color:#526f87}
-
-.result-number{
- font-size:19px;
- font-weight:900;
- letter-spacing:3px;
- color:#0874c5;
-}
-
-.win-count{
- color:#187344;
- font-weight:900;
-}
-
-.loss-count{
- color:#b42332;
- font-weight:900;
-}
-
-.pending-count{
- color:#a36c13;
- font-weight:900;
-}
-
-.result-badge{
- display:inline-block;
- padding:5px 8px;
- border-radius:20px;
- font-size:10px;
- font-weight:900;
-}
-
-.result-badge.published{
- background:#e8f8ee;
- color:#187344;
-}
-
-.result-badge.pending{
- background:#fff5df;
- color:#946315;
-}
-
-.empty{
- padding:25px 10px;
- text-align:center;
- color:#8195a8;
- font-size:13px;
-}
-
-.notice{
- background:#fff8e8;
- border:1px solid #f0dfb4;
- color:#84651d;
- padding:12px;
- border-radius:9px;
- font-size:12px;
- line-height:1.7;
- margin-bottom:14px;
-}
-
-.footer{
- text-align:center;
- padding:10px;
- color:#8195a8;
- font-size:11px;
-}
-
+.result-number{font-size:19px;font-weight:900;letter-spacing:3px;color:#0874c5}
+.win-count{color:#187344;font-weight:900}
+.loss-count{color:#b42332;font-weight:900}
+.pending-count{color:#a36c13;font-weight:900}
+.result-badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:900}
+.result-badge.published{background:#e8f8ee;color:#187344}
+.result-badge.pending{background:#fff5df;color:#946315}
+.empty{padding:25px 10px;text-align:center;color:#8195a8;font-size:13px}
+.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#84651d;padding:12px;border-radius:9px;font-size:12px;line-height:1.7;margin-bottom:14px}
+.footer{text-align:center;padding:10px;color:#8195a8;font-size:11px}
 @media(max-width:480px){
  .container{padding:10px}
  .card{padding:13px}
@@ -326,7 +66,6 @@ td{color:#526f87}
 </head>
 
 <body>
-
 <div class="app">
 
 <header class="header">
@@ -335,10 +74,7 @@ td{color:#526f87}
 </header>
 
 <div class="page-title">💎 DAILY MILLIONAIRE ADMIN</div>
-
-<div class="subtitle">
- Manage Daily Draw &amp; Publish Results
-</div>
+<div class="subtitle">Manage Daily Draw &amp; Publish Results</div>
 
 <main class="container">
 
@@ -348,36 +84,29 @@ td{color:#526f87}
  </div>
 
  <section class="card">
-
   <div class="card-title">📅 Daily Draw Schedule</div>
 
   <div class="schedule-grid">
-
    <div class="schedule-item">
     <span>SELECTED DRAW</span>
     <strong id="scheduleDraw">—</strong>
    </div>
-
    <div class="schedule-item">
     <span>BETTING CLOSES</span>
     <strong id="scheduleClose">—</strong>
    </div>
-
    <div class="schedule-item">
     <span>DRAW STATUS</span>
     <strong id="scheduleStatus">—</strong>
    </div>
-
   </div>
 
   <p style="font-size:11px;color:#8195a8;text-align:center;margin-top:12px">
    Bangladesh Time — Asia/Dhaka · Closing time is one hour before the draw.
   </p>
-
  </section>
 
  <section class="card">
-
   <div class="card-title">🏆 Publish Daily Millionaire Result</div>
 
   <div class="notice">
@@ -388,7 +117,6 @@ td{color:#526f87}
   </div>
 
   <form id="publishForm">
-
    <div class="field">
     <label for="drawDate">SELECT DRAW DATE</label>
     <select id="drawDate" required disabled>
@@ -398,9 +126,7 @@ td{color:#526f87}
 
    <div class="field">
     <label for="resultNumber">WINNING NUMBER (3 DIGITS)</label>
-    <input
-     type="text"
-     id="resultNumber"
+    <input type="text" id="resultNumber"
      class="result-input"
      inputmode="numeric"
      maxlength="3"
@@ -409,25 +135,16 @@ td{color:#526f87}
      placeholder="000"
      autocomplete="off"
      required
-     disabled
-    >
+     disabled>
    </div>
 
-   <button
-    type="submit"
-    class="primary-btn"
-    id="publishButton"
-    disabled
-   >
+   <button type="submit" class="primary-btn" id="publishButton" disabled>
     PUBLISH RESULT
    </button>
-
   </form>
-
  </section>
 
  <section class="card">
-
   <div class="card-title">📋 Previous Draw Results</div>
 
   <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
@@ -437,7 +154,6 @@ td{color:#526f87}
   </div>
 
   <div class="table-wrap">
-
    <table>
     <thead>
      <tr>
@@ -451,105 +167,82 @@ td{color:#526f87}
       <th>Published</th>
      </tr>
     </thead>
-
     <tbody id="resultsBody">
-     <tr>
-      <td colspan="8" class="empty">Loading results...</td>
-     </tr>
+     <tr><td colspan="8" class="empty">Waiting for server...</td></tr>
     </tbody>
    </table>
-
   </div>
-
  </section>
 
  <section class="card">
-
   <div class="card-title">⚙️ Admin Actions</div>
 
-  <button
-   type="button"
-   class="secondary-btn"
-   id="homeButton"
-   style="width:100%;margin-bottom:9px"
-  >
+  <button type="button" class="secondary-btn" id="homeButton"
+   style="width:100%;margin-bottom:9px">
    ← BACK TO ADMIN DASHBOARD
   </button>
 
-  <button
-   type="button"
-   class="danger-btn"
-   id="logoutButton"
-   style="width:100%"
-  >
+  <button type="button" class="danger-btn" id="logoutButton"
+   style="width:100%">
    LOG OUT
   </button>
-
  </section>
 
 </main>
 
-<div class="footer">
- GLO 365 · Daily Millionaire Administration
-</div>
-
+<div class="footer">GLO 365 · Daily Millionaire Administration</div>
 </div>
 
 <script>
 "use strict";
 
-/*
- GLO 365 DAILY MILLIONAIRE ADMIN
-
- Worker API:
-
- GET  /api/auth/me
- GET  /api/admin/daily-millionaire/draws
- POST /api/admin/daily-millionaire/results
-
- Authentication:
- Bearer token from sessionStorage.
-
- Database:
- Cloudflare D1.
-
- Timezone:
- Asia/Dhaka.
-
- Published results cannot be edited.
- No wallet balance changes.
-*/
+/* =========================================
+   CONFIGURATION
+========================================= */
 
 const API_BASE_URL =
  "https://glo365-api.glo365thailand.workers.dev/api";
+
+const TOKEN_KEY = "glo365_token";
+const USER_KEY = "glo365_user";
+const REQUEST_TIMEOUT = 20000;
 
 let adminUser = null;
 let draws = [];
 let busy = false;
 
-const pageStatus = document.getElementById("pageStatus");
-const publishForm = document.getElementById("publishForm");
-const publishButton = document.getElementById("publishButton");
-const resultsBody = document.getElementById("resultsBody");
-const resultInput = document.getElementById("resultNumber");
-const dateInput = document.getElementById("drawDate");
-const refreshButton = document.getElementById("refreshButton");
+const $ = id => document.getElementById(id);
 
-const scheduleDraw = document.getElementById("scheduleDraw");
-const scheduleClose = document.getElementById("scheduleClose");
-const scheduleStatus = document.getElementById("scheduleStatus");
+const pageStatus = $("pageStatus");
+const publishForm = $("publishForm");
+const publishButton = $("publishButton");
+const resultsBody = $("resultsBody");
+const resultInput = $("resultNumber");
+const dateInput = $("drawDate");
+const refreshButton = $("refreshButton");
+
+const scheduleDraw = $("scheduleDraw");
+const scheduleClose = $("scheduleClose");
+const scheduleStatus = $("scheduleStatus");
 
 
 /* =========================================
-   AUTHENTICATION
+   SESSION TOKEN
 ========================================= */
 
 function getToken() {
  try {
-  return sessionStorage.getItem("glo365_token") || "";
- } catch {
+  return sessionStorage.getItem(TOKEN_KEY) || "";
+ } catch (error) {
   return "";
  }
+}
+
+function clearSession() {
+ try {
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+ } catch (error) {}
 }
 
 function authHeaders(extra = {}) {
@@ -563,42 +256,87 @@ function authHeaders(extra = {}) {
  return headers;
 }
 
-async function apiRequest(path, options = {}) {
- const response = await fetch(API_BASE_URL + path, {
-  ...options,
-  credentials: "omit",
-  cache: "no-store",
-  headers: authHeaders({
-   ...(options.body ? {"Content-Type":"application/json"} : {}),
-   ...(options.headers || {})
-  })
- });
 
- let data;
+/* =========================================
+   API REQUEST WITH TIMEOUT
+========================================= */
+
+async function apiRequest(path, options = {}) {
+ const controller = new AbortController();
+ let timedOut = false;
+
+ const timer = setTimeout(() => {
+  timedOut = true;
+  controller.abort();
+ }, REQUEST_TIMEOUT);
 
  try {
-  data = await response.json();
- } catch {
-  throw new Error("Server returned an invalid response.");
- }
+  const response = await fetch(API_BASE_URL + path, {
+   ...options,
+   signal: controller.signal,
+   credentials: "omit",
+   cache: "no-store",
+   headers: authHeaders({
+    "Accept": "application/json",
+    ...(options.body ? {"Content-Type":"application/json"} : {}),
+    ...(options.headers || {})
+   })
+  });
 
- if (!response.ok || data.success === false) {
-  if (response.status === 401) {
-   throw new Error("Admin login session expired. Please login again.");
+  let data;
+
+  try {
+   data = await response.json();
+  } catch (error) {
+   throw new Error(
+    "Server returned an invalid response. HTTP " + response.status
+   );
   }
 
-  if (response.status === 403) {
-   throw new Error("Access denied. Only authorized Admin accounts can use this page.");
+  if (!response.ok || data.success === false) {
+   if (response.status === 401) {
+    throw new Error("Authentication required. Please login again.");
+   }
+
+   if (response.status === 403) {
+    throw new Error("Access denied. Admin permission is required.");
+   }
+
+   if (response.status === 404) {
+    throw new Error(
+     "API endpoint not found. Millionaire Admin API is missing or not deployed."
+    );
+   }
+
+   throw new Error(
+    data.message ||
+    data.error ||
+    "Server request failed. HTTP " + response.status
+   );
   }
 
-  throw new Error(
-   data.message ||
-   data.error ||
-   "Request failed (" + response.status + ")."
-  );
- }
+  return data;
 
- return data;
+ } catch (error) {
+  if (timedOut) {
+   throw new Error("Server connection timed out. Please try again.");
+  }
+
+  if (error.name === "AbortError") {
+   throw new Error("The server request was interrupted.");
+  }
+
+  if (error instanceof TypeError) {
+   throw new Error(
+    "Unable to connect to API server. Check internet, API URL and CORS settings."
+   );
+  }
+
+  throw error;
+
+ } finally {
+  clearTimeout(timer);
+ }
 }
 
 
@@ -623,28 +361,21 @@ function setStatus(title, message, type = "") {
    DATE & TIME
 ========================================= */
 
-function parseDrawDate(value) {
- if (!value) return null;
-
- const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
- if (!match) return null;
-
- return new Date(
-  Number(match[1]),
-  Number(match[2]) - 1,
-  Number(match[3])
- );
-}
-
 function formatDate(value) {
  if (!value) return "—";
 
- const date = parseDrawDate(value);
+ const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
- if (!date || Number.isNaN(date.getTime())) {
-  return String(value);
- }
+ if (!match) return String(value);
+
+ const date = new Date(
+  Date.UTC(
+   Number(match[1]),
+   Number(match[2]) - 1,
+   Number(match[3]),
+   12
+  )
+ );
 
  return new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
@@ -659,9 +390,7 @@ function formatDateTime(value) {
 
  const date = new Date(value);
 
- if (Number.isNaN(date.getTime())) {
-  return "—";
- }
+ if (Number.isNaN(date.getTime())) return "—";
 
  return new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
@@ -679,9 +408,7 @@ function formatTime(value) {
 
  const date = new Date(value);
 
- if (Number.isNaN(date.getTime())) {
-  return "—";
- }
+ if (Number.isNaN(date.getTime())) return "—";
 
  return new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
@@ -689,23 +416,6 @@ function formatTime(value) {
   minute: "2-digit",
   hour12: true
  }).format(date);
-}
-
-function getBangladeshDate() {
- const parts = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Dhaka",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit"
- }).formatToParts(new Date());
-
- const values = {};
-
- parts.forEach(part => {
-  values[part.type] = part.value;
- });
-
- return values.year + "-" + values.month + "-" + values.day;
 }
 
 
@@ -723,23 +433,24 @@ function updateSchedule(draw) {
 
  scheduleDraw.textContent = formatTime(draw.draw_at);
 
- if (draw.draw_at) {
-  const drawTime = new Date(draw.draw_at).getTime();
+ const drawTime = draw.draw_at
+  ? new Date(draw.draw_at).getTime()
+  : NaN;
 
-  if (Number.isFinite(drawTime)) {
-   scheduleClose.textContent = formatTime(
-    new Date(drawTime - 60 * 60 * 1000).toISOString()
-   );
-  } else {
-   scheduleClose.textContent = "—";
-  }
- } else {
+ if (!Number.isFinite(drawTime)) {
   scheduleClose.textContent = "—";
+  scheduleStatus.textContent = "Unknown";
+  return;
  }
+
+ const closeTime = drawTime - (60 * 60 * 1000);
+ scheduleClose.textContent = formatTime(
+  new Date(closeTime).toISOString()
+ );
 
  if (draw.result !== null && draw.result !== undefined) {
   scheduleStatus.textContent = "Published";
- } else if (draw.betting_locked) {
+ } else if (Date.now() >= closeTime) {
   scheduleStatus.textContent = "Closed";
  } else {
   scheduleStatus.textContent = "Open";
@@ -767,7 +478,6 @@ function renderDrawSelector() {
 
  available.forEach(draw => {
   const option = document.createElement("option");
-
   option.value = String(draw.id);
   option.textContent =
    formatDate(draw.draw_date) +
@@ -817,8 +527,12 @@ dateInput.addEventListener("change", updateSelectedDraw);
 ========================================= */
 
 async function verifyAdmin() {
- if (!getToken()) {
-  throw new Error("Login session not found. Please login again.");
+ const token = getToken();
+
+ if (!token) {
+  throw new Error(
+   "Login session not found. Please login from the same browser tab."
+  );
  }
 
  const data = await apiRequest("/auth/me");
@@ -827,11 +541,21 @@ async function verifyAdmin() {
   throw new Error("Could not verify your account.");
  }
 
- if (data.user.role !== "admin" || data.user.status !== "active") {
-  throw new Error("Admin permission required.");
+ const role = String(data.user.role || "").toLowerCase();
+ const status = String(data.user.status || "").toLowerCase();
+
+ if (role !== "admin" || status !== "active") {
+  throw new Error("Admin permission required. Your account is not an active Admin.");
  }
 
  adminUser = data.user;
+
+ setStatus(
+  "ADMIN VERIFIED",
+  "Welcome " + (adminUser.username || "Admin") +
+  ". Loading Millionaire draw records...",
+  "success"
+ );
 
  await loadDraws();
 
@@ -840,7 +564,8 @@ async function verifyAdmin() {
   "Welcome " + (adminUser.username || "Admin") +
   ". You can manage Millionaire results.",
   "success"
- }
+ );
+}
 
 
 /* =========================================
@@ -849,10 +574,15 @@ async function verifyAdmin() {
 
 async function loadDraws() {
  const data = await apiRequest(
-  "/admin/daily-millionaire/draws"
+  "/admin/daily-millionaire/draws",
+  {method:"GET"}
  );
 
- draws = Array.isArray(data.draws) ? data.draws : [];
+ if (!Array.isArray(data.draws)) {
+  throw new Error("Server response does not contain a valid draws list.");
+ }
+
+ draws = data.draws;
 
  renderDraws();
  renderDrawSelector();
@@ -960,7 +690,7 @@ publishForm.addEventListener("submit", async event => {
  }
 
  const draw = draws.find(item =>
-  Number(item.id) === drawId
+  String(item.id) === String(drawId)
  );
 
  if (!draw) {
@@ -985,6 +715,7 @@ publishForm.addEventListener("submit", async event => {
 
  busy = true;
  publishButton.disabled = true;
+ refreshButton.disabled = true;
  publishButton.textContent = "PUBLISHING...";
 
  try {
@@ -1017,29 +748,25 @@ publishForm.addEventListener("submit", async event => {
   await loadDraws();
 
  } catch (error) {
-  setStatus(
-   "PUBLISH FAILED",
-   error.message,
-   "error"
-  );
-
+  setStatus("PUBLISH FAILED", error.message, "error");
   alert(error.message);
 
  } finally {
   busy = false;
   publishButton.textContent = "PUBLISH RESULT";
+  refreshButton.disabled = false;
   updateSelectedDraw();
  }
 });
 
 
 /* =========================================
-   RESULT INPUT RESTRICTION
+   RESULT INPUT
 ========================================= */
 
 resultInput.addEventListener("input", () => {
  resultInput.value = resultInput.value
-  .replace(/\D/g, "")
+  .replace(/[^0-9]/g, "")
   .slice(0, 3);
 });
 
@@ -1064,11 +791,7 @@ refreshButton.addEventListener("click", async () => {
   );
 
  } catch (error) {
-  setStatus(
-   "REFRESH FAILED",
-   error.message,
-   "error"
-  );
+  setStatus("REFRESH FAILED", error.message, "error");
 
  } finally {
   refreshButton.disabled = false;
@@ -1081,25 +804,20 @@ refreshButton.addEventListener("click", async () => {
    NAVIGATION
 ========================================= */
 
-document.getElementById("homeButton").addEventListener("click", () => {
+$("homeButton").addEventListener("click", () => {
  location.href = "admin.html";
 });
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
+$("logoutButton").addEventListener("click", async () => {
  if (!confirm("Are you sure you want to log out?")) return;
 
  try {
-  await apiRequest("/auth/logout", {
-   method: "POST"
-  });
+  await apiRequest("/auth/logout", {method:"POST"});
  } catch (error) {
-  // The local token is cleared even if the logout request fails.
+  // Local session is cleared even if the logout request fails.
  }
 
- try {
-  sessionStorage.removeItem("glo365_token");
- } catch (error) {}
-
+ clearSession();
  location.replace("login.html");
 });
 
@@ -1109,27 +827,28 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 ========================================= */
 
 async function startAdminPage() {
+ setStatus(
+  "CONNECTING TO SERVER",
+  "Checking your login session and Admin permission..."
+ );
+
  try {
   await verifyAdmin();
 
   refreshButton.disabled = false;
 
  } catch (error) {
-  setStatus(
-   "ADMIN ACCESS FAILED",
-   error.message,
-   "error"
-  );
+  setStatus("ADMIN ACCESS FAILED", error.message, "error");
 
   publishButton.disabled = true;
   refreshButton.disabled = true;
   resultInput.disabled = true;
   dateInput.disabled = true;
 
-  if (/login|session|unauthorized|authentication/i.test(error.message)) {
+  if (/authentication|required|login session|session expired/i.test(error.message)) {
    setTimeout(() => {
     location.replace("login.html");
-   }, 1200);
+   }, 2500);
   }
  }
 }
@@ -1137,6 +856,5 @@ async function startAdminPage() {
 startAdminPage();
 
 </script>
-
 </body>
 </html>
