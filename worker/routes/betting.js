@@ -19,8 +19,10 @@ async function readBody(request) {
 }
 
 function validDate(value) {
-  if (typeof value !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
     return false;
   }
 
@@ -37,9 +39,11 @@ function validIntegerAmount(value) {
 }
 
 function validateTwoDRows(inputRows) {
-  if (!Array.isArray(inputRows) ||
-      inputRows.length < 1 ||
-      inputRows.length > 50) {
+  if (
+    !Array.isArray(inputRows) ||
+    inputRows.length < 1 ||
+    inputRows.length > 50
+  ) {
     return {
       valid: false,
       message: "Select between 1 and 50 numbers."
@@ -118,11 +122,85 @@ function validateTwoDRows(inputRows) {
   };
 }
 
+/* PARSE SAVED BET ROWS */
+
+function parseRows(value) {
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  if (typeof value !== "string" || !value.trim()) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+/* NORMALIZE SINGLE / 2D BET */
+
+function normalizeStandardBet(bet) {
+  const amount = Number(bet.amount || 0);
+  const rows = parseRows(bet.details_json);
+
+  return {
+    id: `BET-${bet.id}`,
+    source_id: bet.id,
+    game_name: bet.game_name,
+    selection: bet.selection,
+    rows,
+    amount,
+    total_amount: amount,
+    discount_amount: 0,
+    payable_amount: amount,
+    status: bet.status,
+    draw_date: bet.draw_date,
+    created_at: bet.created_at
+  };
+}
+
+/* NORMALIZE 3 UP / 6 UP BET */
+
+function normalizeUpBet(bet, gameName, prefix) {
+  const rows = parseRows(bet.rows_json);
+
+  const totalAmount = Number(bet.total_amount || 0);
+  const discountAmount = Number(bet.discount_amount || 0);
+  const payableAmount = Number(bet.payable_amount || 0);
+
+  return {
+    id: `${prefix}-${bet.id}`,
+    source_id: bet.id,
+    game_name: gameName,
+    selection: rows.map(row => String(row.number ?? "")).join(","),
+    rows,
+    draw_number: bet.draw_number,
+    amount: payableAmount,
+    total_amount: totalAmount,
+    discount_percent: Number(bet.discount_percent || 0),
+    discount_amount: discountAmount,
+    payable_amount: payableAmount,
+    status: bet.status,
+    draw_date: bet.draw_date,
+    created_at: bet.created_at
+  };
+}
+
+/* ==========================================
+   BETTING ROUTES
+========================================== */
+
 export async function handleBettingRoutes(request, env, url) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
-  if (!path.startsWith("/api/betting")) return null;
+  if (!path.startsWith("/api/betting")) {
+    return null;
+  }
 
   const auth = await authenticate(request, env);
 
@@ -135,8 +213,12 @@ export async function handleBettingRoutes(request, env, url) {
 
   const userId = auth.user.id;
 
-  // GET /api/betting
-  // User's own betting history
+  /* ======================================
+     GET /api/betting
+     ALL GAME HISTORY
+     Single + 2D + 3 UP + 6 UP
+  ====================================== */
+
   if (path === "/api/betting" && method === "GET") {
     const limitValue = Number.parseInt(
       url.searchParams.get("limit") || "20",
@@ -153,15 +235,28 @@ export async function handleBettingRoutes(request, env, url) {
     );
 
     const offset = Number.isFinite(offsetValue)
-      ? Math.max(offsetValue, 0)
+      ? Math.min(Math.max(offsetValue, 0), 10000)
       : 0;
 
+    /*
+     * Fetch enough records from every table
+     * to produce a correctly sorted combined page.
+     */
+    const fetchLimit = Math.min(limit + offset, 10000);
+
     try {
-      const [user, bets] = await Promise.all([
+      const [
+        user,
+        standardResult,
+        threeUpResult,
+        sixUpResult
+      ] = await Promise.all([
+
         env.DB.prepare(`
           SELECT balance
           FROM users
           WHERE id = ?
+          LIMIT 1
         `).bind(userId).first(),
 
         env.DB.prepare(`
@@ -176,9 +271,46 @@ export async function handleBettingRoutes(request, env, url) {
             created_at
           FROM demo_bets
           WHERE user_id = ?
-          ORDER BY id DESC
-          LIMIT ? OFFSET ?
-        `).bind(userId, limit, offset).all()
+          ORDER BY created_at DESC, id DESC
+          LIMIT ?
+        `).bind(userId, fetchLimit).all(),
+
+        env.DB.prepare(`
+          SELECT
+            id,
+            draw_number,
+            rows_json,
+            total_amount,
+            discount_percent,
+            discount_amount,
+            payable_amount,
+            status,
+            draw_date,
+            created_at
+          FROM demo_3up_bets
+          WHERE user_id = ?
+          ORDER BY created_at DESC, id DESC
+          LIMIT ?
+        `).bind(userId, fetchLimit).all(),
+
+        env.DB.prepare(`
+          SELECT
+            id,
+            draw_number,
+            rows_json,
+            total_amount,
+            discount_percent,
+            discount_amount,
+            payable_amount,
+            status,
+            draw_date,
+            created_at
+          FROM demo_6up_bets
+          WHERE user_id = ?
+          ORDER BY created_at DESC, id DESC
+          LIMIT ?
+        `).bind(userId, fetchLimit).all()
+
       ]);
 
       if (!user) {
@@ -188,17 +320,59 @@ export async function handleBettingRoutes(request, env, url) {
         }, 404);
       }
 
+      const standardBets = (
+        standardResult.results || []
+      ).map(normalizeStandardBet);
+
+      const threeUpBets = (
+        threeUpResult.results || []
+      ).map(bet =>
+        normalizeUpBet(bet, "3 UP", "3UP")
+      );
+
+      const sixUpBets = (
+        sixUpResult.results || []
+      ).map(bet =>
+        normalizeUpBet(bet, "6 UP", "6UP")
+      );
+
+      const allBets = [
+        ...standardBets,
+        ...threeUpBets,
+        ...sixUpBets
+      ];
+
+      allBets.sort((a, b) => {
+        const timeA = new Date(a.created_at || 0).getTime();
+        const timeB = new Date(b.created_at || 0).getTime();
+
+        if (timeB !== timeA) {
+          return timeB - timeA;
+        }
+
+        return String(b.id).localeCompare(String(a.id));
+      });
+
+      const pageBets = allBets.slice(
+        offset,
+        offset + limit
+      );
+
       return json({
         success: true,
         balance: user.balance,
-        bets: bets.results || [],
+        bets: pageBets,
         pagination: {
           limit,
-          offset
+          offset,
+          total_loaded: allBets.length,
+          has_more: allBets.length > offset + limit
         }
       });
 
-    } catch {
+    } catch (error) {
+      console.error("Bet history error:", error);
+
       return json({
         success: false,
         message: "Unable to load betting history."
@@ -206,8 +380,11 @@ export async function handleBettingRoutes(request, env, url) {
     }
   }
 
-  // POST /api/betting
-  // Single and 2D demo betting
+  /* ======================================
+     POST /api/betting
+     SINGLE AND 2D BETTING
+  ====================================== */
+
   if (path === "/api/betting" && method === "POST") {
     const body = await readBody(request);
 
@@ -218,8 +395,13 @@ export async function handleBettingRoutes(request, env, url) {
       }, 400);
     }
 
-    const gameName = String(body.game_name || "").trim();
-    const drawDate = String(body.draw_date || "").trim();
+    const gameName = String(
+      body.game_name || ""
+    ).trim();
+
+    const drawDate = String(
+      body.draw_date || ""
+    ).trim();
 
     const allowedGames = ["Single", "2D"];
 
@@ -241,7 +423,8 @@ export async function handleBettingRoutes(request, env, url) {
     let amount = Number(body.amount);
     let detailsJson = "[]";
 
-    // 2D: Straight and Rumble
+    /* 2D: STRAIGHT AND RUMBLE */
+
     if (gameName === "2D") {
       const validation = validateTwoDRows(body.rows);
 
@@ -278,8 +461,13 @@ export async function handleBettingRoutes(request, env, url) {
       detailsJson = JSON.stringify(validation.rows);
 
     } else {
-      // Single: keep existing selection format
-      selection = String(body.selection || "").trim();
+
+      /* SINGLE */
+
+      selection = String(
+        body.selection || ""
+      ).trim();
+
       amount = Number(body.amount);
 
       if (
@@ -334,8 +522,8 @@ export async function handleBettingRoutes(request, env, url) {
         }, 400);
       }
 
-      // Verify configured draw schedule.
-      // Backend always enforces the one-hour closing rule.
+      /* VERIFY DRAW SCHEDULE */
+
       const settings = await env.DB.prepare(`
         SELECT draw_at
         FROM draw_settings
@@ -349,7 +537,9 @@ export async function handleBettingRoutes(request, env, url) {
         }, 400);
       }
 
-      const drawTime = new Date(settings.draw_at).getTime();
+      const drawTime = new Date(
+        settings.draw_at
+      ).getTime();
 
       if (!Number.isFinite(drawTime)) {
         return json({
@@ -367,7 +557,6 @@ export async function handleBettingRoutes(request, env, url) {
         }, 400);
       }
 
-      // Requested date must match configured draw date.
       const configuredDate = new Date(drawTime)
         .toISOString()
         .slice(0, 10);
@@ -379,15 +568,14 @@ export async function handleBettingRoutes(request, env, url) {
         }, 400);
       }
 
-      // Atomic D1 batch:
-      // 1. Deduct points.
-      // 2. Insert bet only if deduction succeeded.
-      // 3. Insert wallet ledger entry only if bet insertion succeeded.
+      /* ATOMIC D1 BATCH */
+
       const results = await env.DB.batch([
         env.DB.prepare(`
           UPDATE users
-          SET balance = balance - ?,
-              updated_at = CURRENT_TIMESTAMP
+          SET
+            balance = balance - ?,
+            updated_at = CURRENT_TIMESTAMP
           WHERE id = ?
             AND status = 'active'
             AND balance >= ?
@@ -484,7 +672,9 @@ export async function handleBettingRoutes(request, env, url) {
         balance: updatedUser?.balance ?? null
       }, 201);
 
-    } catch {
+    } catch (error) {
+      console.error("Place bet error:", error);
+
       return json({
         success: false,
         message: "Unable to place bet. Please try again."
