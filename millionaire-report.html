@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,30 +58,42 @@ tbody tr:hover{background:#f9fcff}
 </head>
 <body>
 <header class="top"><div class="top-inner"><div><div class="brand">GLO <span>365</span></div><small>ADMINISTRATION · REPORTS</small></div><div style="font-size:12px;font-weight:800">💎 Daily Millionaire</div></div></header>
+
 <main class="wrap">
  <div class="heading">
   <div><h1>Daily Millionaire Report</h1><p>View users' selected numbers, entry amounts and draw status.</p></div>
-  <div class="actions"><button class="btn btn-light" id="backBtn" type="button">← Admin Dashboard</button><button class="btn btn-primary" id="refreshBtn" type="button">↻ Refresh Report</button></div>
+  <div class="actions">
+   <button class="btn btn-light" id="backBtn" type="button">← Admin Dashboard</button>
+   <button class="btn btn-primary" id="refreshBtn" type="button">↻ Refresh Report</button>
+  </div>
  </div>
+
  <div class="error" id="errorBox" role="alert"></div>
+
  <section class="cards">
   <div class="stat"><div class="stat-label">TOTAL PLAYERS</div><div class="stat-value" id="players">—</div><div class="stat-note">Unique usernames in loaded report</div></div>
   <div class="stat"><div class="stat-label">TOTAL ENTRIES</div><div class="stat-value" id="entries">—</div><div class="stat-note">Millionaire number entries</div></div>
   <div class="stat"><div class="stat-label">TOTAL POINTS</div><div class="stat-value" id="points">—</div><div class="stat-note">Sum of entry amounts</div></div>
   <div class="stat"><div class="stat-label">MOST PLAYED NUMBER</div><div class="stat-value" id="popular">—</div><div class="stat-note" id="popularNote">Based on loaded entries</div></div>
  </section>
+
  <section class="panel">
   <div class="table-head"><h2>Number frequency</h2><span class="count">Top 10 most selected numbers</span></div>
   <div class="frequency" id="frequency"><span class="freq">No report loaded</span></div>
  </section>
+
  <section class="panel">
   <div class="filters">
    <div class="field search"><label for="search">SEARCH USERNAME OR NUMBER</label><input id="search" type="search" placeholder="Enter username or 3-digit number"></div>
    <div class="field"><label for="statusFilter">BET STATUS</label><select id="statusFilter"><option value="">All statuses</option><option value="pending">Pending</option><option value="win">Win</option><option value="loss">Loss</option></select></div>
    <div class="field"><label for="dateFilter">DRAW DATE</label><input id="dateFilter" type="date"></div>
-   <div class="filter-action actions"><button class="btn btn-light" id="clearBtn" type="button">Clear Filters</button><button class="btn btn-primary" id="csvBtn" type="button">Export CSV</button></div>
+   <div class="filter-action actions">
+    <button class="btn btn-light" id="clearBtn" type="button">Clear Filters</button>
+    <button class="btn btn-primary" id="csvBtn" type="button">Export CSV</button>
+   </div>
   </div>
  </section>
+
  <section class="panel">
   <div class="table-head"><h2>Player entries</h2><span class="count" id="resultCount">Waiting for report…</span></div>
   <div class="loading" id="loading">Loading Millionaire report…</div>
@@ -91,94 +104,419 @@ tbody tr:hover{background:#f9fcff}
    </table>
   </div>
  </section>
+
  <div class="foot">GLO 365 · Admin-only report · Data provided by your server</div>
 </main>
+
 <script>
 "use strict";
-const API_BASE="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
-let allReports=[];
-let visibleReports=[];
-const $=id=>document.getElementById(id);
-function token(){try{return sessionStorage.getItem(TOKEN_KEY)||""}catch(_){return""}}
-function money(value){const n=Number(value);return Number.isFinite(n)?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"0.00"}
-function safeText(value){return String(value??"")}
-function dateText(value){if(!value)return"—";const d=new Date(value);return Number.isNaN(d.getTime())?safeText(value):d.toLocaleString(undefined,{year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit"})}
-async function api(path){
- const t=token();
- const response=await fetch(API_BASE+path,{method:"GET",credentials:"include",cache:"no-store",headers:t?{Authorization:"Bearer "+t}:{}});
- let data={};try{data=await response.json()}catch(_){throw new Error("Server returned an invalid response.")}
- if(response.status===401||response.status===403){throw new Error(response.status===401?"Your login session has expired. Please login again.":"Admin access is required to view this report.")}
- if(!response.ok||data.success===false)throw new Error(data.message||data.error||"Could not load report.");
- return data;
+
+/* ==========================================
+   API CONFIGURATION
+========================================== */
+
+const API_BASE = "https://glo365-api.glo365thailand.workers.dev/api";
+const TOKEN_KEY = "glo365_token";
+const REPORT_ENDPOINT = "/admin/daily-millionaire/report?limit=1000";
+
+let allReports = [];
+let visibleReports = [];
+
+const $ = id => document.getElementById(id);
+
+function token() {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY) || "";
+  } catch (_) {
+    return "";
+  }
 }
-function showError(message){$("errorBox").textContent=message;$("errorBox").style.display="block"}
-function hideError(){$("errorBox").style.display="none"}
-function normalizeReport(row){return{...row,game:String(row.game||"").toLowerCase(),username:row.username??"",number:row.number??row.selection??"",amount:Number(row.amount)||0,status:String(row.status||"pending").toLowerCase(),draw_date:row.draw_date??"",created_at:row.created_at??""}}
-function updateSummary(rows){
- const users=new Set(rows.map(r=>String(r.username)).filter(Boolean));
- const total=rows.reduce((sum,r)=>sum+r.amount,0);
- const counts={};rows.forEach(r=>{const n=String(r.number);counts[n]=(counts[n]||0)+1});
- const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
- $("players").textContent=users.size.toLocaleString();
- $("entries").textContent=rows.length.toLocaleString();
- $("points").textContent=money(total);
- $("popular").textContent=sorted.length?sorted[0][0]:"—";
- $("popularNote").textContent=sorted.length?sorted[0][1]+" entries":"No entries";
- const freq=$("frequency");freq.replaceChildren();
- if(!sorted.length){const span=document.createElement("span");span.className="freq";span.textContent="No entries available";freq.append(span);return}
- sorted.slice(0,10).forEach(([number,count])=>{const item=document.createElement("span");item.className="freq";const strong=document.createElement("strong");strong.textContent=number;item.append(strong,document.createTextNode(" · "+count+" entries"));freq.append(item)});
+
+function money(value) {
+  const n = Number(value);
+  return Number.isFinite(n)
+    ? n.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })
+    : "0.00";
 }
-function renderTable(rows){
- const body=$("reportBody");body.replaceChildren();
- $("resultCount").textContent=rows.length+" entr"+(rows.length===1?"y":"ies");
- if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="empty";td.textContent="No Millionaire entries match these filters.";tr.append(td);body.append(tr);return}
- rows.forEach((r,i)=>{
-  const tr=document.createElement("tr");
-  const values=[String(i+1),safeText(r.username)||"—",safeText(r.number)||"—",money(r.amount),safeText(r.draw_date).slice(0,10)||"—",dateText(r.created_at)];
-  values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=value;if(index===2)td.className="number";if(index===3)td.className="amount";tr.append(td)});
-  const td=document.createElement("td"),badge=document.createElement("span");badge.className="status "+(["pending","win","loss"].includes(r.status)?r.status:"pending");badge.textContent=r.status;td.append(badge);tr.append(td);body.append(tr);
- });
+
+function safeText(value) {
+  return String(value ?? "");
 }
-function applyFilters(){
- const q=$("search").value.trim().toLowerCase(),status=$("statusFilter").value,date=$("dateFilter").value;
- visibleReports=allReports.filter(r=>{
-  const matchesSearch=!q||String(r.username).toLowerCase().includes(q)||String(r.number).toLowerCase().includes(q);
-  const matchesStatus=!status||r.status===status;
-  const matchesDate=!date||String(r.draw_date).slice(0,10)===date;
-  return matchesSearch&&matchesStatus&&matchesDate;
- });
- updateSummary(visibleReports);renderTable(visibleReports);
+
+function dateText(value) {
+  if (!value) return "—";
+
+  const d = new Date(value);
+
+  return Number.isNaN(d.getTime())
+    ? safeText(value)
+    : d.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
 }
-async function loadReport(){
- $("refreshBtn").disabled=true;$("loading").style.display="block";hideError();
- try{
-  if(!token()){location.replace("login.html");return}
-  const data=await api("/admin/number-reports");
-  if(!Array.isArray(data.reports))throw new Error("The server response does not contain a reports list.");
-  allReports=data.reports.map(normalizeReport).filter(r=>r.game==="millionaire");
+
+/* ==========================================
+   API REQUEST
+========================================== */
+
+async function api(path) {
+  const t = token();
+
+  const response = await fetch(API_BASE + path, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+    headers: t
+      ? { Authorization: "Bearer " + t }
+      : {}
+  });
+
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch (_) {
+    throw new Error("Server returned an invalid response.");
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(
+      response.status === 401
+        ? "Your login session has expired. Please login again."
+        : "Admin access is required to view this report."
+    );
+  }
+
+  if (!response.ok || data.success === false) {
+    throw new Error(
+      data.message ||
+      data.error ||
+      "Could not load report."
+    );
+  }
+
+  return data;
+}
+
+/* ==========================================
+   ERROR MESSAGE
+========================================== */
+
+function showError(message) {
+  $("errorBox").textContent = message;
+  $("errorBox").style.display = "block";
+}
+
+function hideError() {
+  $("errorBox").style.display = "none";
+}
+
+/* ==========================================
+   NORMALIZE REPORT
+========================================== */
+
+function normalizeReport(row) {
+  return {
+    ...row,
+    game: String(row.game || "").toLowerCase(),
+    username: row.username ?? "",
+    number: row.number ?? row.selection ?? "",
+    amount: Number(row.amount) || 0,
+    status: String(row.status || "pending").toLowerCase(),
+    draw_date: row.draw_date ?? "",
+    created_at: row.created_at ?? ""
+  };
+}
+
+/* ==========================================
+   SUMMARY
+========================================== */
+
+function updateSummary(rows) {
+  const users = new Set(
+    rows.map(r => String(r.username)).filter(Boolean)
+  );
+
+  const total = rows.reduce(
+    (sum, r) => sum + r.amount,
+    0
+  );
+
+  const counts = {};
+
+  rows.forEach(r => {
+    const n = String(r.number);
+    counts[n] = (counts[n] || 0) + 1;
+  });
+
+  const sorted = Object.entries(counts).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+  );
+
+  $("players").textContent = users.size.toLocaleString();
+  $("entries").textContent = rows.length.toLocaleString();
+  $("points").textContent = money(total);
+  $("popular").textContent = sorted.length ? sorted[0][0] : "—";
+
+  $("popularNote").textContent = sorted.length
+    ? sorted[0][1] + " entries"
+    : "No entries";
+
+  const freq = $("frequency");
+  freq.replaceChildren();
+
+  if (!sorted.length) {
+    const span = document.createElement("span");
+    span.className = "freq";
+    span.textContent = "No entries available";
+    freq.append(span);
+    return;
+  }
+
+  sorted.slice(0, 10).forEach(([number, count]) => {
+    const item = document.createElement("span");
+    item.className = "freq";
+
+    const strong = document.createElement("strong");
+    strong.textContent = number;
+
+    item.append(
+      strong,
+      document.createTextNode(" · " + count + " entries")
+    );
+
+    freq.append(item);
+  });
+}
+
+/* ==========================================
+   REPORT TABLE
+========================================== */
+
+function renderTable(rows) {
+  const body = $("reportBody");
+  body.replaceChildren();
+
+  $("resultCount").textContent =
+    rows.length + " entr" + (rows.length === 1 ? "y" : "ies");
+
+  if (!rows.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+
+    td.colSpan = 7;
+    td.className = "empty";
+    td.textContent = "No Millionaire entries match these filters.";
+
+    tr.append(td);
+    body.append(tr);
+    return;
+  }
+
+  rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+
+    const values = [
+      String(i + 1),
+      safeText(r.username) || "—",
+      safeText(r.number) || "—",
+      money(r.amount),
+      safeText(r.draw_date).slice(0, 10) || "—",
+      dateText(r.created_at)
+    ];
+
+    values.forEach((value, index) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+
+      if (index === 2) td.className = "number";
+      if (index === 3) td.className = "amount";
+
+      tr.append(td);
+    });
+
+    const td = document.createElement("td");
+    const badge = document.createElement("span");
+
+    badge.className =
+      "status " +
+      (["pending", "win", "loss"].includes(r.status)
+        ? r.status
+        : "pending");
+
+    badge.textContent = r.status;
+
+    td.append(badge);
+    tr.append(td);
+
+    body.append(tr);
+  });
+}
+
+/* ==========================================
+   FILTERS
+========================================== */
+
+function applyFilters() {
+  const q = $("search").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
+  const date = $("dateFilter").value;
+
+  visibleReports = allReports.filter(r => {
+    const matchesSearch =
+      !q ||
+      String(r.username).toLowerCase().includes(q) ||
+      String(r.number).toLowerCase().includes(q);
+
+    const matchesStatus =
+      !status || r.status === status;
+
+    const matchesDate =
+      !date || String(r.draw_date).slice(0, 10) === date;
+
+    return matchesSearch && matchesStatus && matchesDate;
+  });
+
+  updateSummary(visibleReports);
+  renderTable(visibleReports);
+}
+
+/* ==========================================
+   LOAD REPORT
+========================================== */
+
+async function loadReport() {
+  $("refreshBtn").disabled = true;
+  $("loading").style.display = "block";
+  hideError();
+
+  try {
+    if (!token()) {
+      location.replace("login.html");
+      return;
+    }
+
+    const data = await api(REPORT_ENDPOINT);
+
+    if (!Array.isArray(data.reports)) {
+      throw new Error(
+        "The server response does not contain a reports list."
+      );
+    }
+
+    allReports = data.reports
+      .map(normalizeReport)
+      .filter(r => r.game === "millionaire");
+
+    applyFilters();
+
+  } catch (error) {
+    showError(error.message || "Unable to load report.");
+
+    $("reportBody").innerHTML =
+      '<tr><td colspan="7" class="empty">Report could not be loaded.</td></tr>';
+
+    $("resultCount").textContent = "Unavailable";
+
+    if (/login session/i.test(error.message)) {
+      setTimeout(() => location.replace("login.html"), 1000);
+    }
+
+  } finally {
+    $("loading").style.display = "none";
+    $("refreshBtn").disabled = false;
+  }
+}
+
+/* ==========================================
+   CSV EXPORT
+========================================== */
+
+function exportCsv() {
+  if (!visibleReports.length) {
+    alert("There are no entries to export.");
+    return;
+  }
+
+  const rows = [
+    [
+      "Username",
+      "Number",
+      "Amount",
+      "Status",
+      "Draw Date",
+      "Submitted At"
+    ],
+    ...visibleReports.map(r => [
+      r.username,
+      r.number,
+      r.amount,
+      r.status,
+      r.draw_date,
+      r.created_at
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(v =>
+      '"' + String(v ?? "").replace(/"/g, '""') + '"'
+    ).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type: "text/csv;charset=utf-8" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "glo365-millionaire-report.csv";
+
+  document.body.append(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+/* ==========================================
+   EVENTS
+========================================== */
+
+$("refreshBtn").addEventListener("click", loadReport);
+
+$("search").addEventListener("input", applyFilters);
+
+$("statusFilter").addEventListener("change", applyFilters);
+
+$("dateFilter").addEventListener("change", applyFilters);
+
+$("clearBtn").addEventListener("click", () => {
+  $("search").value = "";
+  $("statusFilter").value = "";
+  $("dateFilter").value = "";
   applyFilters();
- }catch(error){
-  showError(error.message||"Unable to load report.");
-  $("reportBody").innerHTML='<tr><td colspan="7" class="empty">Report could not be loaded.</td></tr>';
-  $("resultCount").textContent="Unavailable";
-  if(/login session/i.test(error.message)){setTimeout(()=>location.replace("login.html"),1000)}
- }finally{$("loading").style.display="none";$("refreshBtn").disabled=false}
-}
-function exportCsv(){
- if(!visibleReports.length){alert("There are no entries to export.");return}
- const rows=[["Username","Number","Amount","Status","Draw Date","Submitted At"],...visibleReports.map(r=>[r.username,r.number,r.amount,r.status,r.draw_date,r.created_at])];
- const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="glo365-millionaire-report.csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
-}
-$("refreshBtn").addEventListener("click",loadReport);
-$("search").addEventListener("input",applyFilters);
-$("statusFilter").addEventListener("change",applyFilters);
-$("dateFilter").addEventListener("change",applyFilters);
-$("clearBtn").addEventListener("click",()=>{$("search").value="";$("statusFilter").value="";$("dateFilter").value="";applyFilters()});
-$("csvBtn").addEventListener("click",exportCsv);
-$("backBtn").addEventListener("click",()=>{location.href="admin.html"});
+});
+
+$("csvBtn").addEventListener("click", exportCsv);
+
+$("backBtn").addEventListener("click", () => {
+  location.href = "admin.html";
+});
+
+/* ==========================================
+   INITIAL LOAD
+========================================== */
+
 loadReport();
 </script>
 </body>
