@@ -9,345 +9,56 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
 :root{
- --blue:#0755a5;
- --blue2:#0876c9;
- --cyan:#168da9;
- --cream:#fff3dc;
- --bg:#fffaf0;
- --border:#d9cba9;
- --text:#173c61;
- --muted:#71869a;
+ --blue:#0755a5;--blue2:#0876c9;--cream:#fff3dc;
+ --bg:#fffaf0;--border:#d9cba9;--text:#173c61;--muted:#71869a;
 }
-
-body{
- font-family:Arial,Helvetica,sans-serif;
- background:var(--bg);
- color:var(--text);
-}
-
-.app{
- width:100%;
- max-width:520px;
- min-height:100vh;
- margin:auto;
- background:#fffaf0;
- padding-bottom:25px;
-}
-
-header{
- background:linear-gradient(120deg,#063c83,#0879d2);
- color:white;
- padding:15px;
-}
-
-.header-row{
- display:flex;
- align-items:center;
- gap:12px;
-}
-
-.back{
- width:37px;
- height:37px;
- border:1px solid #ffffff40;
- border-radius:50%;
- background:#ffffff18;
- color:white;
- font-size:25px;
- cursor:pointer;
-}
-
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.app{width:100%;max-width:520px;min-height:100vh;margin:auto;background:#fffaf0;padding-bottom:25px}
+header{background:linear-gradient(120deg,#063c83,#0879d2);color:white;padding:15px}
+.header-row{display:flex;align-items:center;gap:12px}
+.back{width:37px;height:37px;border:1px solid #ffffff40;border-radius:50%;background:#ffffff18;color:white;font-size:25px;cursor:pointer}
 .header-title{flex:1}
-
-.header-title h1{
- font-size:18px;
- font-weight:900;
-}
-
-.header-title p{
- font-size:11px;
- color:#d6eaff;
- margin-top:4px;
-}
-
+.header-title h1{font-size:18px;font-weight:900}
+.header-title p{font-size:11px;color:#d6eaff;margin-top:4px}
 .flag{font-size:27px}
-
-.hero{
- margin:13px;
- padding:14px 10px;
- text-align:center;
- background:linear-gradient(135deg,#fff0d3,#fff9e9);
- border:1px solid #e8d6ad;
- border-radius:12px;
-}
-
-.hero h2{
- font-size:19px;
- color:#0755a5;
- font-weight:900;
-}
-
-.hero p{
- font-size:11px;
- color:#927d56;
- margin-top:5px;
-}
-
-.date-area{
- text-align:center;
- padding:8px 12px 13px;
-}
-
-.date-title{
- font-size:17px;
- color:#0755a5;
- font-weight:900;
- margin-bottom:10px;
-}
-
-.previous-btn{
- border:1px solid #b9d7ed;
- background:#eaf5ff;
- color:#0755a5;
- font-size:12px;
- font-weight:800;
- padding:9px 17px;
- border-radius:25px;
- cursor:pointer;
-}
-
+.hero{margin:13px;padding:14px 10px;text-align:center;background:linear-gradient(135deg,#fff0d3,#fff9e9);border:1px solid #e8d6ad;border-radius:12px}
+.hero h2{font-size:19px;color:#0755a5;font-weight:900}
+.hero p{font-size:11px;color:#927d56;margin-top:5px}
+.date-area{text-align:center;padding:8px 12px 13px}
+.date-title{font-size:17px;color:#0755a5;font-weight:900;margin-bottom:10px}
+.previous-btn{border:1px solid #b9d7ed;background:#eaf5ff;color:#0755a5;font-size:12px;font-weight:800;padding:9px 17px;border-radius:25px;cursor:pointer}
 .result-content{padding:0 12px 15px}
-
-.result-section{
- margin-top:12px;
- overflow:hidden;
- background:linear-gradient(135deg,#fff8e9,#f9ebd1);
- border:1px solid var(--border);
- border-radius:12px;
- box-shadow:0 2px 6px #73551b10;
-}
-
-.result-label{
- background:linear-gradient(110deg,#0755a5,#0879c9);
- color:#fff0c8;
- text-align:center;
- padding:11px 6px;
- font-size:15px;
- font-weight:900;
-}
-
+.result-section{margin-top:12px;overflow:hidden;background:linear-gradient(135deg,#fff8e9,#f9ebd1);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 6px #73551b10}
+.result-label{background:linear-gradient(110deg,#0755a5,#0879c9);color:#fff0c8;text-align:center;padding:11px 6px;font-size:15px;font-weight:900}
 .result-body{padding:9px 5px}
-
-.top-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px;
-}
-
-.top-card{
- overflow:hidden;
- border:1px solid #d9cba9;
- border-radius:12px;
- background:#fff5df;
-}
-
-.top-card-title{
- background:linear-gradient(110deg,#0755a5,#0879c9);
- color:#fff0c8;
- text-align:center;
- padding:10px 4px;
- font-size:13px;
- font-weight:900;
-}
-
-.top-card-number{
- text-align:center;
- padding:12px 3px;
- color:#0755a5;
- font-size:29px;
- font-weight:900;
- letter-spacing:2px;
- overflow-wrap:anywhere;
-}
-
-.number-grid{
- display:grid;
- grid-template-columns:repeat(5,minmax(0,1fr));
-}
-
-.number-cell{
- min-width:0;
- min-height:49px;
- display:flex;
- justify-content:center;
- align-items:center;
- padding:7px 2px;
- border-right:1px solid #d8c9a5;
- border-bottom:1px solid #d8c9a5;
- color:#0755a5;
- font-size:clamp(12px,3.5vw,17px);
- font-weight:800;
- overflow-wrap:anywhere;
- text-align:center;
-}
-
+.top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.top-card{overflow:hidden;border:1px solid #d9cba9;border-radius:12px;background:#fff5df}
+.top-card-title{background:linear-gradient(110deg,#0755a5,#0879c9);color:#fff0c8;text-align:center;padding:10px 4px;font-size:13px;font-weight:900}
+.top-card-number{text-align:center;padding:12px 3px;color:#0755a5;font-size:29px;font-weight:900;letter-spacing:2px;overflow-wrap:anywhere}
+.number-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.number-cell{min-width:0;min-height:49px;display:flex;justify-content:center;align-items:center;padding:7px 2px;border-right:1px solid #d8c9a5;border-bottom:1px solid #d8c9a5;color:#0755a5;font-size:clamp(12px,3.5vw,17px);font-weight:800;overflow-wrap:anywhere;text-align:center}
 .number-cell:nth-child(5n){border-right:0}
-
-.special-number{
- text-align:center;
- padding:15px 5px;
- color:#0755a5;
- font-size:clamp(19px,5vw,26px);
- font-weight:900;
- letter-spacing:1px;
- overflow-wrap:anywhere;
-}
-
-.first-number{
- text-align:center;
- color:#0755a5;
- font-size:clamp(35px,10vw,52px);
- font-weight:1000;
- letter-spacing:3px;
- padding:12px 5px;
- overflow-wrap:anywhere;
-}
-
-.near-prize{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
-}
-
-.near-number{
- padding:13px 4px;
- text-align:center;
- color:#0755a5;
- font-size:clamp(22px,6vw,30px);
- font-weight:900;
- border-right:1px solid #d8c9a5;
- border-bottom:1px solid #d8c9a5;
-}
-
+.special-number{text-align:center;padding:15px 5px;color:#0755a5;font-size:clamp(19px,5vw,26px);font-weight:900;letter-spacing:1px;overflow-wrap:anywhere}
+.first-number{text-align:center;color:#0755a5;font-size:clamp(35px,10vw,52px);font-weight:1000;letter-spacing:3px;padding:12px 5px;overflow-wrap:anywhere}
+.near-prize{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.near-number{padding:13px 4px;text-align:center;color:#0755a5;font-size:clamp(22px,6vw,30px);font-weight:900;border-right:1px solid #d8c9a5;border-bottom:1px solid #d8c9a5;overflow-wrap:anywhere}
 .near-number:nth-child(2n){border-right:0}
-
-.loading{
- text-align:center;
- padding:35px 10px;
- color:#71869a;
- font-size:13px;
-}
-
+.loading{text-align:center;padding:35px 10px;color:#71869a;font-size:13px}
 .error{color:#b52c2c}
-
-.empty{
- text-align:center;
- padding:25px 10px;
- color:#71869a;
- font-size:13px;
- line-height:1.5;
-}
-
-.result-info{
- text-align:center;
- padding:16px 8px;
- color:#71869a;
- font-size:11px;
- line-height:1.5;
-}
-
-.modal{
- display:none;
- position:fixed;
- inset:0;
- background:#071c2dcc;
- z-index:30;
- align-items:center;
- justify-content:center;
- padding:18px;
-}
-
+.empty{text-align:center;padding:25px 10px;color:#71869a;font-size:13px;line-height:1.5}
+.result-info{text-align:center;padding:16px 8px;color:#71869a;font-size:11px;line-height:1.5}
+.modal{display:none;position:fixed;inset:0;background:#071c2dcc;z-index:30;align-items:center;justify-content:center;padding:18px}
 .modal.show{display:flex}
-
-.modal-box{
- background:#fff;
- width:100%;
- max-width:450px;
- max-height:85vh;
- border-radius:14px;
- overflow:hidden;
- display:flex;
- flex-direction:column;
-}
-
-.modal-header{
- background:#0755a5;
- color:white;
- padding:15px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- font-size:16px;
- font-weight:900;
-}
-
-.close-btn{
- border:0;
- background:none;
- color:white;
- font-size:27px;
- cursor:pointer;
-}
-
+.modal-box{background:#fff;width:100%;max-width:450px;max-height:85vh;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.modal-header{background:#0755a5;color:white;padding:15px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900}
+.close-btn{border:0;background:none;color:white;font-size:27px;cursor:pointer}
 .date-list{overflow-y:auto}
-
-.date-item{
- width:100%;
- padding:15px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- border:0;
- border-bottom:1px solid #edf3f8;
- background:white;
- text-align:left;
- font-size:12px;
- color:var(--text);
- cursor:pointer;
-}
-
-.date-item.selected{
- color:#0755a5;
- font-weight:900;
- background:#eef7ff;
-}
-
-.radio{
- width:19px;
- height:19px;
- border:2px solid #0876c9;
- border-radius:50%;
- display:grid;
- place-items:center;
- flex-shrink:0;
-}
-
-.date-item.selected .radio:after{
- content:"";
- width:9px;
- height:9px;
- border-radius:50%;
- background:#0876c9;
-}
-
-footer{
- text-align:center;
- padding:15px;
- color:#8292a0;
- font-size:10px;
-}
-
+.date-item{width:100%;padding:15px;display:flex;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid #edf3f8;background:white;text-align:left;font-size:12px;color:var(--text);cursor:pointer}
+.date-item.selected{color:#0755a5;font-weight:900;background:#eef7ff}
+.radio{width:19px;height:19px;border:2px solid #0876c9;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.date-item.selected .radio:after{content:"";width:9px;height:9px;border-radius:50%;background:#0876c9}
+footer{text-align:center;padding:15px;color:#8292a0;font-size:10px}
 @media(max-width:380px){
  .header-title h1{font-size:15px}
  .hero h2{font-size:17px}
@@ -359,21 +70,15 @@ footer{
 </head>
 
 <body>
-
 <div class="app">
-
 <header>
  <div class="header-row">
-
   <button class="back" id="backButton" aria-label="Go back">‹</button>
-
   <div class="header-title">
    <h1>THAI GOVERNMENT LOTTERY</h1>
    <p>Official Draw Results · GLO 365</p>
   </div>
-
   <div class="flag">🇹🇭</div>
-
  </div>
 </header>
 
@@ -384,908 +89,376 @@ footer{
 
 <section class="date-area">
  <div class="date-title" id="drawDate">Draw Date: Loading...</div>
-
- <button class="previous-btn" id="previousButton">
-  Previous Results ⌄
- </button>
+ <button class="previous-btn" id="previousButton">Previous Results ⌄</button>
 </section>
 
 <main class="result-content" id="resultContent">
  <div class="loading">Loading lottery results...</div>
 </main>
 
-<footer>
- GLO 365 · Thai Government Lottery Results
-</footer>
-
+<footer>GLO 365 · Thai Government Lottery Results</footer>
 </div>
 
 <div class="modal" id="historyModal">
  <div class="modal-box">
-
   <div class="modal-header">
    <span>Previous Lottery Results</span>
    <button class="close-btn" id="closeHistory">×</button>
   </div>
-
   <div class="date-list" id="dateList"></div>
-
  </div>
 </div>
 
 <script>
 "use strict";
 
-/* =====================================
-   GLO 365 API CONFIGURATION
-===================================== */
+const API_BASE_URL="/api";
+const $=id=>document.getElementById(id);
 
-/*
-  Frontend and Worker on the same domain:
-  /api is correct.
-
-  If frontend and API are on separate domains,
-  replace API_BASE_URL with your actual Worker URL.
-*/
-
-const API_BASE_URL = "/api";
-
-let allResults = [];
-let selectedResult = null;
-let loading = false;
-
-const $ = id => document.getElementById(id);
-
-/* =====================================
-   API REQUEST
-===================================== */
+let allResults=[];
+let selectedResult=null;
+let loading=false;
 
 async function apiRequest(path){
-
- const headers = {
-  Accept:"application/json"
- };
+ const headers={Accept:"application/json"};
 
  try{
-  const token = sessionStorage.getItem("glo365_token");
-
-  if(token){
-   headers.Authorization = "Bearer " + token;
-  }
+  const token=sessionStorage.getItem("glo365_token");
+  if(token)headers.Authorization="Bearer "+token;
  }catch(e){}
 
- const controller = new AbortController();
-
- const timeout = setTimeout(
-  ()=>controller.abort(),
-  15000
- );
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
 
  try{
-
-  const response = await fetch(
-   API_BASE_URL + path,
-   {
-    method:"GET",
-    headers,
-    credentials:"same-origin",
-    cache:"no-store",
-    signal:controller.signal
-   }
-  );
+  const response=await fetch(API_BASE_URL+path,{
+   method:"GET",
+   headers,
+   credentials:"same-origin",
+   cache:"no-store",
+   signal:controller.signal
+  });
 
   let data;
-
-  try{
-   data = await response.json();
-  }catch(e){
-   throw new Error("Invalid server response.");
-  }
+  try{data=await response.json();}
+  catch(e){throw new Error("Invalid server response.");}
 
   if(!response.ok){
-   throw new Error(
-    data.message ||
-    data.error ||
-    "Request failed (" + response.status + ")"
-   );
+   throw new Error(data.message||data.error||"Request failed ("+response.status+")");
+  }
+
+  if(data.success===false){
+   throw new Error(data.message||"API request failed.");
   }
 
   return data;
-
  }finally{
   clearTimeout(timeout);
  }
-
 }
-
-/* =====================================
-   SAFE TEXT
-===================================== */
 
 function safe(value){
-
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
-
 }
 
-/* =====================================
-   ARRAY PARSER
-===================================== */
-
 function parseArray(value){
-
  if(Array.isArray(value)){
-  return value
-   .map(v=>String(v).trim())
-   .filter(Boolean);
+  return value.map(v=>String(v).trim()).filter(Boolean);
  }
 
- if(value===undefined || value===null || value===""){
-  return [];
- }
+ if(value===undefined||value===null||value==="")return [];
 
  if(typeof value==="string"){
-
   const s=value.trim();
 
   if(s.startsWith("[")){
-
    try{
-
     const parsed=JSON.parse(s);
-
-    if(Array.isArray(parsed)){
-     return parsed
-      .map(v=>String(v).trim())
-      .filter(Boolean);
-    }
-
+    if(Array.isArray(parsed))return parsed.map(v=>String(v).trim()).filter(Boolean);
    }catch(e){}
-
   }
 
-  return s.split(/[,;\s]+/)
-   .map(v=>v.trim())
-   .filter(Boolean);
-
+  return s.split(/[,;\s]+/).map(v=>v.trim()).filter(Boolean);
  }
 
  return [String(value)];
-
 }
-
-/* =====================================
-   OBJECT PARSER
-===================================== */
-
-function parseObject(value){
-
- if(value && typeof value==="object" && !Array.isArray(value)){
-  return value;
- }
-
- if(typeof value==="string"){
-
-  try{
-
-   const parsed=JSON.parse(value);
-
-   if(parsed && typeof parsed==="object"){
-    return parsed;
-   }
-
-  }catch(e){}
-
- }
-
- return {};
-
-}
-
-/* =====================================
-   FIRST AVAILABLE VALUE
-===================================== */
 
 function firstValue(...values){
-
  for(const value of values){
-
-  if(
-   value!==undefined &&
-   value!==null &&
-   value!==""
-  ){
-   return value;
-  }
-
+  if(value!==undefined&&value!==null&&value!=="")return value;
  }
-
  return "";
-
 }
-
-/* =====================================
-   PRIZE DATA
-   Compatible with new API
-===================================== */
 
 function parsePrizes(row){
-
- const p=parseObject(
-  firstValue(
-   row.prizes,
-   row.prize_data,
-   row.prizeData,
-   {}
-  )
- );
-
  return {
-
-  first:firstValue(
-   row.firstPrize,
-   row.first_prize,
-   p.first,
-   p.first_prize,
-   p.firstPrize
-  ),
-
-  near:parseArray(firstValue(
-   row.nearFirst,
-   row.near_first,
-   row.adjacent_first,
-   p.near_first,
-   p.nearFirst,
-   []
-  )),
-
-  first_three:parseArray(firstValue(
-   row.firstThree,
-   row.frontThree,
-   row.front_three,
-   row.first_three,
-   p.first_three,
-   p.front_three,
-   []
-  )),
-
-  last_three:parseArray(firstValue(
-   row.lastThree,
-   row.last_three,
-   p.last_three,
-   p.last3,
-   []
-  )),
-
-  last_two:firstValue(
-   row.lastTwo,
-   row.last_two,
-   p.last_two,
-   p.lastTwo
-  ),
-
-  up_three:parseArray(firstValue(
-   row.upThree,
-   row.up_three,
-   row.three_up,
-   p.up_three,
-   p.three_up,
-   p.threeUp,
-   []
-  )),
-
-  triple:parseArray(firstValue(
-   row.triplePrize,
-   row.triple_prize,
-   p.triple,
-   p.triple_digit,
-   []
-  )),
-
-  special:firstValue(
-   row.specialPrize,
-   row.special_prize,
-   p.special,
-   p.special_prize
-  ),
-
-  second:parseArray(firstValue(
-   row.secondPrize,
-   row.second_prize,
-   p.second,
-   p.second_prize,
-   []
-  )),
-
-  third:parseArray(firstValue(
-   row.thirdPrize,
-   row.third_prize,
-   p.third,
-   p.third_prize,
-   []
-  )),
-
-  fourth:parseArray(firstValue(
-   row.fourthPrize,
-   row.fourth_prize,
-   p.fourth,
-   p.fourth_prize,
-   []
-  )),
-
-  fifth:parseArray(firstValue(
-   row.fifthPrize,
-   row.fifth_prize,
-   p.fifth,
-   p.fifth_prize,
-   []
-  ))
-
+  first:firstValue(row.firstPrize,row.first_prize),
+  near:parseArray(firstValue(row.nearFirst,row.near_first,[])),
+  adjacent:parseArray(firstValue(row.adjacentFirst,row.adjacent_first,[])),
+  first_three:parseArray(firstValue(row.firstThree,row.frontThree,row.first_three,row.front_three,[])),
+  last_three:parseArray(firstValue(row.lastThree,row.last_three,[])),
+  last_two:firstValue(row.lastTwo,row.last_two),
+  up_three:parseArray(firstValue(row.upThree,row.up_three,[])),
+  triple:parseArray(firstValue(row.triplePrize,row.triple_prize,[])),
+  special:firstValue(row.specialPrize,row.special_prize),
+  second:parseArray(firstValue(row.secondPrize,row.second_prize,[])),
+  third:parseArray(firstValue(row.thirdPrize,row.third_prize,[])),
+  fourth:parseArray(firstValue(row.fourthPrize,row.fourth_prize,[])),
+  fifth:parseArray(firstValue(row.fifthPrize,row.fifth_prize,[]))
  };
-
 }
-
-/* =====================================
-   NORMALIZE RESULT
-===================================== */
 
 function normalizeResult(row){
+ if(!row||typeof row!=="object")return null;
 
- if(!row || typeof row!=="object"){
-  return null;
- }
-
- const date=firstValue(
-  row.drawDate,
-  row.draw_date,
-  row.date
- );
-
+ const date=firstValue(row.drawDate,row.draw_date,row.date);
  return {
-
   id:row.id,
-
-  date:String(date || "").slice(0,10),
-
-  drawNumber:firstValue(
-   row.drawNumber,
-   row.draw_number
-  ),
-
+  date:String(date||"").slice(0,10),
+  drawNumber:firstValue(row.drawNumber,row.draw_number),
   prizes:parsePrizes(row),
-
-  publishedAt:firstValue(
-   row.publishedAt,
-   row.published_at
-  )
-
+  publishedAt:firstValue(row.publishedAt,row.published_at)
  };
-
 }
 
-/* =====================================
-   DATE FUNCTIONS
-===================================== */
-
 function getDate(value){
-
  if(!value)return null;
-
  const raw=String(value).slice(0,10);
-
- if(!/^\d{4}-\d{2}-\d{2}$/.test(raw)){
-  return null;
- }
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return null;
 
  const date=new Date(raw+"T00:00:00");
-
- if(Number.isNaN(date.getTime())){
-  return null;
- }
-
+ if(Number.isNaN(date.getTime()))return null;
  return date;
-
 }
 
 function formatDate(value){
-
  const date=getDate(value);
-
  if(!date)return "Unknown Date";
 
  return date.toLocaleDateString("en-GB",{
-  day:"2-digit",
-  month:"long",
-  year:"numeric"
+  day:"2-digit",month:"long",year:"numeric"
  });
-
 }
 
 function updateDate(result){
-
- $("drawDate").textContent =
-  "Draw Date: " + formatDate(result.date);
+ $("drawDate").textContent="Draw Date: "+formatDate(result.date);
 
  const date=getDate(result.date);
-
  $("drawMonth").textContent=date
-  ? date.toLocaleDateString("en-GB",{
-     month:"long",
-     day:"numeric"
-    })
-  : "Thai Government Lottery";
-
+  ?date.toLocaleDateString("en-GB",{month:"long",day:"numeric"})
+  :"Thai Government Lottery";
 }
-
-/* =====================================
-   NUMBER GRID
-===================================== */
 
 function renderGrid(title,values){
-
  const numbers=parseArray(values);
-
  if(!numbers.length)return "";
 
  return `
-  <section class="result-section">
-
-   <div class="result-label">
-    ${safe(title)}
+ <section class="result-section">
+  <div class="result-label">${safe(title)}</div>
+  <div class="result-body">
+   <div class="number-grid">
+    ${numbers.map(number=>`<div class="number-cell">${safe(number)}</div>`).join("")}
    </div>
-
-   <div class="result-body">
-
-    <div class="number-grid">
-
-     ${numbers.map(number=>`
-      <div class="number-cell">
-       ${safe(number)}
-      </div>
-     `).join("")}
-
-    </div>
-
-   </div>
-
-  </section>
- `;
-
+  </div>
+ </section>`;
 }
-
-/* =====================================
-   TOP TWO COLUMN GRID
-===================================== */
 
 function renderTop(title1,values1,title2,values2){
-
  const a=parseArray(values1);
  const b=parseArray(values2);
-
- if(!a.length && !b.length)return "";
+ if(!a.length&&!b.length)return "";
 
  function card(title,values){
-
   if(!values.length)return "";
-
   return `
    <div class="top-card">
-
-    <div class="top-card-title">
-     ${safe(title)}
-    </div>
-
-    <div class="top-card-number">
-     ${safe(values[0])}
-    </div>
-
-   </div>
-  `;
-
+    <div class="top-card-title">${safe(title)}</div>
+    <div class="top-card-number">${safe(values[0])}</div>
+   </div>`;
  }
 
- return `
-  <div class="top-grid">
-
-   ${card(title1,a)}
-   ${card(title2,b)}
-
-  </div>
- `;
-
+ return `<div class="top-grid">${card(title1,a)}${card(title2,b)}</div>`;
 }
-
-/* =====================================
-   FIRST PRIZE
-===================================== */
 
 function renderFirst(number){
-
  if(!number)return "";
-
  return `
-  <section class="result-section">
-
-   <div class="result-label">
-    First Prize
-   </div>
-
-   <div class="first-number">
-    ${safe(number)}
-   </div>
-
-  </section>
- `;
-
+ <section class="result-section">
+  <div class="result-label">First Prize</div>
+  <div class="first-number">${safe(number)}</div>
+ </section>`;
 }
 
-/* =====================================
-   NEAR FIRST PRIZE
-===================================== */
-
-function renderNear(value){
-
+function renderNear(title,value){
  const numbers=parseArray(value);
-
  if(!numbers.length)return "";
 
  return `
-  <section class="result-section">
-
-   <div class="result-label">
-    Near First Prize
-   </div>
-
-   <div class="near-prize">
-
-    ${numbers.map(number=>`
-     <div class="near-number">
-      ${safe(number)}
-     </div>
-    `).join("")}
-
-   </div>
-
-  </section>
- `;
-
+ <section class="result-section">
+  <div class="result-label">${safe(title)}</div>
+  <div class="near-prize">
+   ${numbers.map(number=>`<div class="near-number">${safe(number)}</div>`).join("")}
+  </div>
+ </section>`;
 }
-
-/* =====================================
-   SPECIAL PRIZE
-===================================== */
 
 function renderSpecial(number){
-
  if(!number)return "";
-
  return `
-  <section class="result-section">
-
-   <div class="result-label">
-    Special Prize
-   </div>
-
-   <div class="special-number">
-    ${safe(number)}
-   </div>
-
-  </section>
- `;
-
+ <section class="result-section">
+  <div class="result-label">Special Prize</div>
+  <div class="special-number">${safe(number)}</div>
+ </section>`;
 }
 
-/* =====================================
-   COMPLETE RESULT
-===================================== */
-
 function renderResult(result){
-
  if(!result){
   showMessage("Result not found.");
   return;
  }
 
  const p=result.prizes;
-
  updateDate(result);
 
- const html=`
+ const sections=[
+  renderFirst(p.first),
+  renderNear("Near First Prize",p.near),
+  renderNear("Adjacent First Prize",p.adjacent),
+  renderTop("First 3 Digits",p.first_three,"Last 3 Digits",p.last_three),
+  renderTop("Last 2 Digits (2D)",p.last_two,"3 UP Digits",p.up_three),
+  renderGrid("Triple Digit Prize",p.triple),
+  renderSpecial(p.special),
+  renderGrid("2nd Prize",p.second),
+  renderGrid("3rd Prize",p.third),
+  renderGrid("4th Prize",p.fourth),
+  renderGrid("5th Prize",p.fifth)
+ ].filter(Boolean);
 
-  ${renderFirst(p.first)}
-
-  ${renderNear(p.near)}
-
-  ${renderTop(
-   "First 3 Digits",
-   p.first_three,
-   "Last 3 Digits",
-   p.last_three
-  )}
-
-  ${renderTop(
-   "Last 2 Digits (2D)",
-   p.last_two,
-   "3 UP Digits",
-   p.up_three
-  )}
-
-  ${renderGrid(
-   "Triple Digit Prize",
-   p.triple
-  )}
-
-  ${renderSpecial(p.special)}
-
-  ${renderGrid(
-   "2nd Prize",
-   p.second
-  )}
-
-  ${renderGrid(
-   "3rd Prize",
-   p.third
-  )}
-
-  ${renderGrid(
-   "4th Prize",
-   p.fourth
-  )}
-
-  ${renderGrid(
-   "5th Prize",
-   p.fifth
-  )}
-
- `;
-
- if(!html.replace(/\s/g,"")){
-
+ if(!sections.length){
   showMessage("No prize numbers are available for this draw.");
-
+  selectedResult=result;
   return;
-
  }
 
- $("resultContent").innerHTML=html;
+ $("resultContent").innerHTML=sections.join("");
 
  if(result.publishedAt){
-
   const date=new Date(result.publishedAt);
-
   if(!Number.isNaN(date.getTime())){
-
    const info=document.createElement("div");
-
    info.className="result-info";
-
-   info.textContent=
-    "Result Published · " +
-    date.toLocaleDateString("en-GB");
-
+   info.textContent="Result Published · "+date.toLocaleDateString("en-GB");
    $("resultContent").appendChild(info);
-
   }
-
  }
 
  selectedResult=result;
-
 }
-
-/* =====================================
-   EMPTY / ERROR
-===================================== */
 
 function showMessage(message,isError=false){
-
  $("resultContent").innerHTML=`
-  <div class="empty ${isError?"error":""}">
-   ${safe(message)}
-  </div>
- `;
-
+  <div class="empty ${isError?"error":""}">${safe(message)}</div>`;
 }
 
-/* =====================================
-   LOAD RESULTS FROM NEW API
-===================================== */
-
 async function loadResults(){
-
  if(loading)return;
-
  loading=true;
 
- $("resultContent").innerHTML=`
-  <div class="loading">
-   Loading lottery results...
-  </div>
- `;
+ $("resultContent").innerHTML='<div class="loading">Loading lottery results...</div>';
 
  try{
-
-  const data=await apiRequest("/results");
-
-  const rows=Array.isArray(data.results)
-   ? data.results
-   : [];
+  const data=await apiRequest("/results?limit=100");
+  const rows=Array.isArray(data.results)?data.results:[];
 
   allResults=rows
    .map(normalizeResult)
-   .filter(result=>result && result.date)
-   .sort((a,b)=>
-    b.date.localeCompare(a.date)
-   );
+   .filter(result=>result&&result.date)
+   .sort((a,b)=>b.date.localeCompare(a.date));
 
   if(allResults.length){
-
    renderResult(allResults[0]);
-
   }else{
-
    selectedResult=null;
-
    $("drawDate").textContent="No Draw Date Available";
-
    $("drawMonth").textContent="Thai Government Lottery";
-
    showMessage("No lottery results published yet.");
-
   }
-
  }catch(error){
-
   console.error("GLO 365 Results API:",error);
-
   selectedResult=null;
-
   showMessage(
    error.name==="AbortError"
-    ? "Server response timed out. Please try again."
-    : "Unable to load results. "+error.message,
+    ?"Server response timed out. Please try again."
+    :"Unable to load results. "+error.message,
    true
   );
-
  }finally{
-
   loading=false;
-
  }
-
 }
 
-/* =====================================
-   PREVIOUS RESULTS
-===================================== */
-
 function openHistory(){
-
  const list=$("dateList");
-
  list.replaceChildren();
 
  if(!allResults.length){
-
   const empty=document.createElement("div");
-
   empty.className="empty";
-
   empty.textContent="No previous results available.";
-
   list.appendChild(empty);
-
  }else{
-
   allResults.forEach(result=>{
-
    const button=document.createElement("button");
-
    button.className="date-item";
 
-   if(
-    selectedResult &&
-    String(selectedResult.id)===String(result.id)
-   ){
-
+   if(selectedResult&&String(selectedResult.id)===String(result.id)){
     button.classList.add("selected");
-
    }
 
    const label=document.createElement("span");
-
-   label.textContent=
-    "Draw Date: "+formatDate(result.date);
+   label.textContent="Draw Date: "+formatDate(result.date);
 
    const radio=document.createElement("span");
-
    radio.className="radio";
 
    button.append(label,radio);
-
    button.addEventListener("click",()=>{
-
     renderResult(result);
-
     closeHistory();
-
    });
 
    list.appendChild(button);
-
   });
-
  }
 
  $("historyModal").classList.add("show");
-
 }
 
 function closeHistory(){
-
  $("historyModal").classList.remove("show");
-
 }
 
-/* =====================================
-   EVENTS
-===================================== */
+$("previousButton").addEventListener("click",openHistory);
+$("closeHistory").addEventListener("click",closeHistory);
 
-$("previousButton").addEventListener(
- "click",
- openHistory
-);
-
-$("closeHistory").addEventListener(
- "click",
- closeHistory
-);
-
-$("historyModal").addEventListener(
- "click",
- function(event){
-
-  if(event.target===this){
-   closeHistory();
-  }
-
- }
-);
-
-$("backButton").addEventListener(
- "click",
- ()=>{
-
-  if(history.length>1){
-   history.back();
-  }else{
-   location.href="home.html";
-  }
-
- }
-);
-
-document.addEventListener("keydown",event=>{
-
- if(event.key==="Escape"){
-  closeHistory();
- }
-
+$("historyModal").addEventListener("click",function(event){
+ if(event.target===this)closeHistory();
 });
 
-/* =====================================
-   INITIAL LOAD
-===================================== */
+$("backButton").addEventListener("click",()=>{
+ if(history.length>1)history.back();
+ else location.href="home.html";
+});
+
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")closeHistory();
+});
 
 loadResults();
-
 </script>
-
 </body>
 </html>
