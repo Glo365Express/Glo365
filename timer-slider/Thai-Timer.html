@@ -451,53 +451,19 @@ body{overflow:hidden}
 <script>
 "use strict";
 
-const API_BASE_URL="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
+/*
+ * GLO 365 - THAI TIMER
+ * Public draw schedule is read from the same D1
+ * draw_settings record updated by Admin Draw Timer Settings.
+ */
+
+const API_BASE_URL="https://glo365-api.glo365thailand.workers.dev/api";
 
 let currentDrawSettings=null;
 
-function getToken(){
- try{
-  return sessionStorage.getItem(TOKEN_KEY)||"";
- }catch(error){
-  return "";
- }
-}
-
-async function apiRequest(path){
- const token=getToken();
- const headers={"Accept":"application/json"};
-
- if(token){
-  headers.Authorization="Bearer "+token;
- }
-
- const response=await fetch(API_BASE_URL+path,{
-  method:"GET",
-  headers,
-  credentials:"include",
-  cache:"no-store"
- });
-
- let data={};
-
- try{
-  data=await response.json();
- }catch(error){}
-
- if(!response.ok){
-  throw new Error(
-   data.message||data.error||
-   "Request failed ("+response.status+")"
-  );
- }
-
- return data;
-}
-
 function setText(id,value){
  const element=document.getElementById(id);
- if(element)element.textContent=value;
+ if(element)element.textContent=String(value);
 }
 
 function parseDrawDate(value){
@@ -507,14 +473,35 @@ function parseDrawDate(value){
 }
 
 async function loadDrawSettings(){
- const data=await apiRequest("/public/draw-settings");
+ const response=await fetch(API_BASE_URL+"/results/settings",{
+  method:"GET",
+  headers:{"Accept":"application/json"},
+  cache:"no-store"
+ });
 
- if(!data.success){
-  throw new Error("Unable to load draw schedule.");
+ let data={};
+ try{
+  data=await response.json();
+ }catch(error){
+  throw new Error("Invalid draw schedule response.");
  }
 
+ if(!response.ok || data.success===false){
+  throw new Error(
+   data.message||data.error||
+   "Unable to load draw schedule ("+response.status+")."
+  );
+ }
+
+ // Public results route returns the D1 draw settings.
  currentDrawSettings=
-  data.drawSettings||data.settings||null;
+  data.settings||
+  data.drawSettings||
+  data.draw_settings||
+  data.data?.settings||
+  data.data?.drawSettings||
+  data.data||
+  null;
 
  updateCountdown();
 }
@@ -522,16 +509,10 @@ async function loadDrawSettings(){
 function updateCountdown(){
  const settings=currentDrawSettings||{};
 
- const drawNumber=String(
-  settings.draw_number||""
- ).trim();
-
+ const drawNumber=String(settings.draw_number||"").trim();
  const next=parseDrawDate(settings.draw_at);
 
- setText(
-  "drawNumber",
-  "Draw #: "+(drawNumber||"--")
- );
+ setText("drawNumber","Draw #: "+(drawNumber||"--"));
 
  if(!next){
   setText("countDays","--");
@@ -560,11 +541,13 @@ function updateCountdown(){
  setText("countHours",String(hours).padStart(2,"0"));
  setText("countMinutes",String(minutes).padStart(2,"0"));
 
+ // The server remains authoritative for betting lock.
+ // This visual status reflects the 60-minute lock window.
+ const bettingClosed=remaining<=60*60*1000;
+
  setText(
   "drawScheduleStatus",
-  settings.betting_locked===true
-   ?"BETTING CLOSED"
-   :"NEXT DRAW SCHEDULED"
+  bettingClosed?"BETTING CLOSED":"NEXT DRAW SCHEDULED"
  );
 }
 
@@ -573,19 +556,25 @@ async function refreshPublicData(){
   await loadDrawSettings();
  }catch(error){
   console.warn("Timer refresh failed:",error);
+  setText("drawScheduleStatus","Unable to refresh draw schedule.");
  }
 }
 
 loadDrawSettings().catch(error=>{
- console.warn("Draw schedule could not be loaded:",error);
+ console.error("Draw schedule could not be loaded:",error);
  setText("drawScheduleStatus","Unable to load draw schedule.");
 });
 
-setInterval(updateCountdown,1000);
-setInterval(refreshPublicData,60000);
+const countdownInterval=setInterval(updateCountdown,1000);
+const refreshInterval=setInterval(refreshPublicData,60000);
 
 document.addEventListener("visibilitychange",()=>{
  if(!document.hidden)refreshPublicData();
+});
+
+window.addEventListener("beforeunload",()=>{
+ clearInterval(countdownInterval);
+ clearInterval(refreshInterval);
 });
 </script>
 
