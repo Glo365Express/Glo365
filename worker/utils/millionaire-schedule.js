@@ -9,6 +9,7 @@
  * First draw number: 1976
  *
  * Existing draws and published results are preserved.
+ * Numeric draw numbers ending in .0 are normalized.
  */
 
 const TIME_ZONE = "Asia/Dhaka";
@@ -26,6 +27,38 @@ const BETTING_OPEN_BEFORE_DRAW_MS =
 
 const BETTING_CLOSE_BEFORE_DRAW_MS =
   30 * 60 * 1000;
+
+
+/* ==========================================
+   NORMALIZE DRAW NUMBER
+========================================== */
+
+function normalizeDrawNumber(value) {
+  const text = String(value ?? "").trim();
+
+  if (!text) return null;
+
+  // Integer stored as text: 1976
+  if (/^\d+$/.test(text)) {
+    const number = Number(text);
+
+    return Number.isSafeInteger(number)
+      ? String(number)
+      : null;
+  }
+
+  // Decimal ending only in .0: 1976.0
+  if (/^\d+\.0+$/.test(text)) {
+    const number = Number(text);
+
+    return Number.isSafeInteger(number)
+      ? String(number)
+      : null;
+  }
+
+  // Do not alter other formats.
+  return null;
+}
 
 
 /* ==========================================
@@ -64,11 +97,7 @@ function addDays(dateString, amount) {
     .map(Number);
 
   const date = new Date(
-    Date.UTC(
-      year,
-      month - 1,
-      day + amount
-    )
+    Date.UTC(year, month - 1, day + amount)
   );
 
   return [
@@ -144,21 +173,19 @@ export async function ensureMillionaireDraws(env) {
     FIRST_DRAW_NUMBER - 1;
 
   /*
-   * Find highest existing numeric draw number.
+   * Find highest existing valid number.
+   * Supports both 1976 and 1976.0.
    */
 
   for (const draw of existingDraws) {
-    const value = String(
-      draw.draw_number ?? ""
-    ).trim();
+    const normalized = normalizeDrawNumber(
+      draw.draw_number
+    );
 
-    if (
-      /^\d+$/.test(value) &&
-      Number.isSafeInteger(Number(value))
-    ) {
+    if (normalized !== null) {
       highestNumber = Math.max(
         highestNumber,
-        Number(value)
+        Number(normalized)
       );
     }
   }
@@ -166,8 +193,43 @@ export async function ensureMillionaireDraws(env) {
   const statements = [];
 
   /*
+   * Repair old decimal-style draw numbers.
+   * Only values ending in .0 are normalized.
+   * Existing results are not modified.
+   */
+
+  for (const draw of existingDraws) {
+    const original = String(
+      draw.draw_number ?? ""
+    ).trim();
+
+    const normalized =
+      normalizeDrawNumber(original);
+
+    if (
+      normalized !== null &&
+      original !== normalized
+    ) {
+      statements.push(
+        env.DB.prepare(`
+          UPDATE millionaire_draws
+          SET
+            draw_number = ?,
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+            AND draw_number = ?
+        `).bind(
+          normalized,
+          draw.id,
+          original
+        )
+      );
+    }
+  }
+
+  /*
    * Repair missing draw numbers.
-   * Existing valid numbers remain unchanged.
+   * Do not overwrite existing numbers.
    */
 
   for (const draw of existingDraws) {
@@ -200,13 +262,10 @@ export async function ensureMillionaireDraws(env) {
   /*
    * Create upcoming 30 days.
    *
-   * SQL calculates the next number from the
-   * latest existing numeric draw number.
-   *
    * If the table is empty:
    * COALESCE(MAX(...), 1975) + 1 = 1976.
    *
-   * INSERT OR IGNORE protects existing dates.
+   * Existing dates are protected by INSERT OR IGNORE.
    */
 
   for (let i = 0; i < GENERATE_DAYS; i++) {
@@ -256,7 +315,7 @@ export async function ensureMillionaireDraws(env) {
   }
 
   /*
-   * Execute as one D1 batch.
+   * Execute all repairs and inserts in one D1 batch.
    */
 
   if (statements.length > 0) {
@@ -323,11 +382,6 @@ export function getMillionaireSchedule(
       draw_at: null
     };
   }
-
-  /*
-   * 21:45 - 21h45 = 00:00
-   * 21:45 - 30 minutes = 21:15
-   */
 
   const openTime =
     drawTime - BETTING_OPEN_BEFORE_DRAW_MS;
