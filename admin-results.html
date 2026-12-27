@@ -30,6 +30,7 @@ header{background:linear-gradient(120deg,#063c83,#0879d2);color:white;padding:15
 .field-label{display:block;font-size:12px;font-weight:900;margin-bottom:7px;color:#0755a5}
 .input,.textarea{width:100%;border:1px solid #c8d9e8;border-radius:8px;padding:12px;font-size:14px;color:#173c61;background:#fff;outline:none}
 .input:focus,.textarea:focus{border-color:#0879c9;box-shadow:0 0 0 2px #0879c920}
+.input:disabled,.textarea:disabled{background:#f1f1f1;color:#71869a}
 .date-box{background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:13px}
 .date-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .date-row .input{min-width:0}
@@ -39,14 +40,15 @@ header{background:linear-gradient(120deg,#063c83,#0879d2);color:white;padding:15
 .prize-name{font-size:14px;font-weight:900}
 .status{font-size:10px;font-weight:900;border-radius:20px;padding:5px 9px;background:#ffffff25;color:white;white-space:nowrap}
 .status.published{background:#d9f7e5;color:#116b3c}
+.status.saved{background:#fff0c7;color:#76530b}
 .prize-body{padding:12px}
 .prize-hint{font-size:10px;color:#71869a;margin-bottom:8px;line-height:1.4}
 .textarea{min-height:65px;resize:vertical;line-height:1.5}
 .actions{display:flex;gap:7px;margin-top:10px}
 .btn{border:0;border-radius:7px;padding:10px 12px;font-size:11px;font-weight:900;cursor:pointer;flex:1}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .save{background:#e7f2ff;color:#0755a5;border:1px solid #b9d7ed}
 .publish{background:#16834a;color:#fff}
-.unpublish{background:#fff0f0;color:#bd2637;border:1px solid #efc5ca}
 .preview{background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:15px}
 .preview h3{font-size:13px;color:#0755a5;margin-bottom:8px}
 .preview p{font-size:11px;color:#71869a;line-height:1.5}
@@ -54,10 +56,12 @@ header{background:linear-gradient(120deg,#063c83,#0879d2);color:white;padding:15
 .bottom-actions button{flex:1}
 .primary{background:#0755a5;color:#fff}
 .secondary{background:#eaf5ff;color:#0755a5;border:1px solid #b9d7ed}
-.notice{display:none;margin:12px 0;padding:11px;border-radius:8px;font-size:12px;font-weight:bold;line-height:1.5}
+.notice{display:none;margin:12px 0;padding:11px;border-radius:8px;font-size:12px;font-weight:bold;line-height:1.5;overflow-wrap:anywhere}
 .notice.show{display:block}
 .notice.success{background:#e5f8ed;color:#146b3d;border:1px solid #b9e6cb}
 .notice.error{background:#fff0f0;color:#ad2635;border:1px solid #efc5ca}
+.notice.info{background:#eaf5ff;color:#0755a5;border:1px solid #b9d7ed}
+.lock-note{font-size:10px;color:#71869a;margin-top:7px;line-height:1.5}
 footer{text-align:center;padding:18px;color:#8292a0;font-size:10px}
 @media(max-width:380px){.header-title h1{font-size:15px}.prize-name{font-size:12px}.actions{flex-wrap:wrap}}
 </style>
@@ -68,7 +72,7 @@ footer{text-align:center;padding:18px;color:#8292a0;font-size:10px}
 
 <header>
  <div class="header-row">
-  <button class="back" id="backButton">‹</button>
+  <button class="back" id="backButton" type="button">‹</button>
   <div class="header-title">
    <h1>THAI LOTTERY ADMIN</h1>
    <p>Result Management · GLO 365</p>
@@ -88,11 +92,12 @@ footer{text-align:center;padding:18px;color:#8292a0;font-size:10px}
   <label class="field-label" for="drawDate">DRAW DATE</label>
   <div class="date-row">
    <input class="input" type="date" id="drawDate">
-   <input class="input" type="text" id="drawNumber" placeholder="Draw number">
+   <input class="input" type="text" id="drawNumber" placeholder="Draw number" maxlength="40">
   </div>
+  <p class="lock-note">Select a draw date to load an existing result or create a new draft.</p>
  </div>
 
- <div id="notice" class="notice"></div>
+ <div id="notice" class="notice" role="status" aria-live="polite"></div>
 
  <div class="section-title">PRIZE RESULT MANAGEMENT</div>
 
@@ -100,12 +105,13 @@ footer{text-align:center;padding:18px;color:#8292a0;font-size:10px}
 
  <div class="preview">
   <h3>PUBLICATION SUMMARY</h3>
-  <p id="summary">0 of 12 prize sections published.</p>
+  <p id="summary">0 of 13 prize sections published.</p>
+  <p id="drawState" class="lock-note">No draw loaded.</p>
  </div>
 
  <div class="bottom-actions">
-  <button class="btn secondary" id="clearButton">Clear Form</button>
-  <button class="btn primary" id="saveAllButton">Save All Drafts</button>
+  <button class="btn secondary" id="clearButton" type="button">Clear Form</button>
+  <button class="btn primary" id="saveAllButton" type="button">Save All Drafts</button>
  </div>
 
 </main>
@@ -116,166 +122,480 @@ footer{text-align:center;padding:18px;color:#8292a0;font-size:10px}
 <script>
 "use strict";
 
-/*
- FRONTEND ONLY.
- Backend and API will be connected later.
-*/
+const API_BASE_URL =
+ "https://glo365-api.glo365thailand.workers.dev/api";
 
-const PRIZES=[
- {id:"fifth",name:"5th Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
- {id:"fourth",name:"4th Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
- {id:"third",name:"3rd Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
- {id:"second",name:"2nd Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
- {id:"special",name:"Special Prize",hint:"Enter the special prize number.",digits:null,multiple:false},
- {id:"triple",name:"Triple Digit Prize",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
- {id:"last_two",name:"Last Digit (2D)",hint:"Enter exactly 2 digits.",digits:2,multiple:false},
- {id:"up_three",name:"3UP Digit",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
- {id:"first_three",name:"First 3 Digit",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
- {id:"last_three",name:"Last 3 Digit",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
- {id:"near_first",name:"Near First Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
- {id:"first",name:"First Prize",hint:"Enter exactly 6 digits.",digits:6,multiple:false}
+const TOKEN_KEY = "glo365_token";
+const USER_KEY = "glo365_user";
+
+const PRIZES = [
+ {id:"fifth",key:"fifthPrize",name:"5th Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
+ {id:"fourth",key:"fourthPrize",name:"4th Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
+ {id:"third",key:"thirdPrize",name:"3rd Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
+ {id:"second",key:"secondPrize",name:"2nd Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
+ {id:"special",key:"specialPrize",name:"Special Prize",hint:"Enter the special prize number.",digits:null,multiple:false},
+ {id:"triple",key:"triplePrize",name:"Triple Digit Prize",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
+ {id:"last_two",key:"lastTwo",name:"Last Digit (2D)",hint:"Enter exactly 2 digits.",digits:2,multiple:false},
+ {id:"up_three",key:"upThree",name:"3UP Digit",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
+ {id:"first_three",key:"firstThree",name:"First 3 Digit",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
+ {id:"last_three",key:"lastThree",name:"Last 3 Digit",hint:"Enter 3-digit numbers. Separate multiple numbers with commas.",digits:3,multiple:true},
+ {id:"near_first",key:"nearFirst",name:"Near First Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
+ {id:"adjacent_first",key:"adjacentFirst",name:"Adjacent First Prize",hint:"Enter 6-digit numbers. Separate multiple numbers with commas.",digits:6,multiple:true},
+ {id:"first",key:"firstPrize",name:"First Prize",hint:"Enter exactly 6 digits.",digits:6,multiple:false}
 ];
 
-const state={};
-const $=id=>document.getElementById(id);
+const state = {
+ resultId:null,
+ exists:false,
+ loading:false,
+ published:{},
+ saved:false
+};
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+const $ = id => document.getElementById(id);
+
+function getToken(){
+ try{
+  return sessionStorage.getItem(TOKEN_KEY) || "";
+ }catch(_){
+  return "";
+ }
 }
 
 function showNotice(message,type="success"){
  const box=$("notice");
  box.textContent=message;
  box.className="notice show "+type;
- window.clearTimeout(showNotice.timer);
- showNotice.timer=window.setTimeout(()=>box.className="notice",3500);
+}
+
+function clearNotice(){
+ $("notice").textContent="";
+ $("notice").className="notice";
+}
+
+async function apiRequest(path,options={}){
+ const token=getToken();
+
+ if(!token){
+  location.replace("../login.html");
+  throw new Error("Admin login required.");
+ }
+
+ const response=await fetch(API_BASE_URL+path,{
+  ...options,
+  cache:"no-store",
+  headers:{
+   "Accept":"application/json",
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token,
+   ...(options.headers||{})
+  }
+ });
+
+ let data;
+
+ try{
+  data=await response.json();
+ }catch(_){
+  throw new Error("Invalid server response.");
+ }
+
+ if(response.status===401){
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+  location.replace("../login.html");
+  throw new Error("Session expired. Please login again.");
+ }
+
+ if(!response.ok || data.success===false){
+  throw new Error(data.message || "Request failed.");
+ }
+
+ return data;
+}
+
+function parseNumbers(value){
+ return String(value??"")
+  .trim()
+  .split(/[,;\s]+/)
+  .filter(Boolean);
+}
+
+function validatePrize(prize,value){
+ const trimmed=String(value??"").trim();
+
+ if(!trimmed){
+  return {ok:false,message:"Enter a number before saving."};
+ }
+
+ const numbers=prize.multiple?parseNumbers(trimmed):[trimmed];
+
+ if(prize.digits!==null){
+  const pattern=new RegExp("^\\d{"+prize.digits+"}$");
+  if(numbers.some(n=>!pattern.test(n))){
+   return {
+    ok:false,
+    message:prize.name+" requires "+prize.digits+" digit numbers."
+   };
+  }
+ }
+
+ if(!prize.multiple && numbers.length!==1){
+  return {ok:false,message:"Only one number is allowed."};
+ }
+
+ return {ok:true,numbers};
+}
+
+function getFieldValue(prize){
+ return $("value-"+prize.id).value.trim();
+}
+
+function setStatus(prize,published){
+ const badge=$("status-"+prize.id);
+ badge.textContent=published?"PUBLISHED":"DRAFT";
+ badge.classList.toggle("published",published);
+ badge.classList.toggle("saved",!published);
+}
+
+function updateSummary(){
+ const published=PRIZES.filter(p=>state.published[p.key]).length;
+ $("summary").textContent=
+  published+" of "+PRIZES.length+" prize sections published.";
+
+ if(state.exists){
+  $("drawState").textContent=
+   "Saved result ID: "+state.resultId+
+   (published===PRIZES.length?" · All prize sections published.":" · Draft/publication in progress.");
+ }else{
+  $("drawState").textContent="No saved result for this draw date.";
+ }
+}
+
+function setBusy(busy){
+ state.loading=busy;
+ $("saveAllButton").disabled=busy || state.exists;
+ $("clearButton").disabled=busy || state.exists;
+
+ document.querySelectorAll("[data-action]").forEach(button=>{
+  button.disabled=busy || state.published[button.dataset.key]===true;
+ });
 }
 
 function renderCards(){
  $("prizeList").innerHTML=PRIZES.map(prize=>`
-  <section class="prize-card" data-id="${prize.id}">
+  <section class="prize-card">
    <div class="prize-head">
     <span class="prize-name">${prize.name}</span>
-    <span class="status" id="status-${prize.id}">UNPUBLISHED</span>
+    <span class="status" id="status-${prize.id}">DRAFT</span>
    </div>
    <div class="prize-body">
     <p class="prize-hint">${prize.hint}</p>
-    <textarea class="textarea" id="value-${prize.id}" placeholder="${prize.multiple?"Example: 123456, 234567":"Enter prize number"}"></textarea>
+    <textarea class="textarea" id="value-${prize.id}"
+     placeholder="${prize.multiple?"Example: 123456, 234567":"Enter prize number"}"></textarea>
     <div class="actions">
-     <button class="btn save" data-action="save" data-id="${prize.id}">Save Draft</button>
-     <button class="btn publish" data-action="publish" data-id="${prize.id}">Publish</button>
-     <button class="btn unpublish" data-action="unpublish" data-id="${prize.id}">Unpublish</button>
+     <button class="btn publish" type="button"
+      data-action="publish" data-key="${prize.key}">Publish</button>
     </div>
+    <p class="lock-note" id="lock-${prize.id}">Not published.</p>
    </div>
   </section>
  `).join("");
 }
 
-function validate(prize,value){
- const trimmed=value.trim();
- if(!trimmed)return {ok:false,message:"Enter a number before saving."};
+function toPayload(){
+ const payload={
+  drawDate:$("drawDate").value,
+  drawNumber:$("drawNumber").value.trim()
+ };
 
- const numbers=prize.multiple
-  ? trimmed.split(/[,;\s]+/).filter(Boolean)
-  : [trimmed];
+ for(const prize of PRIZES){
+  const value=getFieldValue(prize);
+  if(!value){
+   if(prize.multiple){
+    payload[prize.key]=[];
+   }else{
+    payload[prize.key]="";
+   }
+   continue;
+  }
 
- if(prize.digits!==null){
-  const invalid=numbers.some(n=>!new RegExp("^\\d{"+prize.digits+"}$").test(n));
-  if(invalid)return {ok:false,message:prize.name+" requires "+prize.digits+" digit numbers."};
+  const validation=validatePrize(prize,value);
+  if(!validation.ok){
+   throw new Error(prize.name+": "+validation.message);
+  }
+
+  payload[prize.key]=prize.multiple
+   ? validation.numbers
+   : validation.numbers[0];
  }
 
- if(!prize.multiple && numbers.length!==1){
-  return {ok:false,message:"Only one number is allowed for "+prize.name+"."};
+ return payload;
+}
+
+function applyResult(result){
+ if(!result)return;
+
+ state.resultId=result.id;
+ state.exists=true;
+ state.saved=true;
+ state.published={};
+
+ $("drawDate").value=result.drawDate || result.draw_date || "";
+ $("drawNumber").value=result.drawNumber || result.draw_number || "";
+
+ const values={
+  firstPrize:result.firstPrize ?? result.first_prize,
+  fifthPrize:result.fifthPrize ?? result.fifth_prize,
+  fourthPrize:result.fourthPrize ?? result.fourth_prize,
+  thirdPrize:result.thirdPrize ?? result.third_prize,
+  secondPrize:result.secondPrize ?? result.second_prize,
+  specialPrize:result.specialPrize ?? result.special_prize,
+  triplePrize:result.triplePrize ?? result.triple_prize,
+  lastTwo:result.lastTwo ?? result.last_two,
+  upThree:result.upThree ?? result.up_three,
+  firstThree:result.firstThree ?? result.first_three,
+  lastThree:result.lastThree ?? result.last_three,
+  nearFirst:result.nearFirst ?? result.near_first,
+  adjacentFirst:result.adjacentFirst ?? result.adjacent_first
+ };
+
+ for(const prize of PRIZES){
+  const value=values[prize.key];
+  const text=Array.isArray(value)?value.join(", "):(value??"");
+  $("value-"+prize.id).value=text;
+
+  const published=Boolean(result.publication?.[prize.key]);
+  state.published[prize.key]=published;
+
+  setStatus(prize,published);
+  $("value-"+prize.id).disabled=published;
+
+  $("lock-"+prize.id).textContent=published
+   ?"Published permanently. This result cannot be changed."
+   :"Saved draft. Publication is available.";
  }
 
- return {ok:true};
+ $("drawDate").disabled=true;
+ $("drawNumber").disabled=true;
+ $("saveAllButton").disabled=true;
+ $("clearButton").disabled=true;
+
+ updateSummary();
 }
 
-function updateStatus(id,published){
- const badge=$("status-"+id);
- badge.textContent=published?"PUBLISHED":"UNPUBLISHED";
- badge.classList.toggle("published",published);
+async function loadResultForDate(){
+ const date=$("drawDate").value;
+ if(!date)return;
+
+ clearNotice();
+ setBusy(true);
+
+ try{
+  const data=await apiRequest("/admin/results?limit=100");
+  const results=Array.isArray(data.results)?data.results:[];
+  const found=results.find(r=>
+   String(r.drawDate||r.draw_date||"")===date
+  );
+
+  if(found){
+   applyResult(found);
+   showNotice("Existing result loaded. Published sections are locked.","info");
+  }else{
+   resetNewDraft(date);
+   showNotice("No result found for this date. You can create a new draft.","info");
+  }
+ }catch(error){
+  showNotice(error.message,"error");
+ }finally{
+  setBusy(false);
+ }
 }
 
-function updateSummary(){
- const published=PRIZES.filter(p=>state[p.id]?.published).length;
- $("summary").textContent=published+" of "+PRIZES.length+" prize sections published.";
+function resetNewDraft(date){
+ state.resultId=null;
+ state.exists=false;
+ state.saved=false;
+ state.published={};
+
+ $("drawDate").value=date;
+ $("drawNumber").value="";
+ $("drawDate").disabled=false;
+ $("drawNumber").disabled=false;
+
+ for(const prize of PRIZES){
+  $("value-"+prize.id).value="";
+  $("value-"+prize.id).disabled=false;
+  state.published[prize.key]=false;
+  setStatus(prize,false);
+  $("lock-"+prize.id).textContent="Not published.";
+ }
+
+ $("saveAllButton").disabled=false;
+ $("clearButton").disabled=false;
+ updateSummary();
 }
 
-function action(id,kind){
- const prize=PRIZES.find(p=>p.id===id);
- if(!prize)return;
+async function saveAllDrafts(){
+ if(state.loading)return;
 
- const value=$("value-"+id).value;
- const result=validate(prize,value);
-
- if(kind!=="unpublish" && !result.ok){
-  showNotice(prize.name+": "+result.message,"error");
+ if(state.exists){
+  showNotice("This draw already has a saved result. Existing results cannot be overwritten.","error");
   return;
  }
 
- state[id]=state[id]||{value:"",published:false};
- state[id].value=value.trim();
-
- if(kind==="publish"){
-  state[id].published=true;
-  updateStatus(id,true);
-  showNotice(prize.name+" marked as published in this frontend demo.");
- }else if(kind==="unpublish"){
-  state[id].published=false;
-  updateStatus(id,false);
-  showNotice(prize.name+" marked as unpublished in this frontend demo.");
- }else{
-  showNotice(prize.name+" draft saved in this page.");
+ if(!$("drawDate").value){
+  showNotice("Select the draw date first.","error");
+  return;
  }
 
- updateSummary();
+ try{
+  const payload=toPayload();
+  setBusy(true);
+
+  const data=await apiRequest("/admin/results",{
+   method:"POST",
+   body:JSON.stringify(payload)
+  });
+
+  if(!data.result || !data.result.id){
+   throw new Error("Result saved, but the server did not return its ID. Reload the page before publishing.");
+  }
+
+  applyResult(data.result);
+  showNotice("All draft values saved successfully. You can now publish each prize separately.","success");
+
+ }catch(error){
+  showNotice(error.message,"error");
+ }finally{
+  setBusy(false);
+ }
+}
+
+async function publishPrize(key){
+ if(state.loading)return;
+
+ if(!state.exists || !state.resultId){
+  showNotice("Save the draft first, then publish the prize.","error");
+  return;
+ }
+
+ const prize=PRIZES.find(p=>p.key===key);
+ if(!prize)return;
+
+ if(state.published[key]){
+  showNotice(prize.name+" is already published and locked.","info");
+  return;
+ }
+
+ if(!confirm("Publish "+prize.name+" now? Related bets may be settled immediately.")){
+  return;
+ }
+
+ setBusy(true);
+ clearNotice();
+
+ try{
+  const data=await apiRequest(
+   "/admin/results/"+state.resultId+"/prizes/"+key,
+   {
+    method:"PATCH",
+    body:JSON.stringify({published:true})
+   }
+  );
+
+  if(data.result){
+   applyResult(data.result);
+  }else{
+   state.published[key]=true;
+   $("value-"+prize.id).disabled=true;
+   setStatus(prize,true);
+   updateSummary();
+  }
+
+  const settlement=data.settlement;
+  let extra="";
+
+  if(settlement){
+   if(settlement.threeUp){
+    extra+=" 3UP and Single settlement completed.";
+   }
+   if(settlement.twoD){
+    extra+=" 2D settlement completed.";
+   }
+   if(settlement.sixUp){
+    extra+=" 6UP matching bets checked.";
+   }
+  }
+
+  showNotice(prize.name+" published successfully."+extra,"success");
+
+ }catch(error){
+  showNotice(error.message,"error");
+ }finally{
+  setBusy(false);
+ }
 }
 
 $("prizeList").addEventListener("click",event=>{
  const button=event.target.closest("button[data-action]");
  if(!button)return;
- action(button.dataset.id,button.dataset.action);
+ publishPrize(button.dataset.key);
 });
 
-$("saveAllButton").addEventListener("click",()=>{
- let count=0;
- for(const prize of PRIZES){
-  const value=$("value-"+prize.id).value.trim();
-  if(!value)continue;
-  const result=validate(prize,value);
-  if(!result.ok){
-   showNotice(prize.name+": "+result.message,"error");
-   return;
-  }
-  state[prize.id]=state[prize.id]||{value:"",published:false};
-  state[prize.id].value=value;
-  count++;
- }
- showNotice(count+" draft section(s) prepared. Backend saving will be connected later.");
+$("saveAllButton").addEventListener("click",saveAllDrafts);
+
+$("drawDate").addEventListener("change",()=>{
+ if($("drawDate").value)loadResultForDate();
 });
 
 $("clearButton").addEventListener("click",()=>{
- if(!confirm("Clear all entered prize numbers and publication statuses?"))return;
- for(const prize of PRIZES){
-  $("value-"+prize.id).value="";
-  state[prize.id]={value:"",published:false};
-  updateStatus(prize.id,false);
+ if(state.exists){
+  showNotice("Saved results cannot be cleared from this page.","error");
+  return;
  }
- $("drawDate").value="";
- $("drawNumber").value="";
- updateSummary();
- showNotice("Form cleared.");
+
+ if(!confirm("Clear all unsaved entries?"))return;
+
+ resetNewDraft("");
+ clearNotice();
+ showNotice("Unsaved form cleared.","success");
 });
 
 $("backButton").addEventListener("click",()=>{
  if(history.length>1)history.back();
+ else location.href="../admin.html";
 });
 
-renderCards();
-updateSummary();
+async function initialize(){
+ renderCards();
+
+ if(!getToken()){
+  location.replace("../login.html");
+  return;
+ }
+
+ try{
+  const user=JSON.parse(sessionStorage.getItem(USER_KEY)||"null");
+  if(!user || String(user.role).toLowerCase()!=="admin"){
+   showNotice("Admin access is required.","error");
+   setTimeout(()=>location.replace("../login.html"),1200);
+   return;
+  }
+ }catch(_){
+  location.replace("../login.html");
+  return;
+ }
+
+ const today=new Date();
+ const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000)
+  .toISOString().slice(0,10);
+
+ $("drawDate").value=localDate;
+ await loadResultForDate();
+}
+
+initialize();
 </script>
 </body>
 </html>
