@@ -28,15 +28,13 @@ input,select,textarea{width:100%;min-height:44px;padding:11px 12px;border-radius
 textarea{min-height:80px;resize:vertical}
 label{display:block;font-size:11px;font-weight:bold;color:#526f87;margin:12px 0 7px}
 
-/* Notice always stays above modal */
 .notice{
  display:none;position:fixed;top:15px;left:50%;
  transform:translateX(-50%);width:calc(100% - 30px);
  max-width:620px;z-index:99999;margin:0;padding:14px;
  background:#eff8ff;border:1px solid #cce7fa;color:#2878aa;
  border-radius:10px;font-size:13px;line-height:1.6;
- box-shadow:0 5px 20px #173c5b30;
- overflow-wrap:anywhere
+ box-shadow:0 5px 20px #173c5b30;overflow-wrap:anywhere
 }
 .notice.error{background:#fff0f1;border-color:#ffcbd0;color:#bd3447}
 .notice.success{background:#e9f9ef;border-color:#bce8cb;color:#16884b}
@@ -73,6 +71,64 @@ label{display:block;font-size:11px;font-weight:bold;color:#526f87;margin:12px 0 
 .switch-row input{width:18px;min-height:18px}
 .back-btn{display:block;width:100%;margin:15px auto 0;padding:12px;background:#eff7fd;color:#2678ad;border:1px solid #cbdfee;border-radius:9px;font-size:12px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
+
+/* PAYMENT BRAND LOGOS */
+.method-brand{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-width:0;
+}
+.method-brand-logo{
+ width:46px;
+ height:46px;
+ flex-shrink:0;
+ border:1px solid #e5eaf0;
+ border-radius:10px;
+ background:#fff;
+ padding:3px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+}
+.method-brand-logo svg{
+ width:100%;
+ height:100%;
+ display:block;
+}
+.method-brand-logo img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+.method-brand-logo .fallback{
+ font-size:12px;
+ font-weight:900;
+ color:#fff;
+ background:#1687d5;
+ width:100%;
+ height:100%;
+ border-radius:7px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.request-method{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+.request-method .method-brand-logo{
+ width:35px;
+ height:35px;
+ border-radius:8px;
+}
+.request-method-name{
+ font-size:11px;
+ font-weight:bold;
+ color:#294760;
+}
 </style>
 </head>
 
@@ -156,11 +212,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
  <select id="methodPreset">
   <option value="bKash">bKash</option>
   <option value="Nagad">Nagad</option>
-  <option value="Rocket">Rocket</option>
+  <option value="GCash">GCash</option>
+  <option value="Paytm">Paytm</option>
+  <option value="PhonePe">PhonePe</option>
+  <option value="Google Pay">Google Pay</option>
+  <option value="PayPal">PayPal</option>
+  <option value="Apple Pay">Apple Pay</option>
+  <option value="Cash App">Cash App</option>
   <option value="Binance">Binance</option>
   <option value="RedotPay">RedotPay</option>
-  <option value="PayPal">PayPal</option>
-  <option value="Google Pay">Google Pay</option>
+  <option value="Tether USDT">Tether USDT</option>
+  <option value="Bitcoin">Bitcoin</option>
+  <option value="M-Pesa">M-Pesa</option>
+  <option value="MTN MoMo">MTN MoMo</option>
+  <option value="Airtel Money">Airtel Money</option>
+  <option value="STC Bank">STC Bank</option>
+  <option value="Easypaisa">Easypaisa</option>
+  <option value="JazzCash">JazzCash</option>
+  <option value="Careem Pay">Careem Pay</option>
   <option value="Bank Transfer">Bank Transfer</option>
   <option value="Custom">Custom Method</option>
  </select>
@@ -250,6 +319,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 const API_BASE_URL = "https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY = "glo365_token";
+const LOGO_PAGE = "diposit-logo.html";
 
 let methods = [];
 let deposits = [];
@@ -258,15 +328,29 @@ let selectedRequestId = null;
 let noticeTimer = null;
 let methodSearchTimer = null;
 let requestSearchTimer = null;
+let paymentLogoCache = {};
 
 const PRESETS = {
  bKash:{name:"bKash",currency:"BDT"},
  Nagad:{name:"Nagad",currency:"BDT"},
- Rocket:{name:"Rocket",currency:"BDT"},
+ GCash:{name:"GCash",currency:"USD"},
+ Paytm:{name:"Paytm",currency:"INR"},
+ PhonePe:{name:"PhonePe",currency:"INR"},
+ "Google Pay":{name:"Google Pay",currency:"USD"},
+ PayPal:{name:"PayPal",currency:"USD"},
+ "Apple Pay":{name:"Apple Pay",currency:"USD"},
+ "Cash App":{name:"Cash App",currency:"USD"},
  Binance:{name:"Binance",currency:"USDT"},
  RedotPay:{name:"RedotPay",currency:"USDT"},
- PayPal:{name:"PayPal",currency:"USD"},
- "Google Pay":{name:"Google Pay",currency:"USD"},
+ "Tether USDT":{name:"Tether USDT",currency:"USDT"},
+ Bitcoin:{name:"Bitcoin",currency:"USD"},
+ "M-Pesa":{name:"M-Pesa",currency:"USD"},
+ "MTN MoMo":{name:"MTN MoMo",currency:"USD"},
+ "Airtel Money":{name:"Airtel Money",currency:"USD"},
+ "STC Bank":{name:"STC Bank",currency:"SAR"},
+ Easypaisa:{name:"Easypaisa",currency:"PKR"},
+ JazzCash:{name:"JazzCash",currency:"PKR"},
+ "Careem Pay":{name:"Careem Pay",currency:"AED"},
  "Bank Transfer":{name:"Bank Transfer",currency:"THB"}
 };
 
@@ -283,13 +367,134 @@ function notify(message,type="info"){
  noticeTimer=setTimeout(()=>{box.style.display="none"},6000);
 }
 
+/* ==============================
+   LOAD SVG LOGOS FROM LOGO PAGE
+============================== */
+
+function normalizeLogoName(value){
+ return String(value||"")
+  .toLowerCase()
+  .replace(/&/g,"and")
+  .replace(/[^a-z0-9]/g,"");
+}
+
+function buildLogoAliases(){
+ const aliases={
+  "bkash":["bkash"],
+  "nagad":["nagad"],
+  "gcash":["gcash"],
+  "paytm":["paytm"],
+  "phonepe":["phonepe"],
+  "googlepay":["googlepay"],
+  "paypal":["paypal"],
+  "applepay":["applepay"],
+  "cashapp":["cashapp"],
+  "binance":["binance"],
+  "redotpay":["redotpay"],
+  "tetherusdt":["tetherusdt","tether"],
+  "tether":["tetherusdt","tether"],
+  "bitcoin":["bitcoin"],
+  "mpesa":["mpesa"],
+  "mtnmomo":["mtnmomo"],
+  "airtelmoney":["airtelmoney"],
+  "stcbank":["stcbank"],
+  "easypaisa":["easypaisa"],
+  "jazzcash":["jazzcash"],
+  "careempay":["careempay"]
+ };
+ return aliases;
+}
+
+async function loadPaymentLogos(){
+ try{
+  const response=await fetch(LOGO_PAGE,{cache:"no-cache"});
+
+  if(!response.ok){
+   throw new Error("HTTP "+response.status);
+  }
+
+  const html=await response.text();
+  const doc=new DOMParser().parseFromString(html,"text/html");
+
+  const cards=doc.querySelectorAll(".card[data-name]");
+  const found={};
+
+  cards.forEach(card=>{
+   const name=normalizeLogoName(card.dataset.name);
+   const svg=card.querySelector("svg");
+
+   if(name&&svg){
+    found[name]=svg.cloneNode(true);
+   }
+  });
+
+  paymentLogoCache=found;
+
+  const aliases=buildLogoAliases();
+
+  Object.keys(aliases).forEach(key=>{
+   if(found[key])return;
+
+   for(const alternative of aliases[key]){
+    if(found[alternative]){
+     paymentLogoCache[key]=found[alternative].cloneNode(true);
+     break;
+    }
+   }
+  });
+
+  return true;
+
+ }catch(error){
+  console.error("Payment Logo Load Error:",error);
+  paymentLogoCache={};
+  return false;
+ }
+}
+
+function createLogoElement(methodName){
+ const wrapper=document.createElement("div");
+ wrapper.className="method-brand-logo";
+
+ const key=normalizeLogoName(methodName);
+ const svg=paymentLogoCache[key];
+
+ if(svg){
+  wrapper.append(svg.cloneNode(true));
+ }else{
+  const fallback=document.createElement("div");
+  fallback.className="fallback";
+  fallback.textContent=String(methodName||"PAY").trim().slice(0,3).toUpperCase();
+  wrapper.append(fallback);
+ }
+
+ return wrapper;
+}
+
+function createPaymentBrand(methodName){
+ const brand=document.createElement("div");
+ brand.className="method-brand";
+
+ brand.append(createLogoElement(methodName));
+
+ const text=document.createElement("div");
+ text.className="method-name";
+ text.textContent=methodName||"Unnamed Method";
+
+ brand.append(text);
+ return brand;
+}
+
+function tokenError(error){
+ notify("Application Error: "+(error?.message||String(error||"Unknown error")),"error");
+}
+
 window.addEventListener("error",event=>{
  notify("JavaScript Error: "+(event.message||"Unknown error"),"error");
 });
 
 window.addEventListener("unhandledrejection",event=>{
- const reason=event.reason;
- notify("Application Error: "+(reason?.message||String(reason||"Unknown error")),"error");
+ tokenError(event.reason);
 });
 
 async function api(path,options={}){
@@ -427,10 +632,7 @@ function renderMethods(){
   top.className="method-top";
 
   const info=document.createElement("div");
-
-  const name=document.createElement("div");
-  name.className="method-name";
-  name.textContent=method.name||"Unnamed Method";
+  info.append(createPaymentBrand(method.name));
 
   const sub=document.createElement("div");
   sub.className="method-sub";
@@ -439,7 +641,7 @@ function renderMethods(){
    (method.currency||"")+" · "+
    (method.account||"Account not set");
 
-  info.append(name,sub);
+  info.append(sub);
 
   const badge=document.createElement("span");
   const active=Number(method.active)===1||method.active===true;
@@ -617,9 +819,7 @@ async function saveMethod(){
    body:JSON.stringify(body)
   });
 
-  // Keep modal open if the save request failed.
   closeMethodModal();
-
   document.getElementById("methodSearch").value=name;
 
   try{
@@ -728,12 +928,23 @@ function createRequestCard(r){
  top.append(username,status);
  card.append(top);
 
+ const paymentBrand=document.createElement("div");
+ paymentBrand.className="request-method";
+ paymentBrand.style.marginTop="12px";
+ paymentBrand.append(createLogoElement(r.method));
+
+ const methodName=document.createElement("span");
+ methodName.className="request-method-name";
+ methodName.textContent=r.method||"Unknown Method";
+
+ paymentBrand.append(methodName);
+ card.append(paymentBrand);
+
  const details=document.createElement("div");
  details.className="details";
 
  const rows=[
   ["Request ID",r.id],
-  ["Payment Method",r.method],
   ["Payment Account",maskAccount(r.payment_account)],
   ["Currency",r.currency],
   ["Sender Account",maskAccount(r.sender_account)],
@@ -1008,14 +1219,20 @@ document.getElementById("methodFilter").addEventListener("change",renderRequests
 
 (async()=>{
  const allowed=await requireAdmin();
-
  if(!allowed)return;
 
  try{
+  const logoLoaded=await loadPaymentLogos();
+
+  if(!logoLoaded){
+   notify("Payment Logo Page লোড হয়নি। diposit-logo.html একই ফোল্ডারে রাখুন।","error");
+  }
+
   await Promise.all([
    renderRequests(),
    loadMethods()
   ]);
+
  }catch(error){
   notify("Page initialization error: "+error.message,"error");
  }
