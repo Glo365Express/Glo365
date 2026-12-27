@@ -1,3 +1,4 @@
+
 /**
  * GLO 365 - Thai Results API
  * Cloudflare Workers + D1
@@ -12,6 +13,8 @@
  * - 3UP: Settled when upThree is published.
  * - Single: Any digit appearing in upThree is WIN.
  * - 2D: Settled when lastTwo is published.
+ *        Straight = exact match.
+ *        Rumble = exact or reversed match.
  *
  * Published results are immutable.
  */
@@ -717,7 +720,6 @@ async function settleThreeUp(env, drawDate, resultNumbers) {
     await env.DB.batch(statements);
   }
 
-  // 3UP has one relevant result category.
   await env.DB.prepare(`
     UPDATE demo_3up_bets
     SET status = 'loss'
@@ -755,7 +757,7 @@ async function settleSingle(env, drawDate, resultNumbers) {
   for (const bet of bets.results || []) {
     const selection = String(bet.selection ?? "").trim();
 
-    if (digits.has(selection)) {
+    if (digits.includes(selection)) {
       statements.push(
         env.DB.prepare(`
           UPDATE demo_bets
@@ -798,17 +800,84 @@ async function settleSingle(env, drawDate, resultNumbers) {
 function parseTwoDigitSelections(selection) {
   const text = String(selection ?? "").trim();
 
-  // Supports numeric values stored by older clients.
-  // Also supports comma-separated numbers.
   return text
     .split(/[,\s]+/)
     .map(value => value.trim())
     .filter(value => /^\d{2}$/.test(value));
 }
 
+function parseTwoDDetails(detailsJson) {
+  if (Array.isArray(detailsJson)) {
+    return detailsJson;
+  }
+
+  if (typeof detailsJson !== "string" || !detailsJson.trim()) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(detailsJson);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function reverseTwoDigitNumber(value) {
+  return String(value).split("").reverse().join("");
+}
+
+function twoDBetWins(bet, resultNumber) {
+  const target = String(resultNumber ?? "").trim();
+
+  if (!/^\d{2}$/.test(target)) {
+    return false;
+  }
+
+  const details = parseTwoDDetails(bet.details_json);
+
+  // New-format bet: separate Straight and Rumble amounts.
+  if (details.length > 0) {
+    return details.some(row => {
+      const number = String(row.number ?? "").trim();
+
+      if (!/^\d{2}$/.test(number)) {
+        return false;
+      }
+
+      const straight = Number(row.straight ?? 0) > 0;
+      const rumble = Number(row.rumble ?? 0) > 0;
+
+      // Straight: exact match only.
+      if (straight && number === target) {
+        return true;
+      }
+
+      // Rumble: exact match or reversed number.
+      if (
+        rumble &&
+        (
+          number === target ||
+          reverseTwoDigitNumber(number) === target
+        )
+      ) {
+        return true;
+      }
+
+      return false;
+    });
+  }
+
+  // Legacy bet: no details_json.
+  // Old selections are treated as Straight selections.
+  const selections = parseTwoDigitSelections(bet.selection);
+
+  return selections.includes(target);
+}
+
 async function settleTwoD(env, drawDate, resultNumber) {
   const bets = await env.DB.prepare(`
-    SELECT id, selection
+    SELECT id, selection, details_json
     FROM demo_bets
     WHERE draw_date = ?
       AND game_name = '2D'
@@ -818,9 +887,7 @@ async function settleTwoD(env, drawDate, resultNumber) {
   const statements = [];
 
   for (const bet of bets.results || []) {
-    const selections = parseTwoDigitSelections(bet.selection);
-
-    if (selections.includes(String(resultNumber))) {
+    if (twoDBetWins(bet, resultNumber)) {
       statements.push(
         env.DB.prepare(`
           UPDATE demo_bets
@@ -1186,10 +1253,6 @@ async function setPrizePublication(env, auth, id, prizeKey, published) {
       prizeKey
     );
   } catch (error) {
-    /*
-     * Publication is kept. Do not unpublish after settlement
-     * may have partially run. Log for manual recovery.
-     */
     console.error("Prize settlement error:", {
       id,
       drawDate: row.draw_date,
