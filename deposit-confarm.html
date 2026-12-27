@@ -86,7 +86,9 @@ body{
 }
 .method-info{min-width:0}
 .method-info strong{
+ display:block;
  font-size:19px;
+ font-weight:900;
  overflow-wrap:anywhere;
 }
 .method-info small{
@@ -94,6 +96,14 @@ body{
  font-size:11px;
  margin-top:6px;
  opacity:.85;
+}
+.instructions{
+ font-size:14px;
+ color:#222;
+ font-weight:800;
+ line-height:1.8;
+ margin:14px 0 17px;
+ overflow-wrap:anywhere;
 }
 .section-label{
  font-size:17px;
@@ -115,28 +125,39 @@ body{
  font-weight:800;
  overflow-wrap:anywhere;
  line-height:1.5;
+ padding-left:8px;
 }
 .copy-btn{
+ width:48px;
+ height:48px;
  flex-shrink:0;
  border:0;
+ border-radius:9px;
  background:transparent;
  color:#087451;
- font-size:24px;
- font-weight:900;
- padding:8px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
  cursor:pointer;
+ transition:.2s;
 }
-.instructions{
- font-size:13px;
- color:#777;
- line-height:1.7;
- margin-top:10px;
- overflow-wrap:anywhere;
+.copy-btn:active{
+ background:#dcefe8;
+ transform:scale(.94);
+}
+.copy-btn svg{
+ width:30px;
+ height:30px;
+ stroke:currentColor;
+ stroke-width:2;
+ fill:none;
+ stroke-linecap:round;
+ stroke-linejoin:round;
 }
 .currency{
  color:#777;
  font-size:12px;
- margin-top:9px;
+ margin-top:13px;
 }
 .currency strong{color:#087451}
 .detail-line{
@@ -291,6 +312,7 @@ input::placeholder{color:#aaa}
  .method-info strong{font-size:16px}
  .method-logo{width:65px;height:65px}
  .account{font-size:16px}
+ .instructions{font-size:13px}
 }
 </style>
 </head>
@@ -314,20 +336,35 @@ input::placeholder{color:#aaa}
   <div class="method-logo" id="methodLogo">GLO</div>
 
   <div class="method-info">
-   <strong id="methodName">Payment Method</strong>
+   <strong id="methodName">Payment Method Deposit</strong>
    <small>GLO 365 Deposit</small>
   </div>
+ </div>
+
+ <!-- ADMIN PAYMENT INSTRUCTIONS -->
+ <div class="instructions" id="instructions">
+  এই Payment Account-এ নির্ধারিত পরিমাণ টাকা পাঠান।
  </div>
 
  <div class="section-label">Wallet No*</div>
 
  <div class="account-box">
   <div class="account" id="paymentAccount">Loading...</div>
-  <button class="copy-btn" id="copyBtn" type="button" aria-label="Copy account">▣</button>
- </div>
 
- <div class="instructions" id="instructions">
-  এই Payment Account-এ নির্ধারিত পরিমাণ টাকা পাঠান।
+  <button class="copy-btn" id="copyBtn"
+   type="button" aria-label="Copy account">
+
+   <!-- PREMIUM COPY ICON -->
+   <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect x="10" y="3.5" width="18" height="22"
+     rx="2.5"/>
+    <path d="M6 8.5H5.5A2.5 2.5 0 0 0 3 11v16
+     a2.5 2.5 0 0 0 2.5 2.5h16
+     a2.5 2.5 0 0 0 2.5-2.5v-1"/>
+    <path d="M14 10h10M14 14h10M14 18h7"/>
+   </svg>
+
+  </button>
  </div>
 
  <div class="currency">
@@ -622,26 +659,32 @@ async function loadMethod(){
   throw new Error("Admin এখনো Payment Account যোগ করেননি।");
  }
 
- const name = paymentMethod.label || paymentMethod.name || "Payment Method";
- const logoName = paymentMethod.name || name;
+ const brandName = paymentMethod.name || "Payment Method";
+ const displayName = paymentMethod.label || brandName;
  const currency = paymentMethod.currency || pending.currency || "BDT";
  const amount = Number(pending.amount);
 
- $("methodName").textContent = name;
- $("channelText").textContent = name;
+ /* BRAND NAME + DEPOSIT */
+ $("methodName").textContent =
+  brandName.toUpperCase() + " Deposit";
+
+ /* PAYMENT METHOD LABEL IN DETAILS */
+ $("channelText").textContent = displayName;
 
  /* SHOW LOGO FROM diposit-logo.html */
  const logoContainer = $("methodLogo");
- const logo = createPaymentLogo(logoName);
+ const logo = createPaymentLogo(brandName);
 
  logoContainer.replaceWith(logo);
  logo.id = "methodLogo";
 
  $("paymentAccount").textContent = paymentMethod.account;
 
+ /* BOLD INSTRUCTIONS UNDER PAYMENT BANNER */
  $("instructions").textContent =
   paymentMethod.instructions ||
-  "এই Payment Account-এ নির্ধারিত পরিমাণ টাকা পাঠান।";
+  "এই " + brandName.toUpperCase() +
+  " নাম্বারে শুধুমাত্র ক্যাশআউট সেন্ড মানি গ্রহণ করা হয়।";
 
  $("currencyText").textContent = currency;
 
@@ -826,10 +869,7 @@ $("confirmBtn").addEventListener("click",submitDeposit);
   if(!loadPending())return;
 
   await api("/auth/me");
-
-  /* Load logo file before displaying payment method */
   await loadPaymentLogos();
-
   await loadMethod();
 
   startTimer();
