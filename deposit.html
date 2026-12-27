@@ -18,36 +18,42 @@ header{height:72px;background:linear-gradient(110deg,#100a2c,#211638);color:#fff
 .title{font-size:18px;font-weight:900;margin-bottom:18px}
 .title:before{content:"";display:inline-block;width:10px;height:10px;background:#ef4056;border-radius:50%;margin-right:7px}
 .methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.method{height:88px;border:1px solid #ddd;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:9px;cursor:pointer;position:relative;min-width:0}
+.method{min-height:88px;border:1px solid #ddd;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:9px;cursor:pointer;position:relative;min-width:0;text-align:left}
 .method.active{border:2px solid #e54b67;background:#fff0f2}
-.method img{width:55px;height:55px;object-fit:contain;flex-shrink:0}
+.method-logo{width:48px;height:48px;border-radius:50%;background:#211638;color:white;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;flex-shrink:0}
+.method-info{min-width:0;flex:1}
 .method-name{font-size:12px;font-weight:800;text-align:left;overflow-wrap:anywhere}
+.method-currency{font-size:10px;color:#927e7e;margin-top:5px}
 .check{display:none;position:absolute;right:7px;top:5px;color:#e63855;font-weight:bold}
 .method.active .check{display:block}
 .field{margin-top:10px}
 label{display:block;font-weight:900;font-size:17px;margin-bottom:12px}
 input{width:100%;height:60px;border:1px solid #ddd;border-radius:9px;padding:0 15px;font-size:16px;outline:none}
 input:focus{border-color:#2196e8;box-shadow:0 0 0 3px #2196e81a}
-.hint{font-size:12px;color:#927e7e;margin-top:9px}
+.hint{font-size:12px;color:#927e7e;margin-top:9px;line-height:1.6}
 .bottom{position:sticky;bottom:0;background:#fff;border:1px solid #eee;padding:14px 16px 20px;box-shadow:0 -5px 20px #00000008}
 .summary{display:flex;justify-content:space-around;text-align:center;margin-bottom:18px}
 .summary div{flex:1;border-right:1px solid #ddd;font-size:12px;color:#888}
 .summary div:last-child{border:0}
-.summary strong{display:block;color:#222;font-size:17px;margin-top:6px}
+.summary strong{display:block;color:#222;font-size:17px;margin-top:6px;overflow-wrap:anywhere}
 .btn{width:100%;height:57px;border:0;border-radius:35px;background:linear-gradient(100deg,#ff9eaa,#f17e91);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 12px #f17e9140}
-.btn:disabled{opacity:.5}
-.toast{display:none;position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#211638;color:#fff;padding:13px 18px;border-radius:10px;font-size:13px;z-index:200;max-width:90%;text-align:center}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.toast{display:none;position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#211638;color:#fff;padding:13px 18px;border-radius:10px;font-size:13px;z-index:200;max-width:90%;text-align:center;line-height:1.5;overflow-wrap:anywhere}
 .splash{position:fixed;inset:0;background:linear-gradient(140deg,#100a2c,#211638);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff}
-.splash img{width:115px;height:115px;object-fit:contain;background:#fff;border-radius:22px;padding:10px;margin-bottom:22px}
-.splash h2{font-size:22px}
+.splash-logo{width:100px;height:100px;border-radius:22px;background:#fff;color:#211638;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;margin-bottom:22px}
+.splash h2{font-size:22px;text-align:center;padding:0 15px}
 .splash p{font-size:13px;color:#ddd;margin-top:10px}
 .loader{width:42px;height:42px;border:4px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-top:25px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hidden{display:none!important}
+.empty{grid-column:1/-1;text-align:center;padding:20px;color:#888;font-size:12px;line-height:1.7}
+.error{color:#c0392b!important}
+.rate-note{font-size:11px;color:#8b7777;margin-top:9px;line-height:1.6}
 @media(max-width:360px){
  .method{gap:6px;padding:7px}
- .method img{width:45px;height:45px}
+ .method-logo{width:42px;height:42px;font-size:13px}
  .method-name{font-size:11px}
+ .summary strong{font-size:14px}
 }
 </style>
 </head>
@@ -61,24 +67,39 @@ Deposit
 </header>
 
 <div class="page">
+
 <section class="card">
 <div class="title">Deposit Method</div>
+
 <div class="methods" id="methods">
-<div style="grid-column:1/-1;text-align:center;padding:20px;color:#888">
-Loading payment methods...
-</div>
+<div class="empty">Loading payment methods...</div>
 </div>
 </section>
 
 <section class="card">
 <div class="title">Deposit Amount</div>
+
 <div class="field">
-<label for="amount">৳ Deposit Amount</label>
-<input id="amount" type="number" min="0.01" step="0.01"
-placeholder="Please enter amount" inputmode="decimal">
-<div class="hint" id="limitText">Please enter your deposit amount.</div>
+<label for="amount">Deposit Amount</label>
+
+<input
+ id="amount"
+ type="number"
+ min="0.01"
+ step="0.01"
+ placeholder="Please enter amount"
+ inputmode="decimal"
+ disabled
+>
+
+<div class="hint" id="limitText">
+Please select a payment method first.
+</div>
+
+<div class="rate-note" id="rateText"></div>
 </div>
 </section>
+
 </div>
 
 <div class="bottom">
@@ -87,278 +108,458 @@ placeholder="Please enter amount" inputmode="decimal">
 <div>GET<strong id="getAmount">0.00</strong></div>
 <div>BONUS<strong>-</strong></div>
 </div>
-<button class="btn" id="continueBtn" disabled>Confirm Deposit</button>
+
+<button class="btn" id="continueBtn" disabled>
+Confirm Deposit
+</button>
 </div>
+
 </div>
 
 <div class="splash hidden" id="splash">
-<img id="splashLogo" src="" alt="Payment logo">
+<div class="splash-logo" id="splashLogo">GLO</div>
 <h2 id="splashName">Loading...</h2>
 <p>Preparing secure deposit page</p>
 <div class="loader"></div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
 
-const API_BASE_URL="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
+/* =====================================
+   GLO 365 - CLOUDFLARE WORKER API
+===================================== */
 
-const LOGOS={
-binance:"data:image/webp;base64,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",
+const API_BASE_URL =
+ "https://glo365-api.glo365thailand.workers.dev/api";
 
-redotpay:"data:image/webp;base64,UklGRmIDAABXRUJQVlA4IFYDAADQEwCdASq0AFwAPqlUpE4mJKOiIrVZOMAVCWdu4XSWyXi5ehL0n3lAZoB2Ed6/iUSjvo+9pNTzE0kdJ3NB8j31T7BH61CUBrhW+TWsbrWN1rGrEHzR8EiDzhhiSrkoyV1qoobb6/9mzN2ajNKDP3ADkkZtYBl0VPYvOPVD8aFaac/yfLkCnwVzrwWj8UbL8G5wjmYuh6MHS2XWst7fkTCt8mtY3WsNAAD+/0X4CmWDmGobf5d3L5jonYmtDZA9ZA84yWgK3GEk/DGiHrV5ZprNrfArIatGD3xLST93FD/7vp1lQz93/zrx+zyY5ZcNQ3frastNKG6ziL0Ti3xObTVzg18AuFmKw/CHFN/WPkDBeqkGLbfQDNMP39SCN7fsNHg8EJIrpR8fFnsT/iY8+YlG9pLqO/kJJn+2+6arQnwUGUeEmQKKVKfJ3Lsw5Djcens0fFFb/Mtv6rmmmIdN7SJRnVZNrH08qd8CIO/bEn77nXL422kly2nFl37Y+1X6G3jaoVHFOmlYN56xObRKp7sq25V/ykYBxl79mv3XTpAAfFSW/lB2DK11nHtM1QF3MkcRpAAbuF+qhrv3xBpqs/pBrGmLqy3zE7RQgapZNVFhKZ4NmP+hkDTCpoY4xQtfv5cLow64hrr49rTDWp6CO6MyiR8Ym06o7VAd3vLdPD5+Ry0fp1vTPY6hopkso7w0RWMJDL3TaxhFuLgp8yGXlUQOOw68wi79xdYIGMX/B0y1JyZdeltIkPDexk1xFNY3zyqVdsg6sMhpyL5E24R5PsY7aFPD1aN4GZmoT+XnXpusSSeyI8ZA7oriB8Q7N4P+MUjJr/K7UrxJoXwAtP/+Pu7Nhcepjqiu7n9c9vLA+vymddk75G3Z+oopg5O7NJyz5GVsoKoGZH8bp3Fpx+rUJxKu7sMmULoH7OxvGRjwKHidSaBFa9ty+Rucdx0NgbuEV5uAMXo/jjkX2k/d4joGGwjuvA5ICtpCy1rxLhIz3LQUmwtlz85MwgTNbfvGCGQwhobF+oNZ/L2YBSFRilM1vxxC1EQqE1z294CV1oiP66R3KY2JosBXORxnO6wbY6XnN73tee4JiTAx7wRpWj/bbKE7egLcAvHLFvA6eX27FRYRepwAAAAAAA==",
+const TOKEN_KEY = "glo365_token";
+const PENDING_KEY = "glo365_pending_deposit";
 
-nagad:"data:image/webp;base64,UklGRrYFAABXRUJQVlA4IKoFAABQIACdASqlAG4APqlSo0wmJKMiKFWY2MAVCWRu4XPr6tFqfUeaBVH7lsoRa+1jHt6ifMA/VTzjP0z9ynmA/Zv1gP8r6u/QA/ZLrOPQA/ar05P23+GD+4/8f9mfgA/dK8JT/fLl3aA4+08OwWIyPagbX8kvMzrs2XGekREQ5bWGXDDhM/gQQry3wiZp7q/GyKvpPS6B+Go1zA7nW1tQwmfVljh83vwUd8p7I1NvVlcpXBj4xqOtwaOb9L09FArCuUfBpvWQeInQ8m/IWxtLHU+1NchU00N5uAnPpi61u8u8WRh4uZFNiefg34kvE65DHV2I+9Qa563PRJeX0rdL8kQxYB88MFBu/UbX7oAA/v+NCBTJQLLkASfi8+IOqKpm0zfI0HxtfH6V4v8YaoMQAbCq+a4b7bcxJSH4YAT+t38Vx7PKlBOKIneB3Qor/4tgDK1fy9/Jiy2S/QYfiPXCrPxAWonMhBhToFqO/lWetLJ8tJ8moelQYY1YvOsnYn4VT/e+zndEIjDIuBt5Ko1WHXL5wdQMzD/8i5kr0zG6rT3dLTkpOhHa/vvl4YePpdcHV77V7AeQLfQrLbWSqphoefKsqhfUzWoS86E+GEy4NtoUq8AGlCiYrIg0mouPoCF4vcKenm0M3fyrhPNVNHAaxIvjs4S+KrDjidcim1SJkrexmHNDfyTnfLVOCYeMSvhQWCAUde5vlCZ8N+3F91NEXr/PPj5tcGDG4ifleSrfhUzHbUax98GLE3EgJgQSj3P3Hv34Hyq/AsFUSzQ5g63Jx0e1wHFnHuc2Z16e/SBTjD3RFNosLzJVE0HUcFJ5kLkAJSe9ylAReCoq+0v8isOtab7dA3Nd0SxvOwzcThjGWLhdjkbD0YReiCkmTAMRlaBMXrETKV5SvDcH2Cp1AbI51TuAR6bbKbcsuFMsA7kJqD4zvLxly5SgEc26EbK6fApjxbwrxQLnEToi4FdVcwmzw8vZ5yLz7PbNx0uTVjae0LIJLPeACBi76nD5OSe1iGmwEISpTMhJ1b8bmt3y9Ulrr0e+XQy7Z0h5lGfwmq9u/D6AMipE8kZdy0gvg5uMgsdCn2PfLuqw5+Dg3cDhjd+rMZF+z8gGVRamOcFoBmkPmeUkBlKTji0iD41RBz26z6vpA9Y5MbRF55SG9laf+jOiGchX9lCpg/9/Ohn7bduBvCXO/mIGn4ctlFSdd1v6koRmEhaIjTalwk4U5Mn6Cb2wQo43r1GhcZoWuLegH4kA5dEkkRv/rnCY2MlS+uuDcv79WrO/+tr4UKt+FNAx9/9KgIWu12jV4H5c5JnzVTWXU8nADHZmuU7ju1TDSDw+BPtJFaqR+gfrojep5h4/lGcEXR6Xep0HpTtUvnxKvLO7sgAszf/dHR/ZAhCRXml9ceDUpINRplGO4Zl4PcKjgBMnbY789xxb3KRYS0OVqJb2JycmpzL5qIXG/MAcujUXewu37a1nkbUbVZ4IN9Q8iK5zSmlMM1ag15OyRH5Y+GQA7F1bEp9MSCeORv1g+D4tFreLn35TNEenU7nNCP5N2cwp9GzBEAqB3IUot9Ku1gMaIbrz8QFYEDv3XNIZZKse5O1i/kzquyOUvGQY8XZClQI1EX9RcL6r/2hnLyQDvEUv1sZga7BkGQr8ZVutQ0G2Dnc2x1ajrzgSPYHnHMfCmEwoWZb54Xf0zQ7cJ3DA3InedsIkUexrXFUceeIs2pXh2SbOVPv0HO3C3eJciWBKdvaJ+zpfq+kftpYwzd7e9tt4L/BXNciOJyAfjtev4cNFTnAX+wPa7t1mc8+FvBai57PApEfgTB+lyiqrwFei3wIQfshB30l67wSqDrTymeI2IWaDfKk9fCMcF4BYDwg93So5umA4DuB4mQu7lqBLTzVHJmAgzQJqJ08fNcAqsJMGWKoUaFO6+QowAAAAAAAA",
+const $ = id => document.getElementById(id);
 
-bkash:"data:image/webp;base64,UklGRjwEAABXRUJQVlA4WAoAAAAQAAAAbQAAbQAAQUxQSN0AAAABgLNt2/nl+TO7voJrarJrtW3Pxkdwa1urMf3HbNu2zb/93lOKiAkgpcLQ5unrTzGDv+4WWsJNSU1+yuinmOXzxSYqOYnEzB/3UCH0WAzwLkVJyJ0Y4nuqAvsTMchHLyLii8Qw582J4sVAS0g4imTH2v8DiTitVgy1axTL0RmWrxcs4td///3775vHC5gLLF8TWE4asfQFf0LJNphCsm9HaUhqiAz6caxZEZHbJYqXYJIPe8bwVUCKI64QPOeTcvdh9i0Gk6pGRQts26ywIjXNols3Xtn0vtuWaktKAQBWUDggOAMAAHASAJ0BKm4AbgA+qVCcSyYlIqGr2ckIwBUJQBo+oZ/iBtcXiN8BMoevucBtkPMB0J/9pvkHoAdJ+vwVoMtHSBTPfKStXjno8amaV7+6opC9N7B7HS3sxwZaAgyOFPJ95hHqumd0nJwPoZfL7DuEGQsygb/a+tGiXsB5dxfu3W1Bu4OLj0RH85FfxOAepnJuX0LIxtXRTFK0JZ5+AAD+6mXDMZ5HPgxrXB+wu279/4T/hPmwkj+OYFS2W/AeF8iGP76pP5DrIJ4VUPK43acEvICtRJjDwUmg9JbChy73Er48lL8u+tXkkbtjCVX/D5x9F4czra09uszyNhVX0HkK5xhRsPXhie05gO/MmU7zr+0Yx9viqSAIMwAQiTYzBixUepLQ8zzx+ntPEnmZ8lw9mMNy6s9Sq4/ZXIh+UIxFxjs7+WlixKpyEBx8+lBpbhE7HgDXOf0GEKk8GVXa0PEXe8wWqXg8uQ5IH0iL5P+8qlRQVngvEe3EU5WUMvGCBYqgb3IxLfN88LfBY/LceAYzvIt7dRviNWLnTy9KialN/54a3V2n13g5T0ODo3vW0LJjWu+Tzjof0/PuEf6Xo4gzVxR3clSYfZderYyRgjtpzpkA5gcrRUVBOZe+F7jsgrQY9Pc9k+H6NiHAf7Hj2JvWniT2SwltEkGQpF2Ar5Jfb40vxMBOIzpmbbIrIyMyIjGo6eEXR8jsf29Y7rnrK2Dfo2cZAFxo2l/T9Mw4R1LgyMMKP3t3NPa6T8I9IrHYF6afQkfGlwr3m64GuqFj9Da+WtNMlVctbnFscHcIlGtiaO9ic5LLQIOFux0EGEQ/bGb+IczEXUVF06AS3Wh3dF6GuKC8+1JCQNgilwF5NmrJs3o6CvTWdx/dFYKxM55Nn5jMKpyAfe3gurROfZL3Mzrg70vQco0ecbQvjIdoJpdB64liZfz40nvFOhXLxuaXMRjkkRWnyxSaoRfOu8NfvSgvFiaYfFIvJkQU6Mb/9dd4rE2l3BnYDgLQfgrPmDCaV8JLoTq62V9yVRlPFppryhMpOefSM9ES2Zoufx63gvtci0hh/e//lxYAb95lahgAG5F60GZP9rIKduAA"
-};
+let methods = [];
+let selectedMethod = null;
+let toastTimer = null;
+let loading = false;
 
-const CHANNELS={
- bkash:{label:"bKash"},
- nagad:{label:"Nagad"},
- binance:{label:"Binance"},
- tether:{label:"Tether USDT"},
- redotpay:{label:"RedotPay"}
-};
-
-let methods=[];
-let selectedMethod=null;
-let toastTimer=null;
+/* =====================================
+   HELPERS
+===================================== */
 
 function getToken(){
- return sessionStorage.getItem(TOKEN_KEY)||"";
+ return sessionStorage.getItem(TOKEN_KEY) || "";
 }
 
 function showToast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.style.display="block";
+ const el = $("toast");
+ el.textContent = String(message || "Something went wrong.");
+ el.style.display = "block";
+
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.style.display="none",3500);
+
+ toastTimer = setTimeout(()=>{
+  el.style.display = "none";
+ },4500);
 }
 
-async function api(path,options={}){
- const headers={...(options.headers||{})};
- const token=getToken();
+function isCardMethod(value){
+ const text = String(value || "").toLowerCase();
 
- if(token)headers.Authorization="Bearer "+token;
- if(options.body)headers["Content-Type"]="application/json";
+ return [
+  "card",
+  "credit card",
+  "debit card",
+  "visa",
+  "mastercard",
+  "amex"
+ ].some(word=>text.includes(word));
+}
 
- const response=await fetch(API_BASE_URL+path,{
-  ...options,
-  headers,
-  credentials:"include",
-  cache:"no-store"
+function formatNumber(value){
+ return Number(value || 0).toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
  });
+}
 
- let data={};
- try{data=await response.json()}catch(e){}
+function methodInitial(method){
+ const name = String(method.name || "PM").trim();
 
- if(response.status===401){
+ return name.substring(0,3).toUpperCase();
+}
+
+function getCurrency(method){
+ return String(method.currency || "BDT").toUpperCase();
+}
+
+/* =====================================
+   API
+===================================== */
+
+async function api(path,options={}){
+ const headers = {
+  "Accept":"application/json",
+  ...(options.headers || {})
+ };
+
+ const currentToken = getToken();
+
+ if(currentToken){
+  headers.Authorization = "Bearer " + currentToken;
+ }
+
+ if(options.body){
+  headers["Content-Type"] = "application/json";
+ }
+
+ let response;
+
+ try{
+  response = await fetch(API_BASE_URL + path,{
+   ...options,
+   headers,
+   credentials:"include",
+   cache:"no-store"
+  });
+ }catch(error){
+  throw new Error(
+   "Server connection failed. Please check your internet connection."
+  );
+ }
+
+ let data = {};
+
+ try{
+  data = await response.json();
+ }catch(error){
+  throw new Error(
+   "Server থেকে সঠিক Response পাওয়া যায়নি। HTTP " + response.status
+  );
+ }
+
+ if(response.status === 401){
   sessionStorage.removeItem(TOKEN_KEY);
   throw new Error("Session expired. Please login again.");
  }
 
- if(!response.ok||data.success===false){
-  throw new Error(data.message||"Server request failed.");
+ if(!response.ok || data.success === false){
+  throw new Error(
+   data.message ||
+   data.error ||
+   "Server request failed. HTTP " + response.status
+  );
  }
 
  return data;
 }
 
-function identifyChannel(method){
- const text=(
-  String(method.name||"")+" "+
-  String(method.preset||"")+" "+
-  String(method.label||"")
- ).toLowerCase().replace(/[^a-z0-9]/g,"");
+/* =====================================
+   AUTHENTICATION
+===================================== */
 
- if(text.includes("bkash"))return "bkash";
- if(text.includes("nagad"))return "nagad";
- if(text.includes("binance"))return "binance";
- if(text.includes("tether")||text.includes("usdt"))return "tether";
- if(text.includes("redotpay"))return "redotpay";
+async function verifyAccount(){
+ if(!getToken()){
+  location.replace("index.html");
+  return false;
+ }
 
- return "";
+ const data = await api("/auth/me");
+
+ if(!data.user || !data.user.id){
+  throw new Error("Your account could not be verified.");
+ }
+
+ return data.user;
 }
 
-function getLogo(type){
- return LOGOS[type]||"";
+/* =====================================
+   LOAD PAYMENT METHODS
+===================================== */
+
+async function loadMethods(){
+ const box = $("methods");
+
+ box.innerHTML = '<div class="empty">Loading payment methods...</div>';
+
+ const data = await api("/deposit/methods");
+
+ if(!Array.isArray(data.methods)){
+  throw new Error("Payment Methods response is invalid.");
+ }
+
+ methods = data.methods.filter(method=>{
+  if(!method || !method.id) return false;
+
+  if(isCardMethod(method.name) || isCardMethod(method.preset)){
+   return false;
+  }
+
+  return Number(method.rate_amount) > 0 &&
+         Number(method.rate_points) > 0;
+ });
+
+ renderMethods();
+
+ if(!methods.length){
+  $("limitText").textContent =
+   "এই মুহূর্তে কোনো Active Payment Method পাওয়া যায়নি।";
+ }
 }
+
+/* =====================================
+   RENDER METHODS
+===================================== */
 
 function renderMethods(){
- const box=document.getElementById("methods");
+ const box = $("methods");
+
  box.replaceChildren();
 
- const order=["bkash","nagad","binance","tether","redotpay"];
+ if(!methods.length){
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  empty.textContent =
+   "No active payment methods available. Please contact Admin.";
 
- order.forEach(type=>{
-  const method=methods.find(m=>identifyChannel(m)===type);
-  if(!method)return;
+  box.append(empty);
+  return;
+ }
 
-  const button=document.createElement("button");
-  button.type="button";
-  button.className="method";
-  button.setAttribute("aria-label",CHANNELS[type].label);
+ methods.forEach(method=>{
+  const button = document.createElement("button");
 
-  const img=document.createElement("img");
-  img.src=getLogo(type);
-  img.alt=CHANNELS[type].label+" original logo";
+  button.type = "button";
+  button.className = "method";
 
-  const name=document.createElement("span");
-  name.className="method-name";
-  name.textContent=CHANNELS[type].label;
+  const logo = document.createElement("div");
+  logo.className = "method-logo";
+  logo.textContent = methodInitial(method);
 
-  const check=document.createElement("span");
-  check.className="check";
-  check.textContent="✓";
+  const info = document.createElement("div");
+  info.className = "method-info";
 
-  button.append(img,name,check);
+  const name = document.createElement("div");
+  name.className = "method-name";
+  name.textContent = method.label || method.name;
+
+  const currency = document.createElement("div");
+  currency.className = "method-currency";
+  currency.textContent = getCurrency(method);
+
+  const check = document.createElement("span");
+  check.className = "check";
+  check.textContent = "✓";
+
+  info.append(name,currency);
+  button.append(logo,info,check);
 
   button.addEventListener("click",()=>{
-   selectedMethod=method;
-
-   document.querySelectorAll(".method").forEach(el=>{
-    el.classList.remove("active");
-   });
-
-   button.classList.add("active");
-   updateSummary();
+   selectMethod(method,button);
   });
 
   box.append(button);
  });
+}
 
- if(!box.children.length){
-  const empty=document.createElement("div");
-  empty.style.cssText="grid-column:1/-1;text-align:center;padding:20px;color:#888";
-  empty.textContent="No active payment channels available for your account.";
-  box.append(empty);
+/* =====================================
+   SELECT METHOD
+===================================== */
+
+function selectMethod(method,button){
+ selectedMethod = method;
+
+ document.querySelectorAll(".method").forEach(el=>{
+  el.classList.remove("active");
+ });
+
+ button.classList.add("active");
+
+ $("amount").disabled = false;
+ $("amount").value = "";
+
+ $("limitText").textContent =
+  "Enter your amount in " + getCurrency(method) + ".";
+
+ $("rateText").textContent =
+  "Rate: " +
+  formatNumber(method.rate_amount) + " " +
+  getCurrency(method) + " = " +
+  formatNumber(method.rate_points) + " Points";
+
+ updateSummary();
+}
+
+/* =====================================
+   POINT CALCULATION
+===================================== */
+
+function calculatePoints(amount,method){
+ if(!method)return 0;
+
+ const rateAmount = Number(method.rate_amount);
+ const ratePoints = Number(method.rate_points);
+
+ if(
+  !Number.isFinite(amount) ||
+  amount <= 0 ||
+  !Number.isFinite(rateAmount) ||
+  rateAmount <= 0 ||
+  !Number.isFinite(ratePoints) ||
+  ratePoints <= 0
+ ){
+  return 0;
  }
+
+ return Math.round(
+  (amount / rateAmount) * ratePoints * 100
+ ) / 100;
 }
 
 function updateSummary(){
- const amount=Number(document.getElementById("amount").value)||0;
+ const amount = Number($("amount").value);
 
- document.getElementById("depositAmount").textContent=amount.toFixed(2);
- document.getElementById("getAmount").textContent=amount.toFixed(2);
+ const validAmount =
+  Number.isFinite(amount) &&
+  amount > 0 &&
+  amount <= 100000000 &&
+  Math.round(amount * 100) === amount * 100;
 
- document.getElementById("continueBtn").disabled=
-  !(selectedMethod&&Number.isFinite(amount)&&amount>0);
+ const points = validAmount
+  ? calculatePoints(amount,selectedMethod)
+  : 0;
+
+ $("depositAmount").textContent =
+  selectedMethod
+   ? formatNumber(validAmount ? amount : 0) + " " + getCurrency(selectedMethod)
+   : "0.00";
+
+ $("getAmount").textContent = formatNumber(points);
+
+ $("continueBtn").disabled =
+  !selectedMethod ||
+  !validAmount ||
+  points <= 0 ||
+  loading;
 }
 
-document.getElementById("amount").addEventListener("input",updateSummary);
+/* =====================================
+   CONTINUE TO CONFIRM PAGE
+===================================== */
 
-document.getElementById("continueBtn").addEventListener("click",()=>{
- const amount=Number(document.getElementById("amount").value);
+async function continueDeposit(){
+ if(loading)return;
 
  if(!selectedMethod){
-  showToast("Please select a payment channel.");
+  showToast("Please select a payment method.");
   return;
  }
 
- if(!Number.isFinite(amount)||amount<=0){
-  showToast("Please enter a valid amount.");
+ const amount = Number($("amount").value);
+
+ if(
+  !Number.isFinite(amount) ||
+  amount <= 0 ||
+  amount > 100000000 ||
+  Math.round(amount * 100) !== amount * 100
+ ){
+  showToast("Please enter a valid deposit amount.");
+  $("amount").focus();
   return;
  }
 
- const type=identifyChannel(selectedMethod);
-
- if(!type){
-  showToast("Invalid payment channel.");
+ if(!selectedMethod.account){
+  showToast("এই Payment Method-এর Account Number সেট করা নেই।");
   return;
  }
 
- if(!selectedMethod.id){
-  showToast("Payment Method ID is missing. Please reload the page.");
+ if(!getToken()){
+  showToast("Please login again.");
+  setTimeout(()=>location.href="index.html",1200);
   return;
  }
 
- const pending={
+ const points = calculatePoints(amount,selectedMethod);
+
+ if(points <= 0){
+  showToast("Payment Method Point Rate is invalid.");
+  return;
+ }
+
+ const pending = {
   payment_method_id:selectedMethod.id,
-  method_name:CHANNELS[type].label,
-  method_type:type,
-  logo_url:getLogo(type),
+  method_name:selectedMethod.name,
+  method_label:selectedMethod.label || "",
   amount:amount,
-  currency:selectedMethod.currency||"BDT",
+  currency:getCurrency(selectedMethod),
+  rate_amount:Number(selectedMethod.rate_amount),
+  rate_points:Number(selectedMethod.rate_points),
+  suggested_points:points,
   created_at:Date.now()
  };
 
- sessionStorage.setItem("glo365_pending_deposit",JSON.stringify(pending));
+ try{
+  sessionStorage.setItem(PENDING_KEY,JSON.stringify(pending));
+ }catch(error){
+  showToast("Unable to save deposit information in this browser.");
+  return;
+ }
 
- document.getElementById("splashLogo").src=getLogo(type);
- document.getElementById("splashName").textContent=CHANNELS[type].label;
- document.getElementById("splash").classList.remove("hidden");
+ loading = true;
+ updateSummary();
+
+ $("splashLogo").textContent = methodInitial(selectedMethod);
+ $("splashName").textContent =
+  selectedMethod.label || selectedMethod.name;
+
+ $("splash").classList.remove("hidden");
 
  setTimeout(()=>{
-  location.href="deposit-confarm.html";
- },1200);
-});
+  location.href = "deposit-confarm.html";
+ },700);
+}
 
-/*
-  Account-aware payment method loading:
-  - Main Admin and users without a Sub-Admin owner use primary Admin methods.
-  - Customers linked to a Sub-Admin use that Sub-Admin's methods.
-  The account identity is always read from the authenticated /auth/me API.
-*/
+/* =====================================
+   EVENTS
+===================================== */
+
+$("amount").addEventListener("input",updateSummary);
+
+$("continueBtn").addEventListener("click",continueDeposit);
+
+/* =====================================
+   INITIALIZE
+===================================== */
 
 async function initialize(){
  try{
-  if(!getToken()){
-   location.href="index.html";
-   return;
-  }
-
-  // Read the authenticated account from the server, never from client-supplied role data.
-  const meData=await api("/auth/me");
-  const user=meData&&meData.user;
-
-  if(!user||!user.id){
-   throw new Error("Could not identify your account. Please login again.");
-  }
-
-  // Main Admin (role=admin) and Main Admin customers (owner_id=null)
-  // must load primary Admin payment methods.
-  // Only customers with a real Sub-Admin owner use the Sub-Admin endpoint.
-  const isSubadminCustomer=
-   user.role!=="admin" &&
-   user.subadmin_owner_id!==null &&
-   user.subadmin_owner_id!==undefined &&
-   String(user.subadmin_owner_id).trim()!=="";
-
-  const methodEndpoint=isSubadminCustomer
-   ?"/subadmin/customer/payment-methods"
-   :"/public/payment-methods";
-
-  const methodData=await api(methodEndpoint);
-
-  methods=Array.isArray(methodData.methods)
-   ?methodData.methods.filter(m=>m&&m.active!==false)
-   :[];
-
-  renderMethods();
+  await verifyAccount();
+  await loadMethods();
 
  }catch(error){
-  const box=document.getElementById("methods");
-  box.innerHTML="";
+  console.error("Deposit initialization error:",error);
 
-  const message=document.createElement("div");
-  message.style.cssText="grid-column:1/-1;text-align:center;padding:20px;color:#c0392b";
-  message.textContent=error.message||"Could not load payment methods.";
-  box.append(message);
+  $("methods").replaceChildren();
 
-  showToast(error.message||"Could not load payment methods.");
+  const message = document.createElement("div");
+  message.className = "empty error";
+  message.textContent =
+   "Payment Methods Load Error: " + error.message;
 
-  if(/login|session|token/i.test(error.message)){
-   setTimeout(()=>location.href="index.html",1500);
+  $("methods").append(message);
+
+  showToast(error.message);
+
+  if(/session|login|authentication|token/i.test(error.message)){
+   setTimeout(()=>location.replace("index.html"),1500);
   }
  }
 }
 
 initialize();
+
 </script>
 </body>
 </html>
