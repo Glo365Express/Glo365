@@ -5,7 +5,7 @@
  * Timezone: Asia/Dhaka
  * Draw: 09:45 PM
  * Betting closes: 09:15 PM
- * Next day's betting opens: 12:00 AM
+ * Betting opens: 12:00 AM on draw date
  * First draw number: 1976
  *
  * Existing draw records are preserved.
@@ -18,6 +18,12 @@ const DRAW_MINUTE = 45;
 
 const FIRST_DRAW_NUMBER = 1976;
 const GENERATE_DAYS = 30;
+
+const BETTING_OPEN_BEFORE_DRAW_MS =
+  (21 * 60 + 45) * 60 * 1000;
+
+const BETTING_CLOSE_BEFORE_DRAW_MS =
+  30 * 60 * 1000;
 
 /**
  * Returns current Bangladesh date as YYYY-MM-DD.
@@ -44,8 +50,7 @@ function getDhakaDate() {
 }
 
 /**
- * Adds days to a YYYY-MM-DD date without relying
- * on the server's local timezone.
+ * Adds days to a YYYY-MM-DD date.
  */
 function addDays(dateString, amount) {
   const [year, month, day] = dateString
@@ -65,7 +70,6 @@ function addDays(dateString, amount) {
 
 /**
  * Bangladesh is UTC+6.
- *
  * 09:45 PM Bangladesh = 03:45 PM UTC.
  */
 function getDrawDateTime(drawDate) {
@@ -89,11 +93,9 @@ function getDrawDateTime(drawDate) {
 /**
  * Generates upcoming daily draw records.
  *
- * If the table is empty, the first draw number
- * will be 1976.
- *
- * If existing records are present, numbering
- * continues from the highest existing number.
+ * Empty table starts from 1976.
+ * Existing draw numbers continue sequentially
+ * from the highest existing numeric draw number.
  *
  * Existing records are never overwritten.
  */
@@ -103,7 +105,6 @@ export async function ensureMillionaireDraws(env) {
   }
 
   const today = getDhakaDate();
-
   const statements = [];
 
   for (let i = 0; i < GENERATE_DAYS; i++) {
@@ -121,15 +122,19 @@ export async function ensureMillionaireDraws(env) {
           ?,
           CAST(
             MAX(
+              FIRST_NUMBER,
               COALESCE(
-                CAST(draw_number AS INTEGER),
-                ?
+                MAX(CAST(draw_number AS INTEGER)),
+                FIRST_NUMBER
               )
             ) + 1
             AS TEXT
           ),
           ?
         FROM millionaire_draws
+        CROSS JOIN (
+          SELECT ? AS FIRST_NUMBER
+        )
         WHERE NOT EXISTS (
           SELECT 1
           FROM millionaire_draws
@@ -137,8 +142,8 @@ export async function ensureMillionaireDraws(env) {
         )
       `).bind(
         drawDate,
-        FIRST_DRAW_NUMBER - 1,
         drawAt,
+        FIRST_DRAW_NUMBER - 1,
         drawDate
       )
     );
@@ -150,8 +155,8 @@ export async function ensureMillionaireDraws(env) {
     success: true,
     timezone: TIME_ZONE,
     draw_time: "21:45",
+    betting_open: "00:00",
     betting_close: "21:15",
-    betting_reopen: "00:00",
     first_draw_number: FIRST_DRAW_NUMBER,
     generated_days: GENERATE_DAYS
   };
@@ -159,8 +164,16 @@ export async function ensureMillionaireDraws(env) {
 
 /**
  * Returns schedule status for a draw.
+ *
+ * Betting opens at 12:00 AM Bangladesh time
+ * on the draw date.
+ *
+ * Betting closes at 09:15 PM Bangladesh time.
  */
-export function getMillionaireSchedule(draw, now = Date.now()) {
+export function getMillionaireSchedule(
+  draw,
+  now = Date.now()
+) {
   if (!draw?.draw_at) {
     return {
       betting_locked: true,
@@ -177,21 +190,30 @@ export function getMillionaireSchedule(draw, now = Date.now()) {
     };
   }
 
-  const closeTime = drawTime - (30 * 60 * 1000);
+  const openTime =
+    drawTime - BETTING_OPEN_BEFORE_DRAW_MS;
+
+  const closeTime =
+    drawTime - BETTING_CLOSE_BEFORE_DRAW_MS;
 
   const published =
     draw.result !== null &&
     draw.result !== undefined;
 
-  const locked = published || now >= closeTime;
+  let status = "open";
+
+  if (published) {
+    status = "published";
+  } else if (now < openTime) {
+    status = "scheduled";
+  } else if (now >= closeTime) {
+    status = "closed";
+  }
 
   return {
-    betting_locked: locked,
-    betting_status: published
-      ? "published"
-      : locked
-        ? "closed"
-        : "open",
+    betting_locked: status !== "open",
+    betting_status: status,
+    betting_opens_at: new Date(openTime).toISOString(),
     betting_closes_at: new Date(closeTime).toISOString(),
     draw_at: draw.draw_at
   };
