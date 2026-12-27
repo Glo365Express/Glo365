@@ -6,13 +6,6 @@
  *
  * GET  /api/public/3up-settings
  * POST /api/demo/3up/bets
- *
- * Frontend payload:
- * {
- *   "rows": [
- *     { "number": "123", "straight": 10, "rumble": 5 }
- *   ]
- * }
  */
 
 import {
@@ -65,9 +58,7 @@ function validAmount(value) {
 
 function normalizeRows(rows) {
   if (!Array.isArray(rows)) {
-    return {
-      error: "Bet rows must be an array."
-    };
+    return { error: "Bet rows must be an array." };
   }
 
   if (rows.length < 1 || rows.length > MAX_ROWS) {
@@ -83,9 +74,7 @@ function normalizeRows(rows) {
     const row = rows[index];
 
     if (!row || typeof row !== "object" || Array.isArray(row)) {
-      return {
-        error: `Row ${index + 1} is invalid.`
-      };
+      return { error: `Row ${index + 1} is invalid.` };
     }
 
     const number = String(row.number ?? "").trim();
@@ -186,9 +175,7 @@ async function handlePublicSettings(env) {
   try {
     const settings = await getThreeUpSettings(env);
 
-    return jsonResponse(
-      apiSuccess(settings)
-    );
+    return jsonResponse(apiSuccess(settings));
   } catch (error) {
     console.error("3UP settings error:", error);
 
@@ -211,6 +198,19 @@ async function handlePlaceBet(request, env) {
     return jsonResponse(
       apiError("Your account is not active.", 403),
       403
+    );
+  }
+
+  /*
+   * D1 user IDs are TEXT / UUID.
+   * Never convert authenticated IDs to Number.
+   */
+  const userId = String(auth.user.id ?? "").trim();
+
+  if (!userId || userId.length > 100) {
+    return jsonResponse(
+      apiError("Invalid authenticated user.", 401),
+      401
     );
   }
 
@@ -242,7 +242,10 @@ async function handlePlaceBet(request, env) {
       !settings.drawSettings.draw_at
     ) {
       return jsonResponse(
-        apiError("Betting is unavailable. The draw schedule is not configured.", 403),
+        apiError(
+          "Betting is unavailable. The draw schedule is not configured.",
+          403
+        ),
         403
       );
     }
@@ -281,15 +284,6 @@ async function handlePlaceBet(request, env) {
       );
     }
 
-    const userId = Number(auth.user.id);
-
-    if (!Number.isSafeInteger(userId) || userId <= 0) {
-      return jsonResponse(
-        apiError("Invalid authenticated user."),
-        401
-      );
-    }
-
     const currentUser = await env.DB.prepare(`
       SELECT id, balance, status
       FROM users
@@ -318,17 +312,13 @@ async function handlePlaceBet(request, env) {
     );
 
     const reference = `3UP-${crypto.randomUUID()}`;
-
     const rowsJson = JSON.stringify(rows);
 
     /*
-     * D1 batch executes statements atomically.
-     *
-     * First statement deducts points only when
-     * the user has enough balance.
-     *
-     * The following inserts use changes() so
-     * they run only when the deduction succeeded.
+     * Atomic D1 batch:
+     * 1. Deduct balance only if sufficient.
+     * 2. Insert bet only if deduction succeeded.
+     * 3. Insert wallet transaction only if bet insert succeeded.
      */
 
     const results = await env.DB.batch([
@@ -442,6 +432,8 @@ async function handlePlaceBet(request, env) {
       LIMIT 1
     `).bind(userId).first();
 
+    const balance = Number(updatedUser?.balance ?? 0);
+
     return jsonResponse(
       apiSuccess({
         message: "3 UP entry saved successfully.",
@@ -456,8 +448,8 @@ async function handlePlaceBet(request, env) {
           draw_date: drawDate,
           status: "pending"
         },
-        balance: Number(updatedUser?.balance ?? 0),
-        wallet_balance: Number(updatedUser?.balance ?? 0)
+        balance,
+        wallet_balance: balance
       }),
       201
     );
