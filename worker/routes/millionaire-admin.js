@@ -8,6 +8,7 @@ import {
 } from "../utils/millionaire-schedule.js";
 
 const BASE_PATH = "/api/admin/daily-millionaire";
+const REPORT_PATH = `${BASE_PATH}/report`;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -36,7 +37,19 @@ export async function handleMillionaireAdminRoutes(
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
+  // This module only handles Daily Millionaire admin routes.
   if (!path.startsWith(BASE_PATH)) {
+    return null;
+  }
+
+  /*
+   * IMPORTANT:
+   * Leave the report endpoint for
+   * millionaire-report.js.
+   *
+   * This must return null, not 404.
+   */
+  if (path === REPORT_PATH) {
     return null;
   }
 
@@ -88,7 +101,11 @@ export async function handleMillionaireAdminRoutes(
 
   const adminId = String(auth.user.id);
 
-  // GET /api/admin/daily-millionaire/draws
+  /* ======================================
+     GET DAILY MILLIONAIRE DRAWS
+     GET /api/admin/daily-millionaire/draws
+  ====================================== */
+
   if (path === `${BASE_PATH}/draws`) {
     try {
       const schedule = await ensureMillionaireDraws(env);
@@ -179,8 +196,14 @@ export async function handleMillionaireAdminRoutes(
     }
   }
 
-  // POST /api/admin/daily-millionaire/results
-  // Publish once, only after scheduled draw time.
+  /* ======================================
+     PUBLISH DAILY MILLIONAIRE RESULT
+     POST /api/admin/daily-millionaire/results
+
+     Publish once, only after scheduled draw time.
+     Saved results cannot be edited.
+  ====================================== */
+
   if (path === `${BASE_PATH}/results`) {
     const body = await readBody(request);
 
