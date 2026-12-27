@@ -464,10 +464,11 @@ async function handleApi(request, env, url) {
   if (result !== null) return result;
 
   /* ======================================
-     MILLIONAIRE ADMIN
+     MILLIONAIRE REPORT
+     Must run before Millionaire Admin.
   ====================================== */
 
-  result = await handleMillionaireAdminRoutes(
+  result = await handleMillionaireReportRoutes(
     request,
     env,
     url
@@ -476,10 +477,10 @@ async function handleApi(request, env, url) {
   if (result !== null) return result;
 
   /* ======================================
-     MILLIONAIRE REPORT
+     MILLIONAIRE ADMIN
   ====================================== */
 
-  result = await handleMillionaireReportRoutes(
+  result = await handleMillionaireAdminRoutes(
     request,
     env,
     url
