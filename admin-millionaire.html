@@ -35,7 +35,7 @@ body{font-family:Arial,sans-serif;background:#f0f7fd;color:#18334d}
 .status.success strong{color:#187344}
 .status.error{background:#fff0f0;border-color:#f0b8b8;color:#b42332}
 .status.error strong{color:#b42332}
-.schedule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.schedule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .schedule-item{background:#eff8ff;border:1px solid #dcebf6;border-radius:9px;padding:12px 5px;text-align:center;min-width:0}
 .schedule-item span{display:block;color:#8195a8;font-size:10px;margin-bottom:6px}
 .schedule-item strong{color:#0874c5;font-size:13px;overflow-wrap:anywhere}
@@ -58,9 +58,9 @@ td{color:#526f87}
  .container{padding:10px}
  .card{padding:13px}
  .logo{font-size:24px}
- .schedule-grid{gap:5px}
+ .schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .schedule-item{padding:10px 3px}
- .schedule-item strong{font-size:11px}
+ .schedule-item strong{font-size:12px}
 }
 </style>
 </head>
@@ -92,6 +92,10 @@ td{color:#526f87}
     <strong id="scheduleDraw">—</strong>
    </div>
    <div class="schedule-item">
+    <span>BETTING OPENS</span>
+    <strong id="scheduleOpen">—</strong>
+   </div>
+   <div class="schedule-item">
     <span>BETTING CLOSES</span>
     <strong id="scheduleClose">—</strong>
    </div>
@@ -102,7 +106,7 @@ td{color:#526f87}
   </div>
 
   <p style="font-size:11px;color:#8195a8;text-align:center;margin-top:12px">
-   Bangladesh Time — Asia/Dhaka · Closing time is one hour before the draw.
+   Bangladesh Time — Asia/Dhaka · Opens at 12:00 AM · Closes at 9:15 PM · Draw at 9:45 PM.
   </p>
  </section>
 
@@ -112,7 +116,7 @@ td{color:#526f87}
   <div class="notice">
    Publish exactly one 3-digit result from 000 to 999.
    Matching entries become WIN and other entries become LOSS.
-   Publishing a result does not credit or debit any Wallet points.
+   Publishing a result does not credit or debit Wallet points.
    A published result cannot be edited or published again.
   </div>
 
@@ -196,10 +200,6 @@ td{color:#526f87}
 <script>
 "use strict";
 
-/* =========================================
-   CONFIGURATION
-========================================= */
-
 const API_BASE_URL =
  "https://glo365-api.glo365thailand.workers.dev/api";
 
@@ -222,18 +222,14 @@ const dateInput = $("drawDate");
 const refreshButton = $("refreshButton");
 
 const scheduleDraw = $("scheduleDraw");
+const scheduleOpen = $("scheduleOpen");
 const scheduleClose = $("scheduleClose");
 const scheduleStatus = $("scheduleStatus");
-
-
-/* =========================================
-   SESSION TOKEN
-========================================= */
 
 function getToken() {
  try {
   return sessionStorage.getItem(TOKEN_KEY) || "";
- } catch (error) {
+ } catch {
   return "";
  }
 }
@@ -242,7 +238,7 @@ function clearSession() {
  try {
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);
- } catch (error) {}
+ } catch {}
 }
 
 function authHeaders(extra = {}) {
@@ -255,11 +251,6 @@ function authHeaders(extra = {}) {
 
  return headers;
 }
-
-
-/* =========================================
-   API REQUEST WITH TIMEOUT
-========================================= */
 
 async function apiRequest(path, options = {}) {
  const controller = new AbortController();
@@ -287,7 +278,7 @@ async function apiRequest(path, options = {}) {
 
   try {
    data = await response.json();
-  } catch (error) {
+  } catch {
    throw new Error(
     "Server returned an invalid response. HTTP " + response.status
    );
@@ -303,14 +294,11 @@ async function apiRequest(path, options = {}) {
    }
 
    if (response.status === 404) {
-    throw new Error(
-     "API endpoint not found. Millionaire Admin API is missing or not deployed."
-    );
+    throw new Error("Millionaire Admin API endpoint not found.");
    }
 
    throw new Error(
-    data.message ||
-    data.error ||
+    data.message || data.error ||
     "Server request failed. HTTP " + response.status
    );
   }
@@ -339,11 +327,6 @@ async function apiRequest(path, options = {}) {
  }
 }
 
-
-/* =========================================
-   STATUS MESSAGE
-========================================= */
-
 function setStatus(title, message, type = "") {
  pageStatus.className = "status" + (type ? " " + type : "");
 
@@ -356,26 +339,18 @@ function setStatus(title, message, type = "") {
  pageStatus.replaceChildren(strong, text);
 }
 
-
-/* =========================================
-   DATE & TIME
-========================================= */
-
 function formatDate(value) {
  if (!value) return "—";
 
  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
  if (!match) return String(value);
 
- const date = new Date(
-  Date.UTC(
-   Number(match[1]),
-   Number(match[2]) - 1,
-   Number(match[3]),
-   12
-  )
- );
+ const date = new Date(Date.UTC(
+  Number(match[1]),
+  Number(match[2]) - 1,
+  Number(match[3]),
+  12
+ ));
 
  return new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
@@ -389,7 +364,6 @@ function formatDateTime(value) {
  if (!value) return "—";
 
  const date = new Date(value);
-
  if (Number.isNaN(date.getTime())) return "—";
 
  return new Intl.DateTimeFormat("en-GB", {
@@ -407,7 +381,6 @@ function formatTime(value) {
  if (!value) return "—";
 
  const date = new Date(value);
-
  if (Number.isNaN(date.getTime())) return "—";
 
  return new Intl.DateTimeFormat("en-GB", {
@@ -418,49 +391,45 @@ function formatTime(value) {
  }).format(date);
 }
 
-
-/* =========================================
-   DRAW SCHEDULE
-========================================= */
+/* DRAW SCHEDULE */
 
 function updateSchedule(draw) {
  if (!draw) {
   scheduleDraw.textContent = "—";
+  scheduleOpen.textContent = "—";
   scheduleClose.textContent = "—";
   scheduleStatus.textContent = "No draw";
   return;
  }
 
  scheduleDraw.textContent = formatTime(draw.draw_at);
+ scheduleOpen.textContent = formatTime(draw.betting_opens_at);
+ scheduleClose.textContent = formatTime(draw.betting_closes_at);
 
- const drawTime = draw.draw_at
-  ? new Date(draw.draw_at).getTime()
-  : NaN;
+ const published =
+  draw.result !== null && draw.result !== undefined;
 
- if (!Number.isFinite(drawTime)) {
-  scheduleClose.textContent = "—";
-  scheduleStatus.textContent = "Unknown";
+ if (published) {
+  scheduleStatus.textContent = "Published";
   return;
  }
 
- const closeTime = drawTime - (60 * 60 * 1000);
- scheduleClose.textContent = formatTime(
-  new Date(closeTime).toISOString()
- );
+ const now = Date.now();
+ const openTime = new Date(draw.betting_opens_at).getTime();
+ const closeTime = new Date(draw.betting_closes_at).getTime();
 
- if (draw.result !== null && draw.result !== undefined) {
-  scheduleStatus.textContent = "Published";
- } else if (Date.now() >= closeTime) {
+ if (!Number.isFinite(openTime) || !Number.isFinite(closeTime)) {
+  scheduleStatus.textContent = "Unknown";
+ } else if (now < openTime) {
+  scheduleStatus.textContent = "Scheduled";
+ } else if (now >= closeTime) {
   scheduleStatus.textContent = "Closed";
  } else {
   scheduleStatus.textContent = "Open";
  }
 }
 
-
-/* =========================================
-   DRAW SELECTOR
-========================================= */
+/* DRAW SELECTOR */
 
 function renderDrawSelector() {
  const previous = dateInput.value;
@@ -514,24 +483,19 @@ function updateSelectedDraw() {
  resultInput.disabled = !canPublish;
  publishButton.disabled = !canPublish;
 
- if (!canPublish) {
-  resultInput.value = "";
- }
+ if (!canPublish) resultInput.value = "";
 }
 
 dateInput.addEventListener("change", updateSelectedDraw);
 
-
-/* =========================================
-   VERIFY ADMIN
-========================================= */
+/* VERIFY ADMIN */
 
 async function verifyAdmin() {
  const token = getToken();
 
  if (!token) {
   throw new Error(
-   "Login session not found. Please login from the same browser tab."
+   "Login session not found. Please login again."
   );
  }
 
@@ -545,7 +509,9 @@ async function verifyAdmin() {
  const status = String(data.user.status || "").toLowerCase();
 
  if (role !== "admin" || status !== "active") {
-  throw new Error("Admin permission required. Your account is not an active Admin.");
+  throw new Error(
+   "Admin permission required. Your account is not an active Admin."
+  );
  }
 
  adminUser = data.user;
@@ -567,10 +533,7 @@ async function verifyAdmin() {
  );
 }
 
-
-/* =========================================
-   LOAD DRAWS
-========================================= */
+/* LOAD DRAWS */
 
 async function loadDraws() {
  const data = await apiRequest(
@@ -588,10 +551,7 @@ async function loadDraws() {
  renderDrawSelector();
 }
 
-
-/* =========================================
-   RENDER RESULT TABLE
-========================================= */
+/* RENDER TABLE */
 
 function renderDraws() {
  resultsBody.replaceChildren();
@@ -626,8 +586,7 @@ function renderDraws() {
   const badge = document.createElement("span");
 
   const published =
-   draw.result !== null &&
-   draw.result !== undefined;
+   draw.result !== null && draw.result !== undefined;
 
   badge.className = "result-badge " +
    (published ? "published" : "pending");
@@ -665,10 +624,7 @@ function renderDraws() {
  });
 }
 
-
-/* =========================================
-   PUBLISH RESULT
-========================================= */
+/* PUBLISH RESULT */
 
 publishForm.addEventListener("submit", async event => {
  event.preventDefault();
@@ -744,7 +700,6 @@ publishForm.addEventListener("submit", async event => {
   );
 
   resultInput.value = "";
-
   await loadDraws();
 
  } catch (error) {
@@ -759,10 +714,7 @@ publishForm.addEventListener("submit", async event => {
  }
 });
 
-
-/* =========================================
-   RESULT INPUT
-========================================= */
+/* RESULT INPUT */
 
 resultInput.addEventListener("input", () => {
  resultInput.value = resultInput.value
@@ -770,10 +722,7 @@ resultInput.addEventListener("input", () => {
   .slice(0, 3);
 });
 
-
-/* =========================================
-   REFRESH
-========================================= */
+/* REFRESH */
 
 refreshButton.addEventListener("click", async () => {
  if (busy) return;
@@ -799,10 +748,7 @@ refreshButton.addEventListener("click", async () => {
  }
 });
 
-
-/* =========================================
-   NAVIGATION
-========================================= */
+/* NAVIGATION */
 
 $("homeButton").addEventListener("click", () => {
  location.href = "admin.html";
@@ -813,18 +759,13 @@ $("logoutButton").addEventListener("click", async () => {
 
  try {
   await apiRequest("/auth/logout", {method:"POST"});
- } catch (error) {
-  // Local session is cleared even if the logout request fails.
- }
+ } catch {}
 
  clearSession();
  location.replace("login.html");
 });
 
-
-/* =========================================
-   START
-========================================= */
+/* START */
 
 async function startAdminPage() {
  setStatus(
@@ -834,7 +775,6 @@ async function startAdminPage() {
 
  try {
   await verifyAdmin();
-
   refreshButton.disabled = false;
 
  } catch (error) {
@@ -854,7 +794,6 @@ async function startAdminPage() {
 }
 
 startAdminPage();
-
 </script>
 </body>
 </html>
