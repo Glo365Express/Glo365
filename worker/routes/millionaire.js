@@ -51,15 +51,31 @@ function validAmount(value) {
     Number.isFinite(amount) &&
     amount > 0 &&
     amount <= 1000000 &&
-    Math.abs(amount * 100 - Math.round(amount * 100)) < 0.000001
+    Math.abs(
+      amount * 100 - Math.round(amount * 100)
+    ) < 0.000001
   );
 }
 
-export async function handleMillionaireRoutes(request, env, url) {
+export async function handleMillionaireRoutes(
+  request,
+  env,
+  url
+) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
-  if (!path.startsWith("/api/millionaire")) {
+  const publicResultPath =
+    "/api/public/daily-millionaire/result";
+
+  /*
+   * Accept public result route and
+   * authenticated Millionaire routes.
+   */
+  if (
+    path !== publicResultPath &&
+    !path.startsWith("/api/millionaire")
+  ) {
     return null;
   }
 
@@ -70,6 +86,75 @@ export async function handleMillionaireRoutes(request, env, url) {
     }, 500);
   }
 
+  /*
+   * PUBLIC RESULT API
+   *
+   * GET /api/public/daily-millionaire/result
+   *
+   * No login required.
+   * Only published results are returned.
+   */
+  if (path === publicResultPath) {
+    if (method !== "GET") {
+      return json({
+        success: false,
+        message: "Method not allowed."
+      }, 405);
+    }
+
+    try {
+      const row = await env.DB.prepare(`
+        SELECT
+          result,
+          draw_number,
+          draw_date,
+          published_at
+        FROM millionaire_draws
+        WHERE result IS NOT NULL
+          AND published_at IS NOT NULL
+        ORDER BY
+          published_at DESC,
+          draw_at DESC,
+          id DESC
+        LIMIT 1
+      `).first();
+
+      if (!row) {
+        return json({
+          success: true,
+          result: null,
+          message: "No published Daily Millionaire result yet."
+        });
+      }
+
+      return json({
+        success: true,
+        result: {
+          result: String(row.result).padStart(3, "0"),
+          draw_number: String(row.draw_number || ""),
+          draw_date: row.draw_date,
+          published_at: row.published_at
+        },
+        message: "Latest published result loaded."
+      });
+
+    } catch (error) {
+      console.error(
+        "Public Millionaire result error:",
+        error
+      );
+
+      return json({
+        success: false,
+        message: "Unable to load Daily Millionaire result."
+      }, 500);
+    }
+  }
+
+  /*
+   * AUTHENTICATION
+   * Required for all other Millionaire routes.
+   */
   const auth = await authenticate(request, env);
 
   if (!auth?.user) {
@@ -81,7 +166,9 @@ export async function handleMillionaireRoutes(request, env, url) {
 
   const userId = String(auth.user.id);
 
-  // GET /api/millionaire/draws
+  /*
+   * GET /api/millionaire/draws
+   */
   if (
     path === "/api/millionaire/draws" &&
     method === "GET"
@@ -130,7 +217,10 @@ export async function handleMillionaireRoutes(request, env, url) {
       });
 
     } catch (error) {
-      console.error("Millionaire draws error:", error);
+      console.error(
+        "Millionaire draws error:",
+        error
+      );
 
       return json({
         success: false,
@@ -139,7 +229,9 @@ export async function handleMillionaireRoutes(request, env, url) {
     }
   }
 
-  // GET /api/millionaire/bets
+  /*
+   * GET /api/millionaire/bets
+   */
   if (
     path === "/api/millionaire/bets" &&
     method === "GET"
@@ -214,7 +306,10 @@ export async function handleMillionaireRoutes(request, env, url) {
       });
 
     } catch (error) {
-      console.error("Millionaire history error:", error);
+      console.error(
+        "Millionaire history error:",
+        error
+      );
 
       return json({
         success: false,
@@ -223,7 +318,9 @@ export async function handleMillionaireRoutes(request, env, url) {
     }
   }
 
-  // POST /api/millionaire/bet
+  /*
+   * POST /api/millionaire/bet
+   */
   if (
     path === "/api/millionaire/bet" &&
     method === "POST"
@@ -319,16 +416,6 @@ export async function handleMillionaireRoutes(request, env, url) {
       const reference =
         `MILL-${userId}-${crypto.randomUUID()}`;
 
-      /*
-       * Bangladesh schedule:
-       *
-       * Open: 00:00
-       * Close: 21:15
-       * Draw: 21:45
-       *
-       * Database time is authoritative.
-       */
-
       const statements = [
         env.DB.prepare(`
           UPDATE users
@@ -380,7 +467,6 @@ export async function handleMillionaireRoutes(request, env, url) {
         );
       }
 
-      // One wallet transaction for this submission.
       statements.push(
         env.DB.prepare(`
           INSERT INTO wallet_transactions (
