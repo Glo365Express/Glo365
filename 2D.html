@@ -272,376 +272,504 @@ body{
 
 /* GLO 365 - 2D
    Cloudflare Workers + D1
-   No LocalStorage
+   Existing database is preserved.
+   No LocalStorage.
 */
 
-const API_BASE_URL="https://glo365-api.glo365thailand.workers.dev/api";
-const TOKEN_KEY="glo365_token";
+const API_BASE_URL =
+ "https://glo365-api.glo365thailand.workers.dev/api";
 
-const MIN_ROWS=10;
-const MAX_ROWS=50;
-const DEFAULT_LOCK_MINUTES=60;
-const MAX_BET_AMOUNT=100000;
+const TOKEN_KEY = "glo365_token";
 
-const rowsContainer=document.getElementById("betRows");
-const addButton=document.getElementById("addRow");
-const placeButton=document.getElementById("placeBet");
+const MIN_ROWS = 10;
+const MAX_ROWS = 50;
+const LOCK_MINUTES = 60;
+const MAX_BET_AMOUNT = 100000;
 
-const totalElement=document.getElementById("totalAmount");
-const discountElement=document.getElementById("discountAmount");
-const discountPercentElement=document.getElementById("discountPercent");
-const betAmountElement=document.getElementById("betAmount");
+const rowsContainer = document.getElementById("betRows");
+const addButton = document.getElementById("addRow");
+const placeButton = document.getElementById("placeBet");
 
-const lockNotice=document.getElementById("lockNotice");
-const lockTitle=document.getElementById("lockTitle");
-const lockMessage=document.getElementById("lockMessage");
-const lockCountdown=document.getElementById("lockCountdown");
-const betArea=document.getElementById("betArea");
-const pageMessage=document.getElementById("pageMessage");
+const totalElement = document.getElementById("totalAmount");
+const discountElement = document.getElementById("discountAmount");
+const discountPercentElement = document.getElementById("discountPercent");
+const betAmountElement = document.getElementById("betAmount");
 
-let wallet=0;
-let discount=0;
-let isBetLocked=true;
-let serverBettingLocked=true;
-let drawSchedule=null;
-let lockMinutes=DEFAULT_LOCK_MINUTES;
-let submitting=false;
-let authenticated=false;
-let settingsLoaded=false;
-let countdownTimer=null;
-let refreshBusy=false;
-let messageTimer=null;
+const lockNotice = document.getElementById("lockNotice");
+const lockTitle = document.getElementById("lockTitle");
+const lockMessage = document.getElementById("lockMessage");
+const lockCountdown = document.getElementById("lockCountdown");
 
-function getToken(){
- try{return sessionStorage.getItem(TOKEN_KEY)||""}
- catch(error){return ""}
+const betArea = document.getElementById("betArea");
+const pageMessage = document.getElementById("pageMessage");
+
+let wallet = 0;
+let authenticated = false;
+let settingsLoaded = false;
+let isBetLocked = true;
+let submitting = false;
+let drawSchedule = null;
+let countdownTimer = null;
+let refreshBusy = false;
+let messageTimer = null;
+
+/* =========================
+   AUTHENTICATION
+========================= */
+
+function getToken() {
+ try {
+  return sessionStorage.getItem(TOKEN_KEY) || "";
+ } catch {
+  return "";
+ }
+
 }
 
-function clearSession(){
- try{
+function clearSession() {
+ try {
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem("glo365_user");
   sessionStorage.removeItem("glo365_session");
- }catch(error){}
+ } catch {}
 }
 
-function redirectToLogin(){
+function redirectToLogin() {
  clearSession();
- location.replace("login.html?next="+encodeURIComponent("2d.html"));
+ location.replace(
+  "login.html?next=" + encodeURIComponent("2D.html")
+ );
 }
 
-function showMessage(message,type="info"){
+/* =========================
+   MESSAGE
+========================= */
+
+function showMessage(message, type = "info") {
  clearTimeout(messageTimer);
- pageMessage.textContent=String(message||"");
- pageMessage.className="message show "+type;
- messageTimer=setTimeout(()=>{
-  pageMessage.className="message";
-  pageMessage.textContent="";
- },7000);
+
+ pageMessage.textContent = String(message || "");
+ pageMessage.className = "message show " + type;
+
+ messageTimer = setTimeout(() => {
+  pageMessage.className = "message";
+  pageMessage.textContent = "";
+ }, 10000);
 }
 
-function clearMessage(){
+function clearMessage() {
  clearTimeout(messageTimer);
- pageMessage.textContent="";
- pageMessage.className="message";
+ pageMessage.textContent = "";
+ pageMessage.className = "message";
 }
 
-async function apiRequest(path,options={}){
- const headers=new Headers(options.headers||{});
- const token=getToken();
+/* =========================
+   API REQUEST
+========================= */
 
- headers.set("Accept","application/json");
- if(token)headers.set("Authorization","Bearer "+token);
+async function apiRequest(path, options = {}) {
+ const headers = new Headers(options.headers || {});
+ const token = getToken();
 
- let body=options.body;
- if(body!==undefined&&body!==null){
-  if(typeof body!=="string")body=JSON.stringify(body);
-  headers.set("Content-Type","application/json");
+ headers.set("Accept", "application/json");
+
+ if (token) {
+  headers.set("Authorization", "Bearer " + token);
+ }
+
+ let body = options.body;
+
+ if (body !== undefined && body !== null) {
+  if (typeof body !== "string") {
+   body = JSON.stringify(body);
+  }
+
+  headers.set("Content-Type", "application/json");
  }
 
  let response;
- try{
-  response=await fetch(API_BASE_URL+path,{
-   method:options.method||"GET",
+
+ try {
+  response = await fetch(API_BASE_URL + path, {
+   method: options.method || "GET",
    headers,
-   credentials:"include",
-   cache:"no-store",
+   credentials: "include",
+   cache: "no-store",
    body
   });
- }catch(error){
-  throw new Error("Cannot connect to GLO 365 server. Check your internet connection.");
+ } catch {
+  throw new Error(
+   "Cannot connect to GLO 365 server. Check your internet connection."
+  );
  }
 
- const raw=await response.text();
- let data={};
- if(raw){
-  try{data=JSON.parse(raw)}
-  catch(error){throw new Error("The server returned an invalid response.")}
+ const raw = await response.text();
+ let data = {};
+
+ if (raw) {
+  try {
+   data = JSON.parse(raw);
+  } catch {
+   throw new Error("The server returned an invalid response.");
+  }
  }
 
- if(response.status===401){
-  authenticated=false;
+ if (response.status === 401) {
+  authenticated = false;
   redirectToLogin();
-  const error=new Error("Login session expired.");
-  error.status=401;
+
+  const error = new Error("Login session expired.");
+  error.status = 401;
   throw error;
  }
 
- if(!response.ok||data.success===false){
-  const error=new Error(data.message||data.error||"Request failed ("+response.status+").");
-  error.status=response.status;
+ if (!response.ok || data.success === false) {
+  const error = new Error(
+   data.message || data.error ||
+   "Request failed (" + response.status + ")."
+  );
+
+  error.status = response.status;
   throw error;
  }
+
  return data;
 }
 
-function unwrap(data){
- if(!data||typeof data!=="object")return {};
- return data.data&&typeof data.data==="object"?data.data:data;
-}
+/* =========================
+   RESPONSE NORMALIZER
+========================= */
 
-async function loadCurrentUser(){
- const response=unwrap(await apiRequest("/auth/me"));
- const user=response.user||response.profile||response;
-
- if(!user||typeof user!=="object"||user.id===undefined){
-  throw new Error("The server did not return valid logged-in user information.");
+function unwrap(response) {
+ if (!response || typeof response !== "object") {
+  return {};
  }
 
- if(user.status&&String(user.status).toLowerCase()!=="active"){
-  throw new Error("Your account is not active. Please contact the administrator.");
+ return response.data &&
+  typeof response.data === "object"
+  ? response.data
+  : response;
+}
+
+/* =========================
+   CURRENT USER
+========================= */
+
+async function loadCurrentUser() {
+ const response = unwrap(
+  await apiRequest("/auth/me")
+ );
+
+ const user =
+  response.user ||
+  response.profile ||
+  response;
+
+ if (
+  !user ||
+  typeof user !== "object" ||
+  user.id === undefined
+ ) {
+  throw new Error(
+   "The server did not return valid logged-in user information."
+  );
  }
 
- authenticated=true;
+ if (
+  user.status &&
+  String(user.status).toLowerCase() !== "active"
+ ) {
+  throw new Error(
+   "Your account is not active. Please contact the administrator."
+  );
+ }
+
+ authenticated = true;
 }
 
-function formatPoints(value){
- const n=Number(value);
- return Number.isFinite(n)?n.toFixed(2):"0.00";
+/* =========================
+   WALLET
+   Backend response:
+   { success:true, wallet:{ balance,currency } }
+========================= */
+
+function formatPoints(value) {
+ const number = Number(value);
+
+ return Number.isFinite(number)
+  ? number.toFixed(2)
+  : "0.00";
 }
 
-function setWallet(value){
- const amount=Number(value);
- if(!Number.isFinite(amount)||amount<0){
+function setWallet(value) {
+ const amount = Number(value);
+
+ if (!Number.isFinite(amount) || amount < 0) {
   throw new Error("Invalid wallet balance returned by server.");
  }
- wallet=amount;
+
+ wallet = amount;
 }
 
-async function loadWallet(){
- const response=unwrap(await apiRequest("/wallet"));
- const walletData=response.wallet||{};
+async function loadWallet() {
+ const response = await apiRequest("/wallet");
 
- if(walletData.balance===undefined){
-  throw new Error("The server did not return wallet.balance.");
+ if (!response || !response.wallet) {
+  throw new Error("Wallet information was not returned by server.");
  }
 
- if(walletData.currency&&walletData.currency!=="DEMO"){
+ const walletData = response.wallet;
+
+ if (walletData.balance === undefined) {
+  throw new Error("Wallet balance was not returned.");
+ }
+
+ if (
+  walletData.currency &&
+  walletData.currency !== "DEMO"
+ ) {
   throw new Error("Unexpected wallet currency.");
  }
 
  setWallet(walletData.balance);
 }
 
-function parseDrawTime(value){
- if(!value)return null;
- const timestamp=Date.parse(value);
- return Number.isFinite(timestamp)?timestamp:null;
-}
+/* =========================
+   DRAW SETTINGS
+   Correct Backend endpoint:
+   GET /api/results/settings
+========================= */
 
-async function loadDrawSettings(){
- const response=unwrap(await apiRequest("/public/draw-settings"));
+async function loadDrawSettings() {
+ const response = await apiRequest("/results/settings");
 
- const draw=
-  response.settings||
-  response.drawSettings||
-  response.draw_settings||
-  response.draw||
-  null;
+ const settings = response.settings;
 
- if(!draw||typeof draw!=="object"){
-  throw new Error("The server has not configured a valid draw schedule.");
+ if (!settings || !settings.draw_at) {
+  throw new Error("Draw schedule is not configured.");
  }
 
- const timestamp=parseDrawTime(draw.draw_at||draw.drawAt);
- if(timestamp===null){
-  throw new Error("The server returned an invalid draw date and time.");
+ const timestamp = Date.parse(settings.draw_at);
+
+ if (!Number.isFinite(timestamp)) {
+  throw new Error("Invalid draw schedule returned by server.");
  }
 
- drawSchedule={
+ drawSchedule = {
   timestamp,
-  drawNumber:String(draw.draw_number||draw.drawNumber||""),
-  drawDate:new Date(timestamp).toISOString().slice(0,10)
+  drawNumber: String(settings.draw_number || ""),
+  drawDate: new Date(timestamp).toISOString().slice(0, 10)
  };
 
- lockMinutes=Number(response.lock_minutes)>0
-  ?Number(response.lock_minutes)
-  :DEFAULT_LOCK_MINUTES;
+ settingsLoaded = true;
 
- serverBettingLocked=response.betting_locked===true;
- settingsLoaded=true;
  updateBettingStatus();
 }
 
-function formatDrawDate(timestamp){
- return new Date(timestamp).toLocaleDateString("en-GB",{
-  day:"2-digit",month:"short",year:"numeric"
+/* =========================
+   DATE AND COUNTDOWN
+========================= */
+
+function formatDrawDate(timestamp) {
+ return new Date(timestamp).toLocaleDateString("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric"
  });
 }
 
-function formatRemaining(milliseconds){
- if(!Number.isFinite(milliseconds)||milliseconds<=0)return "00:00:00";
+function formatRemaining(milliseconds) {
+ if (!Number.isFinite(milliseconds) || milliseconds <= 0) {
+  return "00:00:00";
+ }
 
- const seconds=Math.floor(milliseconds/1000);
- const hours=Math.floor(seconds/3600);
- const minutes=Math.floor((seconds%3600)/60);
- const secs=seconds%60;
+ const seconds = Math.floor(milliseconds / 1000);
+ const hours = Math.floor(seconds / 3600);
+ const minutes = Math.floor((seconds % 3600) / 60);
+ const remainingSeconds = seconds % 60;
 
  return [
-  String(hours).padStart(2,"0"),
-  String(minutes).padStart(2,"0"),
-  String(secs).padStart(2,"0")
- ].join(":");
+  hours,
+  minutes,
+  remainingSeconds
+ ].map(value => String(value).padStart(2, "0")).join(":");
 }
 
-function getBettingStatus(){
- if(!settingsLoaded||!drawSchedule){
-  return {locked:true,reason:"missing",remaining:null};
- }
+/* =========================
+   BETTING STATUS
+========================= */
 
- const remaining=drawSchedule.timestamp-Date.now();
- const cutoff=lockMinutes*60*1000;
+function updateBettingStatus() {
+ if (!settingsLoaded || !drawSchedule) {
+  isBetLocked = true;
 
- if(serverBettingLocked||remaining<=cutoff){
-  return {locked:true,reason:"cutoff",remaining};
- }
-
- return {locked:false,reason:"open",remaining};
-}
-
-function updateBettingStatus(){
- const status=getBettingStatus();
- isBetLocked=status.locked;
- lockNotice.classList.add("show");
-
- if(status.reason==="missing"){
+  lockNotice.classList.add("show");
   lockNotice.classList.remove("closed");
-  lockTitle.textContent="BETTING UNAVAILABLE";
-  lockMessage.textContent="The server draw schedule is unavailable. Please wait for the next valid schedule.";
-  lockCountdown.textContent="";
- }else{
-  if(status.locked){
-   lockNotice.classList.add("closed");
-   lockTitle.textContent="BETTING IS CLOSED";
-  }else{
-   lockNotice.classList.remove("closed");
-   lockTitle.textContent="BETTING IS OPEN";
-  }
 
-  lockMessage.textContent="Draw Date: "+formatDrawDate(drawSchedule.timestamp)+" | Time remaining:";
-  lockCountdown.textContent=status.remaining<=0?"00:00:00":formatRemaining(status.remaining);
+  lockTitle.textContent = "BETTING UNAVAILABLE";
+  lockMessage.textContent =
+   "The server draw schedule is unavailable. Please wait for the next valid schedule.";
+
+  lockCountdown.textContent = "";
+
+  betArea.classList.add("locked");
+  applyControls();
+
+  return;
  }
 
- betArea.classList.toggle("locked",isBetLocked);
+ const remaining = drawSchedule.timestamp - Date.now();
+
+ isBetLocked =
+  remaining <= LOCK_MINUTES * 60 * 1000;
+
+ lockNotice.classList.add("show");
+ lockNotice.classList.toggle("closed", isBetLocked);
+
+ lockTitle.textContent = isBetLocked
+  ? "BETTING IS CLOSED"
+  : "BETTING IS OPEN";
+
+ lockMessage.textContent =
+  "Draw Date: " + formatDrawDate(drawSchedule.timestamp) +
+  " | Time remaining:";
+
+ lockCountdown.textContent = formatRemaining(remaining);
+
+ betArea.classList.toggle("locked", isBetLocked);
+
  applyControls();
 }
 
-function applyControls(){
- const disabled=isBetLocked||submitting||!authenticated||!settingsLoaded;
+/* =========================
+   CONTROLS
+========================= */
 
- rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
-  row.querySelectorAll("input").forEach(input=>input.disabled=disabled);
-  const remove=row.querySelector(".remove-btn");
-  if(remove)remove.disabled=disabled;
+function applyControls() {
+ const disabled =
+  isBetLocked ||
+  submitting ||
+  !authenticated ||
+  !settingsLoaded;
+
+ rowsContainer.querySelectorAll(".bet-row").forEach(row => {
+  row.querySelectorAll("input").forEach(input => {
+   input.disabled = disabled;
+  });
+
+  const removeButton = row.querySelector(".remove-btn");
+
+  if (removeButton) {
+   removeButton.disabled = disabled;
+  }
  });
 
- const count=rowsContainer.querySelectorAll(".bet-row").length;
- addButton.disabled=disabled||count>=MAX_ROWS;
- placeButton.disabled=disabled;
+ const count =
+  rowsContainer.querySelectorAll(".bet-row").length;
 
- placeButton.textContent=
-  submitting?"SUBMITTING...":
-  !authenticated?"LOGIN REQUIRED":
-  !settingsLoaded?"LOADING...":
-  isBetLocked?"BETTING CLOSED":"PLACE BET";
+ addButton.disabled =
+  disabled || count >= MAX_ROWS;
+
+ placeButton.disabled = disabled;
+
+ if (submitting) {
+  placeButton.textContent = "SUBMITTING...";
+ } else if (!authenticated) {
+  placeButton.textContent = "LOGIN REQUIRED";
+ } else if (!settingsLoaded) {
+  placeButton.textContent = "LOADING...";
+ } else if (isBetLocked) {
+  placeButton.textContent = "BETTING CLOSED";
+ } else {
+  placeButton.textContent = "PLACE BET";
+ }
 }
 
-function loadDiscount(){
- discount=0;
- discountPercentElement.textContent="0";
+/* =========================
+   DISCOUNT
+========================= */
+
+function loadDiscount() {
+ discountPercentElement.textContent = "0";
+ discountElement.textContent = "0.00";
  calculate();
 }
 
-function updateSerials(){
- const rows=rowsContainer.querySelectorAll(".bet-row");
- rows.forEach((row,index)=>{
-  row.querySelector(".serial").textContent=(index+1)+".";
+/* =========================
+   ROW MANAGEMENT
+========================= */
+
+function updateSerials() {
+ rowsContainer.querySelectorAll(".bet-row").forEach((row, index) => {
+  row.querySelector(".serial").textContent = (index + 1) + ".";
  });
+
  applyControls();
 }
 
-function createRow(){
- const row=document.createElement("div");
- row.className="bet-row";
+function createRow() {
+ const row = document.createElement("div");
+ row.className = "bet-row";
 
- const serial=document.createElement("span");
- serial.className="serial";
+ const serial = document.createElement("span");
+ serial.className = "serial";
 
- const number=document.createElement("input");
- number.type="text";
- number.inputMode="numeric";
- number.maxLength=2;
- number.placeholder="Number";
- number.autocomplete="off";
- number.dataset.field="number";
+ const number = document.createElement("input");
+ number.type = "text";
+ number.inputMode = "numeric";
+ number.maxLength = 2;
+ number.placeholder = "Number";
+ number.autocomplete = "off";
+ number.dataset.field = "number";
 
- const straight=document.createElement("input");
- straight.type="number";
- straight.inputMode="decimal";
- straight.min="0";
- straight.step="0.01";
- straight.placeholder="D";
- straight.dataset.field="straight";
+ const straight = document.createElement("input");
+ straight.type = "number";
+ straight.inputMode = "numeric";
+ straight.min = "0";
+ straight.step = "1";
+ straight.placeholder = "D";
+ straight.dataset.field = "straight";
 
- const rumble=document.createElement("input");
- rumble.type="number";
- rumble.inputMode="decimal";
- rumble.min="0";
- rumble.step="0.01";
- rumble.placeholder="R";
- rumble.dataset.field="rumble";
+ const rumble = document.createElement("input");
+ rumble.type = "number";
+ rumble.inputMode = "numeric";
+ rumble.min = "0";
+ rumble.step = "1";
+ rumble.placeholder = "R";
+ rumble.dataset.field = "rumble";
 
- const remove=document.createElement("button");
- remove.type="button";
- remove.className="remove-btn";
- remove.textContent="×";
- remove.title="Clear or remove row";
+ const remove = document.createElement("button");
+ remove.type = "button";
+ remove.className = "remove-btn";
+ remove.textContent = "×";
+ remove.title = "Clear or remove row";
 
- row.append(serial,number,straight,rumble,remove);
+ row.append(serial, number, straight, rumble, remove);
+
  rowsContainer.appendChild(row);
 
- [number,straight,rumble].forEach(input=>{
-  input.addEventListener("input",()=>{
-   if(input===number){
-    input.value=input.value.replace(/\D/g,"").slice(0,2);
+ [number, straight, rumble].forEach(input => {
+  input.addEventListener("input", () => {
+   if (input === number) {
+    input.value = input.value.replace(/\D/g, "").slice(0, 2);
    }
+
    calculate();
   });
  });
 
- remove.addEventListener("click",()=>{
-  if(isBetLocked||submitting){
-   updateBettingStatus();
-   return;
-  }
+ remove.addEventListener("click", () => {
+  if (isBetLocked || submitting) return;
 
-  const count=rowsContainer.querySelectorAll(".bet-row").length;
-  if(count>MIN_ROWS){
+  const count =
+   rowsContainer.querySelectorAll(".bet-row").length;
+
+  if (count > MIN_ROWS) {
    row.remove();
-  }else{
-   number.value="";
-   straight.value="";
-   rumble.value="";
+  } else {
+   number.value = "";
+   straight.value = "";
+   rumble.value = "";
   }
 
   updateSerials();
@@ -652,119 +780,187 @@ function createRow(){
  calculate();
 }
 
-function addRow(){
- if(isBetLocked||submitting||!authenticated){
+function addRow() {
+ if (isBetLocked || submitting || !authenticated) {
   updateBettingStatus();
   return;
  }
 
- const count=rowsContainer.querySelectorAll(".bet-row").length;
- if(count>=MAX_ROWS){
-  showMessage("Maximum 50 rows allowed.","error");
+ const count =
+  rowsContainer.querySelectorAll(".bet-row").length;
+
+ if (count >= MAX_ROWS) {
+  showMessage("Maximum 50 rows allowed.", "error");
   return;
  }
+
  createRow();
 }
 
-function resetRows(){
+function resetRows() {
  rowsContainer.replaceChildren();
- for(let i=0;i<MIN_ROWS;i++)createRow();
+
+ for (let index = 0; index < MIN_ROWS; index++) {
+  createRow();
+ }
+
  updateSerials();
  calculate();
  applyControls();
 }
 
-addButton.addEventListener("click",addRow);
+/* =========================
+   GET ROWS
+========================= */
 
-function getRows(){
- const result=[];
+function getRows() {
+ const result = [];
 
- rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
-  const number=row.querySelector('[data-field="number"]').value.trim();
-  const dValue=row.querySelector('[data-field="straight"]').value.trim();
-  const rValue=row.querySelector('[data-field="rumble"]').value.trim();
+ rowsContainer.querySelectorAll(".bet-row").forEach(row => {
+  const number =
+   row.querySelector('[data-field="number"]').value.trim();
 
-  if(number===""&&dValue===""&&rValue==="")return;
+  const straightValue =
+   row.querySelector('[data-field="straight"]').value.trim();
+
+  const rumbleValue =
+   row.querySelector('[data-field="rumble"]').value.trim();
+
+  if (
+   number === "" &&
+   straightValue === "" &&
+   rumbleValue === ""
+  ) {
+   return;
+  }
 
   result.push({
    number,
-   straight:dValue===""?0:Number(dValue),
-   rumble:rValue===""?0:Number(rValue)
+   straight: straightValue === "" ? 0 : Number(straightValue),
+   rumble: rumbleValue === "" ? 0 : Number(rumbleValue)
   });
  });
 
  return result;
 }
 
-function calculate(){
- let total=0;
+/* =========================
+   CALCULATION
+========================= */
 
- rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
-  const d=row.querySelector('[data-field="straight"]').value;
-  const r=row.querySelector('[data-field="rumble"]').value;
-  const straight=d===""?0:Number(d);
-  const rumble=r===""?0:Number(r);
+function calculate() {
+ let total = 0;
 
-  if(Number.isFinite(straight)&&straight>0)total+=straight;
-  if(Number.isFinite(rumble)&&rumble>0)total+=rumble;
+ rowsContainer.querySelectorAll(".bet-row").forEach(row => {
+  const d = row.querySelector('[data-field="straight"]').value;
+  const r = row.querySelector('[data-field="rumble"]').value;
+
+  const straight = d === "" ? 0 : Number(d);
+  const rumble = r === "" ? 0 : Number(r);
+
+  if (Number.isFinite(straight) && straight > 0) {
+   total += straight;
+  }
+
+  if (Number.isFinite(rumble) && rumble > 0) {
+   total += rumble;
+  }
  });
 
- total=Math.round((total+Number.EPSILON)*100)/100;
- const discountAmount=Math.round((total*discount/100+Number.EPSILON)*100)/100;
- const finalAmount=Math.round((total-discountAmount+Number.EPSILON)*100)/100;
+ total = Math.round(total);
 
- totalElement.textContent=formatPoints(total);
- discountElement.textContent=formatPoints(discountAmount);
- betAmountElement.textContent=formatPoints(finalAmount);
+ totalElement.textContent = formatPoints(total);
+ discountPercentElement.textContent = "0";
+ discountElement.textContent = "0.00";
+ betAmountElement.textContent = formatPoints(total);
 
- return {total,discount,discountAmount,finalAmount};
+ return {
+  total,
+  finalAmount: total
+ };
 }
 
-function validateRows(rows){
- if(!rows.length){
-  showMessage("Please enter at least one 2 digit number and D or R amount.","error");
+/* =========================
+   VALIDATION
+   Backend requires whole numbers.
+========================= */
+
+function validateRows(rows) {
+ if (!rows.length) {
+  showMessage(
+   "Please enter at least one 2 digit number and D or R amount.",
+   "error"
+  );
+
   return false;
  }
 
- let total=0;
- const usedNumbers=new Set();
+ let total = 0;
+ const usedNumbers = new Set();
 
- for(let index=0;index<rows.length;index++){
-  const row=rows[index];
+ for (let index = 0; index < rows.length; index++) {
+  const row = rows[index];
 
-  if(!/^\d{2}$/.test(row.number)){
-   showMessage("Row "+(index+1)+": Number must contain exactly 2 digits (00-99).","error");
+  if (!/^\d{2}$/.test(row.number)) {
+   showMessage(
+    "Row " + (index + 1) +
+    ": Number must contain exactly 2 digits (00-99).",
+    "error"
+   );
+
    return false;
   }
 
-  if(usedNumbers.has(row.number)){
-   showMessage("Duplicate number found: "+row.number+". Each number can be entered only once.","error");
+  if (usedNumbers.has(row.number)) {
+   showMessage(
+    "Duplicate number found: " + row.number +
+    ". Each number can be entered only once.",
+    "error"
+   );
+
    return false;
   }
+
   usedNumbers.add(row.number);
 
-  if(
-   !Number.isFinite(row.straight)||
-   !Number.isFinite(row.rumble)||
-   row.straight<0||
-   row.rumble<0||
-   Math.round(row.straight*100)!==row.straight*100||
-   Math.round(row.rumble*100)!==row.rumble*100
-  ){
-   showMessage("Row "+(index+1)+": Enter valid amounts with up to 2 decimal places.","error");
+  if (
+   !Number.isSafeInteger(row.straight) ||
+   !Number.isSafeInteger(row.rumble) ||
+   row.straight < 0 ||
+   row.rumble < 0 ||
+   row.straight > 1000000 ||
+   row.rumble > 1000000
+  ) {
+   showMessage(
+    "Row " + (index + 1) +
+    ": Straight and Rumble amounts must be whole numbers.",
+    "error"
+   );
+
    return false;
   }
 
-  if(row.straight===0&&row.rumble===0){
-   showMessage("Row "+(index+1)+": Enter a Straight (D) or Rumble (R) amount.","error");
+  if (row.straight === 0 && row.rumble === 0) {
+   showMessage(
+    "Row " + (index + 1) +
+    ": Enter a Straight (D) or Rumble (R) amount.",
+    "error"
+   );
+
    return false;
   }
 
-  total+=row.straight+row.rumble;
-  total=Math.round((total+Number.EPSILON)*100)/100;
+  total += row.straight + row.rumble;
 
-  if(total>MAX_BET_AMOUNT){
-   showMessage("Total amount cannot exceed 100000 DEMO points.","error");
+  if (
+   !Number.isSafeInteger(total) ||
+   total > MAX_BET_AMOUNT
+  ) {
+   showMessage(
+    "Total amount cannot exceed 100000 DEMO points.",
+    "error"
+   );
+
    return false;
   }
  }
@@ -772,187 +968,278 @@ function validateRows(rows){
  return true;
 }
 
-async function submitBet(){
- if(submitting)return;
+/* =========================
+   SUBMIT BET
+   One request for all rows.
+========================= */
+
+async function submitBet() {
+ if (submitting) return;
+
  clearMessage();
 
- if(!authenticated){
+ if (!authenticated) {
   redirectToLogin();
   return;
  }
 
  updateBettingStatus();
- if(isBetLocked){
-  showMessage("Betting is closed. Please check the next draw schedule.","error");
+
+ if (isBetLocked) {
+  showMessage(
+   "Betting is closed. Please check the next draw schedule.",
+   "error"
+  );
   return;
  }
 
- const rows=getRows();
- if(!validateRows(rows))return;
+ const rows = getRows();
 
- const amounts=calculate();
- if(amounts.total<=0||amounts.finalAmount<=0){
-  showMessage("Please enter a valid amount greater than zero.","error");
+ if (!validateRows(rows)) return;
+
+ const amounts = calculate();
+
+ if (
+  amounts.total <= 0 ||
+  amounts.total > MAX_BET_AMOUNT
+ ) {
+  showMessage("Please enter a valid amount.", "error");
   return;
  }
 
- if(amounts.finalAmount>wallet){
-  showMessage("Insufficient demo points. Current balance: "+formatPoints(wallet),"error");
+ if (amounts.total > wallet) {
+  showMessage(
+   "Insufficient demo points. Current balance: " +
+   formatPoints(wallet),
+   "error"
+  );
   return;
  }
 
- const confirmed=confirm(
-  "Confirm your 2D demo entry?\n\n"+
-  "Numbers: "+rows.length+
-  "\nTotal Amount: "+formatPoints(amounts.finalAmount)+
-  " Points\n\n"+
+ const confirmed = confirm(
+  "Confirm your 2D demo entry?\n\n" +
+  "Numbers: " + rows.length +
+  "\nTotal Amount: " + formatPoints(amounts.total) +
+  " Points\n\n" +
   "The server will verify and deduct points from your demo wallet."
  );
- if(!confirmed)return;
 
- submitting=true;
+ if (!confirmed) return;
+
+ submitting = true;
  applyControls();
 
- try{
-  await loadWallet();
-  await loadDrawSettings();
-
-  if(isBetLocked){
-   throw new Error("Betting has closed. Please try the next draw.");
-  }
-
-  if(amounts.finalAmount>wallet){
-   throw new Error("Insufficient demo points. Current balance: "+formatPoints(wallet));
-  }
-
-  if(!drawSchedule||!drawSchedule.drawDate){
-   throw new Error("The active draw date is unavailable.");
-  }
-
-  const response=await apiRequest("/betting",{
-   method:"POST",
-   body:{
-    game_name:"2D",
-    draw_date:drawSchedule.drawDate,
-    rows:rows,
-    amount:amounts.finalAmount
-   }
-  });
-
-  await loadWallet();
-
-  showMessage(
-   "2D entry submitted successfully!\n"+
-   "Bet ID: "+(response.id??response.bet_id??"Confirmed")+
-   "\nNumbers: "+rows.length+
-   "\nBet Amount: "+formatPoints(amounts.finalAmount)+" Points"+
-   "\nRemaining Points: "+formatPoints(wallet),
-   "success"
-  );
-
-  resetRows();
-  await loadDrawSettings();
-
- }catch(error){
-  console.error("2D bet submission error:",error);
-  showMessage(error.message||"Could not submit your 2D entry.","error");
-
-  if(error.status===401){
-   authenticated=false;
-   redirectToLogin();
-   return;
-  }
-
-  try{await loadWallet()}
-  catch(walletError){console.warn("Wallet refresh error:",walletError)}
-
-  try{await loadDrawSettings()}
-  catch(settingsError){console.warn("Settings refresh error:",settingsError)}
-
- }finally{
-  submitting=false;
-  updateBettingStatus();
- }
-}
-
-placeButton.addEventListener("click",submitBet);
-
-async function refreshPageData(){
- if(refreshBusy)return;
- refreshBusy=true;
-
- try{
-  await loadCurrentUser();
-
-  const results=await Promise.allSettled([
+ try {
+  /*
+   * Refresh wallet and schedule before submission.
+   */
+  await Promise.all([
    loadWallet(),
    loadDrawSettings()
   ]);
 
-  if(results[0].status==="rejected")throw results[0].reason;
+  if (isBetLocked) {
+   throw new Error(
+    "Betting has closed. Please try the next draw."
+   );
+  }
 
-  if(results[1].status==="rejected"){
-   settingsLoaded=false;
-   serverBettingLocked=true;
-   drawSchedule=null;
+  if (amounts.total > wallet) {
+   throw new Error(
+    "Insufficient demo points. Current balance: " +
+    formatPoints(wallet)
+   );
+  }
+
+  if (!drawSchedule || !drawSchedule.drawDate) {
+   throw new Error("The active draw date is unavailable.");
+  }
+
+  /*
+   * Backend contract:
+   * POST /api/betting
+   *
+   * {
+   *   game_name: "2D",
+   *   draw_date: "YYYY-MM-DD",
+   *   rows: [{number, straight, rumble}],
+   *   amount: total
+   * }
+   */
+
+  const response = await apiRequest("/betting", {
+   method: "POST",
+
+   body: {
+    game_name: "2D",
+    draw_date: drawSchedule.drawDate,
+    rows,
+    amount: amounts.total
+   }
+  });
+
+  /*
+   * Refresh actual balance from D1.
+   */
+  await loadWallet();
+
+  showMessage(
+   "2D entry submitted successfully!\n" +
+   "Numbers: " + rows.length +
+   "\nBet Amount: " + formatPoints(amounts.total) +
+   " Points\nRemaining Points: " + formatPoints(wallet),
+   "success"
+  );
+
+  resetRows();
+
+  await loadDrawSettings();
+
+ } catch (error) {
+  console.error("2D bet submission error:", error);
+
+  if (error.status === 401) {
+   authenticated = false;
+   redirectToLogin();
+   return;
+  }
+
+  showMessage(
+   error.message || "Could not submit your 2D entry.",
+   "error"
+  );
+
+  /*
+   * Always refresh balance after an error.
+   * Do not automatically submit again.
+   */
+  try {
+   await loadWallet();
+  } catch (walletError) {
+   console.warn("Wallet refresh error:", walletError);
+  }
+
+  try {
+   await loadDrawSettings();
+  } catch (settingsError) {
+   console.warn("Settings refresh error:", settingsError);
+  }
+
+ } finally {
+  submitting = false;
+  updateBettingStatus();
+ }
+}
+
+/* =========================
+   REFRESH PAGE DATA
+========================= */
+
+async function refreshPageData() {
+ if (refreshBusy) return;
+
+ refreshBusy = true;
+
+ try {
+  await loadCurrentUser();
+
+  const results = await Promise.allSettled([
+   loadWallet(),
+   loadDrawSettings()
+  ]);
+
+  if (results[0].status === "rejected") {
+   throw results[0].reason;
+  }
+
+  if (results[1].status === "rejected") {
+   settingsLoaded = false;
+   drawSchedule = null;
+
    updateBettingStatus();
+
    throw results[1].reason;
   }
 
   loadDiscount();
   clearMessage();
 
- }finally{
-  refreshBusy=false;
+ } finally {
+  refreshBusy = false;
  }
 }
 
-async function initialize(){
- placeButton.disabled=true;
- placeButton.textContent="LOADING...";
+/* =========================
+   INITIALIZATION
+========================= */
+
+async function initialize() {
+ placeButton.disabled = true;
+ placeButton.textContent = "LOADING...";
+
  resetRows();
 
- try{
+ try {
   await refreshPageData();
+
   updateBettingStatus();
 
-  if(!countdownTimer){
-   countdownTimer=setInterval(updateBettingStatus,1000);
+  if (!countdownTimer) {
+   countdownTimer = setInterval(
+    updateBettingStatus,
+    1000
+   );
   }
 
- }catch(error){
-  console.error("2D initialization error:",error);
+ } catch (error) {
+  console.error("2D initialization error:", error);
 
-  settingsLoaded=false;
-  serverBettingLocked=true;
-  drawSchedule=null;
+  settingsLoaded = false;
+  drawSchedule = null;
+
   updateBettingStatus();
 
-  showMessage(error.message||"Unable to load 2D page.","error");
+  showMessage(
+   error.message || "Unable to load 2D page.",
+   "error"
+  );
 
-  if(error.status===401)redirectToLogin();
+  if (error.status === 401) {
+   redirectToLogin();
+  }
  }
 }
 
-document.getElementById("backHome").addEventListener("click",()=>{
- location.href="home.html";
+/* =========================
+   EVENTS
+========================= */
+
+addButton.addEventListener("click", addRow);
+
+placeButton.addEventListener("click", submitBet);
+
+document.getElementById("backHome").addEventListener("click", () => {
+ location.href = "home.html";
 });
 
-window.addEventListener("focus",async()=>{
- if(!submitting){
-  try{await refreshPageData()}
-  catch(error){console.warn("Page refresh error:",error)}
+window.addEventListener("focus", () => {
+ if (!submitting) {
+  refreshPageData().catch(error => {
+   console.warn("Page refresh error:", error);
+  });
  }
 });
 
-window.addEventListener("pageshow",async()=>{
- if(!submitting){
-  try{await refreshPageData()}
-  catch(error){console.warn("Page restore error:",error)}
+window.addEventListener("pageshow", () => {
+ if (!submitting) {
+  refreshPageData().catch(error => {
+   console.warn("Page restore error:", error);
+  });
  }
 });
 
 initialize();
 </script>
+
 </body>
 </html>
