@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,406 +9,69 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
- font-family:Arial,sans-serif;
- background:#f0f7fd;
- color:#18334d
-}
-
-.app{
- max-width:520px;
- min-height:100vh;
- margin:auto;
- background:#fff;
- padding-bottom:24px;
- box-shadow:0 0 25px #163c5c0b
-}
-
-/* PREMIUM HEADER */
-
-.top-header{
- position:sticky;
- top:0;
- z-index:20;
- width:100%;
- min-height:62px;
- padding:9px 14px;
- display:flex;
- align-items:center;
- gap:13px;
- background:linear-gradient(120deg,#0874bf,#168bdc,#2196e8);
- box-shadow:0 4px 13px #0874bf30;
- color:#fff
-}
-
-.back-btn{
- width:42px;
- height:42px;
- flex-shrink:0;
- display:flex;
- align-items:center;
- justify-content:center;
- border:1px solid rgba(255,255,255,.38);
- border-radius:14px;
- background:linear-gradient(
-  145deg,
-  rgba(255,255,255,.27),
-  rgba(255,255,255,.10)
- );
- color:#fff;
- cursor:pointer;
- box-shadow:
-  inset 0 1px 1px rgba(255,255,255,.25),
-  0 4px 9px rgba(0,55,100,.15);
- transition:all .2s ease
-}
-
-.back-btn:active{
- transform:scale(.92);
- background:rgba(255,255,255,.32)
-}
-
-.back-btn svg{
- width:21px;
- height:21px;
- stroke:currentColor;
- stroke-width:2.5;
- stroke-linecap:round;
- stroke-linejoin:round;
- fill:none
-}
-
-.header-text{
- flex:1;
- min-width:0
-}
-
-.header-text h1{
- font-size:17px;
- font-weight:900;
- letter-spacing:.3px;
- color:#fff
-}
-
-.header-text small{
- display:block;
- margin-top:4px;
- font-size:9px;
- font-weight:bold;
- letter-spacing:1.1px;
- color:rgba(255,255,255,.78)
-}
-
-.header-count{
- flex-shrink:0;
- padding:7px 10px;
- border:1px solid rgba(255,255,255,.25);
- border-radius:20px;
- background:rgba(255,255,255,.15);
- color:#fff;
- font-size:10px;
- font-weight:bold
-}
-
-/* AD BANNER */
-
-.ad-container{
- width:100%;
- min-height:58px;
- padding:4px 0;
- display:flex;
- justify-content:center;
- align-items:center;
- background:#fff;
- overflow:hidden;
- border-bottom:1px solid #edf3f8
-}
-
+body{font-family:Arial,sans-serif;background:#f0f7fd;color:#18334d}
+.app{max-width:520px;min-height:100vh;margin:auto;background:#fff;padding-bottom:24px;box-shadow:0 0 25px #163c5c0b}
+.top-header{position:sticky;top:0;z-index:20;width:100%;min-height:62px;padding:9px 14px;display:flex;align-items:center;gap:13px;background:linear-gradient(120deg,#0874bf,#168bdc,#2196e8);box-shadow:0 4px 13px #0874bf30;color:#fff}
+.back-btn{width:42px;height:42px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.38);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.27),rgba(255,255,255,.10));color:#fff;cursor:pointer}
+.back-btn:active{transform:scale(.92)}
+.back-btn svg{width:21px;height:21px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.header-text{flex:1;min-width:0}
+.header-text h1{font-size:17px;font-weight:900;letter-spacing:.3px;color:#fff}
+.header-text small{display:block;margin-top:4px;font-size:9px;font-weight:bold;letter-spacing:1.1px;color:rgba(255,255,255,.78)}
+.header-count{flex-shrink:0;padding:7px 10px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:bold}
+.ad-container{width:100%;min-height:58px;padding:4px 0;display:flex;justify-content:center;align-items:center;background:#fff;overflow:hidden;border-bottom:1px solid #edf3f8}
 .ad-container iframe{max-width:100%;border:0}
-
-/* SUMMARY */
-
-.summary{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:8px;
- padding:16px 12px
-}
-
-.summary-card{
- background:#eff8ff;
- border:1px solid #d9edfb;
- border-radius:12px;
- padding:14px 4px;
- text-align:center
-}
-
-.summary-card strong{
- display:block;
- font-size:18px;
- color:#1687d5
-}
-
-.summary-card small{
- display:block;
- color:#8195a8;
- font-size:10px;
- margin-top:6px
-}
-
-/* SEARCH */
-
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 12px}
+.summary-card{background:#eff8ff;border:1px solid #d9edfb;border-radius:12px;padding:14px 4px;text-align:center;min-width:0}
+.summary-card strong{display:block;font-size:18px;color:#1687d5;overflow-wrap:anywhere}
+.summary-card small{display:block;color:#8195a8;font-size:10px;margin-top:6px}
 .search{padding:0 12px 13px}
-
-.search input{
- width:100%;
- height:45px;
- padding:0 13px;
- border:1px solid #cbdfee;
- border-radius:10px;
- background:#f7fbff;
- color:#294760;
- font-size:13px;
- outline:none
-}
-
-.search input:focus{
- border-color:#2196e8;
- box-shadow:0 0 0 3px #2196e817
-}
-
-/* FILTERS */
-
+.search input{width:100%;height:45px;padding:0 13px;border:1px solid #cbdfee;border-radius:10px;background:#f7fbff;color:#294760;font-size:13px;outline:none}
+.search input:focus{border-color:#2196e8;box-shadow:0 0 0 3px #2196e817}
 .filters{padding:0 12px 15px}
-
-.filter-row{
- display:flex;
- gap:7px;
- overflow-x:auto;
- padding-bottom:5px;
- scrollbar-width:thin
-}
-
-.filter-btn{
- padding:9px 14px;
- border:1px solid #cbdfee;
- border-radius:22px;
- background:#fff;
- color:#526f87;
- font-size:11px;
- font-weight:bold;
- white-space:nowrap;
- cursor:pointer;
- transition:all .2s ease
-}
-
-.filter-btn.active{
- background:linear-gradient(135deg,#1687d5,#2196e8);
- border-color:#2196e8;
- color:#fff;
- box-shadow:0 3px 8px #2196e830
-}
-
+.filter-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+.filter-btn{padding:9px 14px;border:1px solid #cbdfee;border-radius:22px;background:#fff;color:#526f87;font-size:11px;font-weight:bold;white-space:nowrap;cursor:pointer}
+.filter-btn.active{background:linear-gradient(135deg,#1687d5,#2196e8);border-color:#2196e8;color:#fff;box-shadow:0 3px 8px #2196e830}
 .filter-btn:active{transform:scale(.96)}
-
-/* BET LIST */
-
 .bet-list{padding:0 12px}
-
-.bet-card{
- border:1px solid #dcebf6;
- border-radius:13px;
- margin-bottom:13px;
- overflow:hidden;
- background:#fff;
- box-shadow:0 3px 9px #173c5b08
-}
-
-.bet-header{
- background:#eff8ff;
- padding:13px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px
-}
-
-.game-name{
- font-size:15px;
- font-weight:900;
- color:#167fc4
-}
-
-.bet-id{
- font-size:10px;
- color:#8195a8;
- margin-top:5px;
- overflow-wrap:anywhere
-}
-
-.status{
- padding:7px 10px;
- border-radius:20px;
- font-size:10px;
- font-weight:bold;
- white-space:nowrap
-}
-
+.bet-card{border:1px solid #dcebf6;border-radius:13px;margin-bottom:13px;overflow:hidden;background:#fff;box-shadow:0 3px 9px #173c5b08}
+.bet-header{background:#eff8ff;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-name{font-size:15px;font-weight:900;color:#167fc4}
+.bet-id{font-size:10px;color:#8195a8;margin-top:5px;overflow-wrap:anywhere}
+.status{padding:7px 10px;border-radius:20px;font-size:10px;font-weight:bold;white-space:nowrap}
 .pending{background:#fff5dc;color:#a87613}
 .win{background:#e1f7e9;color:#16884b}
 .loss{background:#fff0f1;color:#d34c5e}
 .cancelled{background:#edf1f5;color:#718096}
 .completed{background:#e3f2ff;color:#167fc4}
-
 .bet-body{padding:12px}
-
-.bet-date{
- font-size:11px;
- color:#8195a8;
- margin-bottom:12px
-}
-
-.selection-box{
- background:#f7fbff;
- border:1px solid #e1edf6;
- border-radius:10px;
- padding:12px;
- margin-bottom:12px
-}
-
-.selection-title{
- font-size:10px;
- color:#8195a8;
- font-weight:bold;
- margin-bottom:7px
-}
-
-.selection-value{
- font-size:14px;
- color:#167fc4;
- font-weight:bold;
- overflow-wrap:anywhere;
- white-space:pre-wrap;
- line-height:1.7
-}
-
-.amount-box{
- background:#f2f8fd;
- border:1px solid #e0edf7;
- border-radius:10px;
- padding:11px;
- margin-top:12px
-}
-
-.amount-line{
- display:flex;
- justify-content:space-between;
- gap:10px;
- font-size:12px;
- padding:5px 0;
- color:#71869a
-}
-
-.amount-line.final{
- border-top:1px solid #d5e6f3;
- margin-top:5px;
- padding-top:10px;
- color:#294760;
- font-size:14px;
- font-weight:bold
-}
-
+.bet-date{font-size:11px;color:#8195a8;margin-bottom:12px}
+.selection-box{background:#f7fbff;border:1px solid #e1edf6;border-radius:10px;padding:12px;margin-bottom:12px}
+.selection-title{font-size:10px;color:#8195a8;font-weight:bold;margin-bottom:7px}
+.selection-value{font-size:14px;color:#167fc4;font-weight:bold;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.7}
+.amount-box{background:#f2f8fd;border:1px solid #e0edf7;border-radius:10px;padding:11px;margin-top:12px}
+.amount-line{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;color:#71869a}
+.amount-line.final{border-top:1px solid #d5e6f3;margin-top:5px;padding-top:10px;color:#294760;font-size:14px;font-weight:bold}
 .amount-line.final span:last-child{color:#1687d5}
-
-.details-btn{
- width:100%;
- padding:11px;
- border:1px solid #b9def7;
- border-radius:9px;
- background:#eff8ff;
- color:#167fc4;
- font-size:12px;
- font-weight:bold;
- margin-top:12px;
- cursor:pointer
-}
-
+.details-btn{width:100%;padding:11px;border:1px solid #b9def7;border-radius:9px;background:#eff8ff;color:#167fc4;font-size:12px;font-weight:bold;margin-top:12px;cursor:pointer}
 .details-btn:active{background:#dcefff}
-
-.extra{
- display:none;
- background:#f4faff;
- border-top:1px solid #dcebf6;
- padding:12px;
- font-size:12px;
- line-height:1.8;
- color:#526f87;
- white-space:pre-wrap;
- overflow-wrap:anywhere
-}
-
+.extra{display:none;background:#f4faff;border-top:1px solid #dcebf6;padding:12px;font-size:12px;line-height:1.8;color:#526f87;white-space:pre-wrap;overflow-wrap:anywhere}
 .extra.show{display:block}
-
-/* EMPTY STATE */
-
-.empty{
- text-align:center;
- padding:45px 15px;
- color:#8b9eaf
-}
-
+.empty{text-align:center;padding:45px 15px;color:#8b9eaf}
 .empty-icon{font-size:45px;margin-bottom:12px}
-
-.empty strong{
- display:block;
- color:#42647d;
- font-size:16px;
- margin-bottom:8px
-}
-
+.empty strong{display:block;color:#42647d;font-size:16px;margin-bottom:8px}
 .empty p{font-size:12px;line-height:1.7}
-
-/* LOADING */
-
-.loading{
- text-align:center;
- padding:35px 15px;
- color:#8195a8;
- font-size:13px
-}
-
-/* ERROR */
-
-.error-box{
- margin:15px 12px;
- padding:14px;
- border:1px solid #ffd5d9;
- border-radius:12px;
- background:#fff5f5;
- color:#bd3e4d;
- font-size:12px;
- line-height:1.6;
- text-align:center
-}
-
-.retry-btn{
- margin-top:10px;
- padding:9px 18px;
- border:0;
- border-radius:20px;
- background:#2196e8;
- color:white;
- font-weight:bold;
- cursor:pointer
-}
-
+.loading{text-align:center;padding:35px 15px;color:#8195a8;font-size:13px}
+.error-box{margin:15px 12px;padding:14px;border:1px solid #ffd5d9;border-radius:12px;background:#fff5f5;color:#bd3e4d;font-size:12px;line-height:1.6;text-align:center}
+.retry-btn,.load-more{margin-top:10px;padding:10px 18px;border:0;border-radius:20px;background:#2196e8;color:white;font-weight:bold;cursor:pointer}
+.load-more{display:block;width:calc(100% - 24px);margin:12px auto 18px;border-radius:10px}
+.load-more:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:380px){
- .summary-card{padding:12px 3px}
- .summary-card strong{font-size:16px}
- .filter-btn{padding:8px 11px}
- .header-text h1{font-size:15px}
- .header-count{font-size:9px;padding:6px 8px}
+.summary-card{padding:12px 3px}
+.summary-card strong{font-size:16px}
+.filter-btn{padding:8px 11px}
+.header-text h1{font-size:15px}
+.header-count{font-size:9px;padding:6px 8px}
 }
 </style>
 </head>
@@ -415,512 +79,526 @@ body{
 <body>
 <div class="app">
 
-<!-- PREMIUM HEADER -->
-
 <header class="top-header">
+<button class="back-btn" type="button" id="backBtn" aria-label="Go back">
+<svg viewBox="0 0 24 24">
+<path d="M19 12H5"/>
+<path d="M12 19l-7-7 7-7"/>
+</svg>
+</button>
 
- <button class="back-btn"
-  type="button"
-  onclick="goBack()"
-  aria-label="Go back">
+<div class="header-text">
+<h1>Bet History</h1>
+<small>YOUR GAME RECORDS</small>
+</div>
 
-  <svg viewBox="0 0 24 24">
-   <path d="M19 12H5"/>
-   <path d="M12 19l-7-7 7-7"/>
-  </svg>
-
- </button>
-
- <div class="header-text">
-  <h1>Bet History</h1>
-  <small>YOUR GAME RECORDS</small>
- </div>
-
- <div class="header-count" id="totalCount">
-  Loading...
- </div>
-
+<div class="header-count" id="totalCount">Loading...</div>
 </header>
 
-<!-- ADSTERRA AD BANNER -->
-
 <div class="ad-container">
- <script>
-  atOptions = {
-   'key' : 'ab837cf0ea9c26ae43b7bc4e05a0b5de',
-   'format' : 'iframe',
-   'height' : 50,
-   'width' : 320,
-   'params' : {}
-  };
- </script>
- <script src="https://bicea.org/22/ab837cf0ea9c26ae43b7bc4e05a0b5de"></script>
+<script>
+var atOptions={
+'key':'ab837cf0ea9c26ae43b7bc4e05a0b5de',
+'format':'iframe',
+'height':50,
+'width':320,
+'params':{}
+};
+</script>
+<script src="https://bicea.org/22/ab837cf0ea9c26ae43b7bc4e05a0b5de"></script>
 </div>
-
-<!-- SUMMARY -->
 
 <section class="summary">
-
- <div class="summary-card">
-  <strong id="allCount">0</strong>
-  <small>Total Bets</small>
- </div>
-
- <div class="summary-card">
-  <strong id="totalAmount">0.00</strong>
-  <small>Total Bet Points</small>
- </div>
-
- <div class="summary-card">
-  <strong id="winCount">0</strong>
-  <small>Win Records</small>
- </div>
-
+<div class="summary-card">
+<strong id="allCount">0</strong>
+<small>Total Bets</small>
+</div>
+<div class="summary-card">
+<strong id="totalAmount">0.00</strong>
+<small>Total Bet Points</small>
+</div>
+<div class="summary-card">
+<strong id="winCount">0</strong>
+<small>Win Records</small>
+</div>
 </section>
-
-<!-- SEARCH -->
 
 <div class="search">
- <input id="searchInput" type="search"
-  placeholder="🔍 Search Bet ID or Number...">
+<input id="searchInput" type="search" placeholder="🔍 Search Bet ID or Number...">
 </div>
 
-<!-- FILTERS -->
-
 <section class="filters">
+<div class="filter-row" id="statusFilters">
+<button class="filter-btn active" data-status="all">All</button>
+<button class="filter-btn" data-status="pending">Running</button>
+<button class="filter-btn" data-status="win">Win</button>
+<button class="filter-btn" data-status="loss">Loss</button>
+<button class="filter-btn" data-status="cancelled">Cancelled</button>
+<button class="filter-btn" data-status="completed">Completed</button>
+</div>
 
- <div class="filter-row" id="statusFilters">
-  <button class="filter-btn active" data-status="all">All</button>
-  <button class="filter-btn" data-status="pending">Running</button>
-  <button class="filter-btn" data-status="win">Win</button>
-  <button class="filter-btn" data-status="loss">Loss</button>
-  <button class="filter-btn" data-status="cancelled">Cancelled</button>
-  <button class="filter-btn" data-status="completed">Completed</button>
- </div>
-
- <div class="filter-row" id="gameFilters" style="margin-top:8px">
-  <button class="filter-btn active" data-game="all">All Games</button>
-  <button class="filter-btn" data-game="single">Single</button>
-  <button class="filter-btn" data-game="2d">2D</button>
-  <button class="filter-btn" data-game="3up">3 UP</button>
-  <button class="filter-btn" data-game="6up">6 UP</button>
-  <button class="filter-btn" data-game="millionaire">Millionaire</button>
- </div>
-
+<div class="filter-row" id="gameFilters" style="margin-top:8px">
+<button class="filter-btn active" data-game="all">All Games</button>
+<button class="filter-btn" data-game="single">Single</button>
+<button class="filter-btn" data-game="2d">2D</button>
+<button class="filter-btn" data-game="3up">3 UP</button>
+<button class="filter-btn" data-game="6up">6 UP</button>
+<button class="filter-btn" data-game="millionaire">Millionaire</button>
+</div>
 </section>
-
-<!-- BET HISTORY -->
 
 <section class="bet-list" id="betList">
- <div class="loading">Loading your bet history...</div>
+<div class="loading">Loading your bet history...</div>
 </section>
+
+<button class="load-more" id="loadMoreBtn" hidden>Load More Records</button>
 
 </div>
 
 <script>
 "use strict";
 
-const API_BASE="https://glo365.onrender.com/api";
+(function(){
+
+const API_BASE="https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY="glo365_token";
+const PAGE_SIZE=100;
 
 let bets=[];
 let statusFilter="all";
 let gameFilter="all";
 let searchQuery="";
 let loading=false;
-
-/* BACK BUTTON */
+let standardOffset=0;
+let millionaireOffset=0;
+let standardHasMore=true;
+let millionaireHasMore=true;
+let initialLoaded=false;
 
 function goBack(){
- if(window.history.length>1){
-  window.history.back();
- }else{
-  window.location.href="profile.html";
- }
+if(window.history.length>1){
+window.history.back();
+}else{
+window.location.href="profile.html";
+}
 }
 
-/* ELEMENT CREATOR */
+document.getElementById("backBtn").addEventListener("click",goBack);
 
 function el(tag,cls,text){
- const node=document.createElement(tag);
- if(cls)node.className=cls;
- if(text!==undefined)node.textContent=text;
- return node;
+const node=document.createElement(tag);
+if(cls)node.className=cls;
+if(text!==undefined)node.textContent=text;
+return node;
 }
 
 function formatPoints(value){
- return (Number(value)||0).toFixed(2);
+return (Number(value)||0).toFixed(2);
 }
 
 function formatDate(value){
- if(!value)return "Date unavailable";
-
- const d=new Date(value);
-
- return Number.isNaN(d.getTime())?
-  String(value):
-  d.toLocaleString("en-GB");
+if(!value)return "Date unavailable";
+const d=new Date(value);
+return Number.isNaN(d.getTime())?String(value):d.toLocaleString("en-GB");
 }
 
-/* API REQUEST */
-
-async function api(path,options={}){
- const token=sessionStorage.getItem(TOKEN_KEY)||"";
- const headers={...(options.headers||{})};
-
- if(token){
-  headers.Authorization="Bearer "+token;
- }
-
- const response=await fetch(API_BASE+path,{
-  ...options,
-  headers,
-  credentials:"include",
-  cache:"no-store"
- });
-
- let data={};
-
- try{
-  data=await response.json();
- }catch(error){}
-
- if(!response.ok){
-  if(response.status===401||response.status===403){
-   sessionStorage.removeItem(TOKEN_KEY);
-   sessionStorage.removeItem("glo365_user");
-   sessionStorage.removeItem("glo365_session");
-   location.replace("login.html");
-   throw new Error("Your session has expired. Please login again.");
-  }
-
-  throw new Error(
-   data.message||data.error||"Server request failed ("+response.status+")"
-  );
- }
-
- return data;
+function cleanDisplay(value){
+return String(value??"")
+.replace(/\bdemo\b/gi,"")
+.replace(/\s{2,}/g," ")
+.trim();
 }
 
-/* GAME NAME */
+async function api(path){
+const token=sessionStorage.getItem(TOKEN_KEY)||"";
+
+if(!token){
+sessionStorage.removeItem(TOKEN_KEY);
+location.replace("login.html");
+throw new Error("Your session has expired. Please login again.");
+}
+
+const response=await fetch(API_BASE+path,{
+method:"GET",
+headers:{
+"Authorization":"Bearer "+token,
+"Accept":"application/json"
+},
+cache:"no-store"
+});
+
+let data={};
+try{data=await response.json();}catch(error){}
+
+if(response.status===401||response.status===403){
+sessionStorage.removeItem(TOKEN_KEY);
+sessionStorage.removeItem("glo365_user");
+sessionStorage.removeItem("glo365_session");
+location.replace("login.html");
+throw new Error("Your session has expired. Please login again.");
+}
+
+if(!response.ok||data.success===false){
+throw new Error(data.message||data.error||"Server request failed ("+response.status+")");
+}
+
+return data;
+}
 
 function normalizeGame(value){
- const game=String(value||"").toLowerCase().replace(/[\s_-]+/g,"");
+const game=String(value||"").toLowerCase().replace(/[\s_-]+/g,"");
 
- if(game.includes("millionaire"))return "millionaire";
- if(game==="single")return "single";
- if(game==="2d")return "2d";
- if(game==="3up")return "3up";
- if(game==="6up")return "6up";
+if(game.includes("millionaire"))return "millionaire";
+if(game==="single")return "single";
+if(game==="2d")return "2d";
+if(game==="3up")return "3up";
+if(game==="6up")return "6up";
 
- return game||"other";
+return game||"other";
 }
 
 function gameName(value){
- const names={
-  single:"SINGLE",
-  "2d":"2D",
-  "3up":"3 UP",
-  "6up":"6 UP",
-  millionaire:"MILLIONAIRE DAILY DRAW"
- };
-
- return names[normalizeGame(value)]||String(value||"BET");
+const names={
+single:"SINGLE",
+"2d":"2D",
+"3up":"3 UP",
+"6up":"6 UP",
+millionaire:"MILLIONAIRE DAILY DRAW"
+};
+return names[normalizeGame(value)]||cleanDisplay(value||"BET").toUpperCase();
 }
 
-/* STATUS */
-
 function getStatus(bet){
- const value=String(bet.status||"pending").toLowerCase();
+const value=String(bet.status||"pending").toLowerCase();
 
- if(["win","won"].includes(value))return "win";
- if(["loss","lose","lost"].includes(value))return "loss";
- if(["cancelled","canceled"].includes(value))return "cancelled";
- if(["completed","complete"].includes(value))return "completed";
+if(["win","won"].includes(value))return "win";
+if(["loss","lose","lost"].includes(value))return "loss";
+if(["cancelled","canceled"].includes(value))return "cancelled";
+if(["completed","complete","published"].includes(value))return "completed";
 
- return "pending";
+return "pending";
 }
 
 function statusName(status){
- const names={
-  pending:"RUNNING",
-  win:"WIN",
-  loss:"LOSS",
-  cancelled:"CANCELLED",
-  completed:"COMPLETED"
- };
-
- return names[status]||"RUNNING";
+const names={
+pending:"RUNNING",
+win:"WIN",
+loss:"LOSS",
+cancelled:"CANCELLED",
+completed:"COMPLETED"
+};
+return names[status]||"RUNNING";
 }
 
-/* SELECTION DISPLAY */
+function parseSelection(value){
+if(value===null||value===undefined)return "No selection data";
 
-function selectionText(selection){
- if(selection===null||selection===undefined)return "No selection data";
-
- if(typeof selection==="string")return selection;
-
- try{
-  return JSON.stringify(selection,null,2);
- }catch(error){
-  return String(selection);
- }
+if(Array.isArray(value)){
+return value.map(row=>{
+if(typeof row==="string")return row;
+if(row&&typeof row==="object"){
+const number=row.number??"";
+const straight=row.straight??0;
+const rumble=row.rumble??0;
+return `Number: ${number}\nStraight: ${straight}\nRumble: ${rumble}`;
+}
+return String(row);
+}).join("\n");
 }
 
-/* SUMMARY */
+if(typeof value==="object"){
+try{return JSON.stringify(value,null,2);}catch(error){return String(value);}
+}
+
+return cleanDisplay(value)||"No selection data";
+}
+
+function normalizeStandardBet(bet){
+return {
+id:String(bet.id??""),
+game_name:bet.game_name,
+selection:bet.rows?.length?bet.rows:(bet.selection??""),
+amount:Number(bet.amount??bet.payable_amount??0),
+status:bet.status,
+created_at:bet.created_at,
+draw_date:bet.draw_date,
+draw_number:bet.draw_number,
+source:"standard"
+};
+}
+
+function normalizeMillionaireBet(bet){
+return {
+id:"MILLIONAIRE-"+String(bet.id??""),
+game_name:"Millionaire",
+selection:bet.selection,
+amount:Number(bet.amount||0),
+status:bet.status,
+created_at:bet.created_at,
+draw_date:bet.draw_date,
+draw_number:bet.draw_number,
+source:"millionaire"
+};
+}
+
+function sortBets(){
+bets.sort((a,b)=>{
+const ta=new Date(a.created_at||0).getTime()||0;
+const tb=new Date(b.created_at||0).getTime()||0;
+return tb-ta;
+});
+}
 
 function renderSummary(){
- const total=bets.reduce(
-  (sum,bet)=>sum+(Number(bet.amount)||0),
-  0
- );
+const total=bets.reduce((sum,bet)=>sum+(Number(bet.amount)||0),0);
 
- document.getElementById("allCount").textContent=bets.length;
-
- document.getElementById("totalAmount").textContent=
-  formatPoints(total);
-
- document.getElementById("winCount").textContent=
-  bets.filter(bet=>getStatus(bet)==="win").length;
-
- document.getElementById("totalCount").textContent=
-  bets.length+" Records";
+document.getElementById("allCount").textContent=bets.length;
+document.getElementById("totalAmount").textContent=formatPoints(total);
+document.getElementById("winCount").textContent=bets.filter(bet=>getStatus(bet)==="win").length;
+document.getElementById("totalCount").textContent=bets.length+" Records";
 }
-
-/* FILTERED DATA */
 
 function filteredBets(){
- return bets.filter(bet=>{
-  const statusMatch=
-   statusFilter==="all"||getStatus(bet)===statusFilter;
+return bets.filter(bet=>{
+const statusMatch=statusFilter==="all"||getStatus(bet)===statusFilter;
+const gameMatch=gameFilter==="all"||normalizeGame(bet.game_name)===gameFilter;
 
-  const gameMatch=
-   gameFilter==="all"||
-   normalizeGame(bet.game_name)===gameFilter;
+const searchText=[
+bet.id,
+bet.game_name,
+bet.created_at,
+bet.status,
+bet.selection,
+bet.draw_number
+].join(" ").toLowerCase();
 
-  const selection=selectionText(bet.selection);
-
-  const searchText=[
-   bet.id,
-   bet.game_name,
-   bet.created_at,
-   bet.status,
-   selection
-  ].join(" ").toLowerCase();
-
-  const searchMatch=searchText.includes(searchQuery);
-
-  return statusMatch&&gameMatch&&searchMatch;
- });
+return statusMatch&&gameMatch&&searchText.includes(searchQuery);
+});
 }
-
-/* BET CARD */
 
 function createCard(bet,index){
- const card=el("article","bet-card");
- const status=getStatus(bet);
+const card=el("article","bet-card");
+const status=getStatus(bet);
 
- const header=el("div","bet-header");
- const left=document.createElement("div");
+const header=el("div","bet-header");
+const left=document.createElement("div");
 
- left.append(
-  el("div","game-name",gameName(bet.game_name)),
-  el("div","bet-id","Bet ID: "+String(bet.id||index+1))
- );
+left.append(
+el("div","game-name",gameName(bet.game_name)),
+el("div","bet-id","Bet ID: "+String(bet.id||index+1))
+);
 
- header.append(
-  left,
-  el("span","status "+status,statusName(status))
- );
+header.append(left,el("span","status "+status,statusName(status)));
 
- const body=el("div","bet-body");
+const body=el("div","bet-body");
+body.appendChild(el("div","bet-date","📅 "+formatDate(bet.created_at)));
 
- body.appendChild(
-  el("div","bet-date","📅 "+formatDate(bet.created_at))
- );
+const selectionBox=el("div","selection-box");
+selectionBox.append(
+el("div","selection-title","BET SELECTION"),
+el("div","selection-value",parseSelection(bet.selection))
+);
+body.appendChild(selectionBox);
 
- const selectionBox=el("div","selection-box");
-
- selectionBox.append(
-  el("div","selection-title","BET SELECTION"),
-  el("div","selection-value",selectionText(bet.selection))
- );
-
- body.appendChild(selectionBox);
-
- const amount=Number(bet.amount)||0;
- const box=el("div","amount-box");
-
- const line=el("div","amount-line final");
-
- line.append(
-  el("span","","Bet Amount"),
-  el("span","",formatPoints(amount)+" Points")
- );
-
- box.appendChild(line);
- body.appendChild(box);
-
- const extra=el("div","extra");
-
- extra.textContent=
-  "Bet ID: "+String(bet.id||index+1)+
-  "\nGame: "+gameName(bet.game_name)+
-  "\nStatus: "+statusName(status)+
-  "\nDate: "+formatDate(bet.created_at)+
-  "\nBet Amount: "+formatPoints(amount)+" Points"+
-  "\nSelection: "+selectionText(bet.selection);
-
- const button=el("button","details-btn","VIEW DETAILS ↓");
- button.type="button";
-
- button.onclick=()=>{
-  extra.classList.toggle("show");
-  button.textContent=extra.classList.contains("show")?
-   "HIDE DETAILS ↑":"VIEW DETAILS ↓";
- };
-
- body.appendChild(button);
-
- card.append(header,body,extra);
-
- return card;
+if(bet.draw_number){
+const drawBox=el("div","selection-box");
+drawBox.append(
+el("div","selection-title","DRAW NUMBER"),
+el("div","selection-value",String(bet.draw_number))
+);
+body.appendChild(drawBox);
 }
 
-/* EMPTY STATE */
+const amount=Number(bet.amount)||0;
+const box=el("div","amount-box");
+const line=el("div","amount-line final");
+
+line.append(
+el("span","","Bet Amount"),
+el("span","",formatPoints(amount)+" Points")
+);
+
+box.appendChild(line);
+body.appendChild(box);
+
+const extra=el("div","extra");
+extra.textContent=
+"Bet ID: "+String(bet.id||index+1)+
+"\nGame: "+gameName(bet.game_name)+
+"\nStatus: "+statusName(status)+
+"\nDate: "+formatDate(bet.created_at)+
+"\nDraw Date: "+String(bet.draw_date||"Not available")+
+"\nBet Amount: "+formatPoints(amount)+" Points"+
+"\nSelection: "+parseSelection(bet.selection);
+
+const button=el("button","details-btn","VIEW DETAILS ↓");
+button.type="button";
+button.onclick=()=>{
+extra.classList.toggle("show");
+button.textContent=extra.classList.contains("show")?"HIDE DETAILS ↑":"VIEW DETAILS ↓";
+};
+
+body.appendChild(button);
+card.append(header,body,extra);
+return card;
+}
 
 function showEmpty(){
- const list=document.getElementById("betList");
- list.replaceChildren();
+const list=document.getElementById("betList");
+list.replaceChildren();
 
- const empty=el("div","empty");
-
- empty.append(
-  el("div","empty-icon","📋"),
-  el("strong","","No History Found"),
-  el("p","","No matching bet records were found in your server account.")
- );
-
- list.appendChild(empty);
+const empty=el("div","empty");
+empty.append(
+el("div","empty-icon","📋"),
+el("strong","","No History Found"),
+el("p","","No matching bet records were found in your account.")
+);
+list.appendChild(empty);
 }
-
-/* RENDER */
 
 function render(){
- renderSummary();
+renderSummary();
 
- const list=document.getElementById("betList");
- list.replaceChildren();
+const list=document.getElementById("betList");
+list.replaceChildren();
 
- const filtered=filteredBets();
+const filtered=filteredBets();
 
- if(filtered.length===0){
-  showEmpty();
-  return;
- }
-
- filtered.forEach((bet,index)=>{
-  list.appendChild(createCard(bet,index));
- });
+if(!filtered.length){
+showEmpty();
+}else{
+filtered.forEach((bet,index)=>list.appendChild(createCard(bet,index)));
 }
 
-/* LOAD SERVER HISTORY */
-
-async function loadBets(){
- if(loading)return;
-
- loading=true;
-
- const list=document.getElementById("betList");
- list.innerHTML='<div class="loading">Loading your bet history...</div>';
-
- try{
-  const data=await api("/demo/bets");
-
-  const records=Array.isArray(data)?
-   data:
-   Array.isArray(data.bets)?data.bets:
-   [];
-
-  bets=records.slice().sort((a,b)=>{
-   return new Date(b.created_at||0)-new Date(a.created_at||0);
-  });
-
-  render();
-
- }catch(error){
-  console.error("Bet history error:",error);
-
-  list.replaceChildren();
-
-  const box=el("div","error-box");
-
-  box.append(
-   el("strong","","Could not load Bet History"),
-   el("p","",error.message||"Please try again.")
-  );
-
-  const retry=el("button","retry-btn","Try Again");
-  retry.onclick=loadBets;
-
-  box.appendChild(retry);
-  list.appendChild(box);
-
- }finally{
-  loading=false;
- }
+const moreButton=document.getElementById("loadMoreBtn");
+moreButton.hidden=!(standardHasMore||millionaireHasMore);
 }
 
-/* STATUS FILTER */
+async function loadBets(reset){
+if(loading)return;
+loading=true;
+
+const list=document.getElementById("betList");
+const moreButton=document.getElementById("loadMoreBtn");
+
+if(reset){
+bets=[];
+standardOffset=0;
+millionaireOffset=0;
+standardHasMore=true;
+millionaireHasMore=true;
+initialLoaded=false;
+list.innerHTML='<div class="loading">Loading your bet history...</div>';
+moreButton.hidden=true;
+}
+
+moreButton.disabled=true;
+
+try{
+const tasks=[];
+
+if(standardHasMore){
+tasks.push(
+api("/betting?limit="+PAGE_SIZE+"&offset="+standardOffset)
+.then(data=>({kind:"standard",data}))
+);
+}
+
+if(millionaireHasMore){
+tasks.push(
+api("/millionaire/bets?limit="+PAGE_SIZE+"&offset="+millionaireOffset)
+.then(data=>({kind:"millionaire",data}))
+);
+}
+
+const results=await Promise.all(tasks);
+
+for(const result of results){
+const rows=Array.isArray(result.data.bets)?result.data.bets:[];
+
+if(result.kind==="standard"){
+rows.forEach(row=>bets.push(normalizeStandardBet(row)));
+standardOffset+=rows.length;
+standardHasMore=Boolean(result.data.pagination?.has_more);
+}else{
+rows.forEach(row=>bets.push(normalizeMillionaireBet(row)));
+millionaireOffset+=rows.length;
+millionaireHasMore=rows.length===PAGE_SIZE;
+}
+}
+
+sortBets();
+initialLoaded=true;
+render();
+
+}catch(error){
+console.error("Bet history error:",error);
+
+if(!initialLoaded){
+list.replaceChildren();
+
+const box=el("div","error-box");
+box.append(
+el("strong","","Could not load Bet History"),
+el("p","",error.message||"Please try again.")
+);
+
+const retry=el("button","retry-btn","Try Again");
+retry.onclick=()=>loadBets(true);
+
+box.appendChild(retry);
+list.appendChild(box);
+}else{
+alert(error.message||"Unable to load more records.");
+}
+
+}finally{
+loading=false;
+moreButton.disabled=false;
+}
+}
 
 document.querySelectorAll("[data-status]").forEach(button=>{
- button.addEventListener("click",()=>{
-  document.querySelectorAll("[data-status]")
-   .forEach(item=>item.classList.remove("active"));
-
-  button.classList.add("active");
-  statusFilter=button.dataset.status;
-
-  render();
- });
+button.addEventListener("click",()=>{
+document.querySelectorAll("[data-status]").forEach(item=>item.classList.remove("active"));
+button.classList.add("active");
+statusFilter=button.dataset.status;
+render();
 });
-
-/* GAME FILTER */
+});
 
 document.querySelectorAll("[data-game]").forEach(button=>{
- button.addEventListener("click",()=>{
-  document.querySelectorAll("[data-game]")
-   .forEach(item=>item.classList.remove("active"));
-
-  button.classList.add("active");
-  gameFilter=button.dataset.game;
-
-  render();
- });
+button.addEventListener("click",()=>{
+document.querySelectorAll("[data-game]").forEach(item=>item.classList.remove("active"));
+button.classList.add("active");
+gameFilter=button.dataset.game;
+render();
+});
 });
 
-/* SEARCH */
-
-document.getElementById("searchInput")
-.addEventListener("input",function(){
- searchQuery=this.value.trim().toLowerCase();
- render();
+document.getElementById("searchInput").addEventListener("input",function(){
+searchQuery=this.value.trim().toLowerCase();
+render();
 });
 
-/* REFRESH WHEN RETURNING TO PAGE */
+document.getElementById("loadMoreBtn").addEventListener("click",()=>loadBets(false));
 
+let focusReloadTimer=null;
 window.addEventListener("focus",()=>{
- loadBets();
+if(!initialLoaded)return;
+clearTimeout(focusReloadTimer);
+focusReloadTimer=setTimeout(()=>loadBets(true),300);
 });
 
-window.addEventListener("pageshow",()=>{
- loadBets();
+window.addEventListener("pageshow",event=>{
+if(event.persisted&&initialLoaded){
+loadBets(true);
+}
 });
 
-/* INITIALIZE */
+loadBets(true);
 
-loadBets();
-
+})();
 </script>
 </body>
 </html>
