@@ -1,3 +1,4 @@
+
 /**
  * GLO 365
  * Notification Routes
@@ -5,20 +6,26 @@
  *
  * GET    /api/notifications
  * GET    /api/notifications/unread-count
- * PATCH  /api/notifications/:id/read
  * PATCH  /api/notifications/read-all
+ * PATCH  /api/notifications/:id/read
+ * PATCH  /api/notifications/:id/unread
  * DELETE /api/notifications/:id
  *
  * POST   /api/notifications/devices
  * DELETE /api/notifications/devices/:id
  *
+ * Compatible with the notification tables created in D1.
  * User IDs are TEXT / UUID.
  * Users can only access their own notifications and devices.
  */
 
 import { authenticate } from "../middleware/auth.js";
 
-const json = (data, status = 200) => {
+/* ==========================================
+   RESPONSE HELPERS
+========================================== */
+
+function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -27,10 +34,18 @@ const json = (data, status = 200) => {
       "X-Content-Type-Options": "nosniff"
     }
   });
-};
+}
 
-const error = (message, status = 400) =>
-  json({ success: false, message }, status);
+function error(message, status = 400) {
+  return json({
+    success: false,
+    message
+  }, status);
+}
+
+/* ==========================================
+   INPUT HELPERS
+========================================== */
 
 async function readBody(request) {
   try {
@@ -50,9 +65,12 @@ async function readBody(request) {
   }
 }
 
-function cleanText(value, max = 500) {
-  if (typeof value !== "string") return "";
-  return value.trim().slice(0, max);
+function cleanText(value, maxLength = 500) {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value.trim().slice(0, maxLength);
 }
 
 function validId(value) {
@@ -64,25 +82,40 @@ function validId(value) {
 }
 
 function getLimit(value) {
-  const n = Number.parseInt(value || "20", 10);
+  const number = Number.parseInt(value || "20", 10);
 
-  return Number.isFinite(n)
-    ? Math.min(Math.max(n, 1), 100)
-    : 20;
+  if (!Number.isFinite(number)) {
+    return 20;
+  }
+
+  return Math.min(
+    Math.max(number, 1),
+    100
+  );
 }
 
 function getOffset(value) {
-  const n = Number.parseInt(value || "0", 10);
+  const number = Number.parseInt(value || "0", 10);
 
-  return Number.isSafeInteger(n) && n > 0
-    ? Math.min(n, 1000000)
-    : 0;
+  if (
+    !Number.isSafeInteger(number) ||
+    number < 0
+  ) {
+    return 0;
+  }
+
+  return Math.min(number, 1000000);
 }
 
 function validHttpsUrl(value) {
+  if (typeof value !== "string") {
+    return false;
+  }
+
   try {
-    const url = new URL(value);
-    return url.protocol === "https:";
+    const parsed = new URL(value);
+
+    return parsed.protocol === "https:";
   } catch {
     return false;
   }
@@ -91,6 +124,61 @@ function validHttpsUrl(value) {
 function createId() {
   return crypto.randomUUID();
 }
+
+/* ==========================================
+   AUTHENTICATION
+========================================== */
+
+async function getAuthenticatedUser(request, env) {
+  let auth;
+
+  try {
+    auth = await authenticate(request, env);
+  } catch (err) {
+    console.error(
+      "Notification authentication error:",
+      err
+    );
+
+    return {
+      error: error(
+        "Authentication service unavailable.",
+        503
+      )
+    };
+  }
+
+  if (!auth?.user) {
+    return {
+      error: error(
+        "Authentication required.",
+        401
+      )
+    };
+  }
+
+  const userId = String(
+    auth.user.id || ""
+  ).trim();
+
+  if (!validId(userId)) {
+    return {
+      error: error(
+        "Invalid user account.",
+        401
+      )
+    };
+  }
+
+  return {
+    auth,
+    userId
+  };
+}
+
+/* ==========================================
+   MAIN ROUTE HANDLER
+========================================== */
 
 export async function handleNotificationRoutes(
   request,
@@ -103,13 +191,18 @@ export async function handleNotificationRoutes(
   const base = "/api/notifications";
   const deviceBase = `${base}/devices`;
 
+  /* ======================================
+     ROUTE DETECTION
+  ====================================== */
+
   const isNotificationRoute =
     path === base ||
     path === `${base}/unread-count` ||
     path === `${base}/read-all` ||
-    /^\/api\/notifications\/[^/]+\/read$/.test(path) ||
-    /^\/api\/notifications\/[^/]+$/.test(path) ||
     path === deviceBase ||
+    /^\/api\/notifications\/[^/]+\/read$/.test(path) ||
+    /^\/api\/notifications\/[^/]+\/unread$/.test(path) ||
+    /^\/api\/notifications\/[^/]+$/.test(path) ||
     /^\/api\/notifications\/devices\/[^/]+$/.test(path);
 
   if (!isNotificationRoute) {
@@ -117,36 +210,38 @@ export async function handleNotificationRoutes(
   }
 
   if (!env?.DB) {
-    return error("Database unavailable.", 503);
+    return error(
+      "Database unavailable.",
+      503
+    );
   }
 
-  let auth;
+  /* ======================================
+     AUTHENTICATE USER
+  ====================================== */
 
-  try {
-    auth = await authenticate(request, env);
-  } catch (err) {
-    console.error("Notification authentication error:", err);
+  const authenticated = await getAuthenticatedUser(
+    request,
+    env
+  );
 
-    return error("Authentication service unavailable.", 503);
+  if (authenticated.error) {
+    return authenticated.error;
   }
 
-  if (!auth?.user) {
-    return error("Authentication required.", 401);
-  }
-
-  const userId = String(auth.user.id || "").trim();
-
-  if (!validId(userId)) {
-    return error("Invalid user account.", 401);
-  }
+  const userId = authenticated.userId;
 
   try {
 
-    // =========================================
-    // GET: NOTIFICATION LIST
-    // =========================================
+    /* ======================================
+       GET NOTIFICATIONS
+       GET /api/notifications
+    ====================================== */
 
-    if (path === base && method === "GET") {
+    if (
+      path === base &&
+      method === "GET"
+    ) {
       const limit = getLimit(
         url.searchParams.get("limit")
       );
@@ -155,7 +250,7 @@ export async function handleNotificationRoutes(
         url.searchParams.get("offset")
       );
 
-      const [rows, unread] = await Promise.all([
+      const [rows, unread, total] = await Promise.all([
 
         env.DB.prepare(`
           SELECT
@@ -181,6 +276,12 @@ export async function handleNotificationRoutes(
           FROM notifications
           WHERE recipient_user_id = ?
             AND read_at IS NULL
+        `).bind(userId).first(),
+
+        env.DB.prepare(`
+          SELECT COUNT(*) AS total
+          FROM notifications
+          WHERE recipient_user_id = ?
         `).bind(userId).first()
 
       ]);
@@ -189,6 +290,7 @@ export async function handleNotificationRoutes(
         success: true,
         notifications: rows.results || [],
         unread_count: Number(unread?.total || 0),
+        total_count: Number(total?.total || 0),
         pagination: {
           limit,
           offset
@@ -196,10 +298,10 @@ export async function handleNotificationRoutes(
       });
     }
 
-
-    // =========================================
-    // GET: UNREAD COUNT
-    // =========================================
+    /* ======================================
+       GET UNREAD COUNT
+       GET /api/notifications/unread-count
+    ====================================== */
 
     if (
       path === `${base}/unread-count` &&
@@ -218,10 +320,10 @@ export async function handleNotificationRoutes(
       });
     }
 
-
-    // =========================================
-    // PATCH: MARK ALL AS READ
-    // =========================================
+    /* ======================================
+       MARK ALL AS READ
+       PATCH /api/notifications/read-all
+    ====================================== */
 
     if (
       path === `${base}/read-all` &&
@@ -237,30 +339,43 @@ export async function handleNotificationRoutes(
       return json({
         success: true,
         message: "All notifications marked as read.",
-        updated: Number(result.meta?.changes || 0)
+        updated: Number(
+          result.meta?.changes || 0
+        )
       });
     }
 
-
-    // =========================================
-    // PATCH: MARK ONE AS READ
-    // =========================================
+    /* ======================================
+       MARK ONE AS READ
+       PATCH /api/notifications/:id/read
+    ====================================== */
 
     const readMatch = path.match(
       /^\/api\/notifications\/([^/]+)\/read$/
     );
 
-    if (readMatch && method === "PATCH") {
+    if (
+      readMatch &&
+      method === "PATCH"
+    ) {
       let notificationId;
 
       try {
-        notificationId = decodeURIComponent(readMatch[1]);
+        notificationId = decodeURIComponent(
+          readMatch[1]
+        );
       } catch {
-        return error("Invalid notification ID.");
+        return error(
+          "Invalid notification ID.",
+          400
+        );
       }
 
       if (!validId(notificationId)) {
-        return error("Invalid notification ID.");
+        return error(
+          "Invalid notification ID.",
+          400
+        );
       }
 
       const result = await env.DB.prepare(`
@@ -277,7 +392,10 @@ export async function handleNotificationRoutes(
       ).run();
 
       if (!result.meta?.changes) {
-        return error("Notification not found.", 404);
+        return error(
+          "Notification not found.",
+          404
+        );
       }
 
       return json({
@@ -286,26 +404,93 @@ export async function handleNotificationRoutes(
       });
     }
 
+    /* ======================================
+       MARK ONE AS UNREAD
+       PATCH /api/notifications/:id/unread
+    ====================================== */
 
-    // =========================================
-    // DELETE: ONE NOTIFICATION
-    // =========================================
+    const unreadMatch = path.match(
+      /^\/api\/notifications\/([^/]+)\/unread$/
+    );
+
+    if (
+      unreadMatch &&
+      method === "PATCH"
+    ) {
+      let notificationId;
+
+      try {
+        notificationId = decodeURIComponent(
+          unreadMatch[1]
+        );
+      } catch {
+        return error(
+          "Invalid notification ID.",
+          400
+        );
+      }
+
+      if (!validId(notificationId)) {
+        return error(
+          "Invalid notification ID.",
+          400
+        );
+      }
+
+      const result = await env.DB.prepare(`
+        UPDATE notifications
+        SET read_at = NULL
+        WHERE id = ?
+          AND recipient_user_id = ?
+      `).bind(
+        notificationId,
+        userId
+      ).run();
+
+      if (!result.meta?.changes) {
+        return error(
+          "Notification not found.",
+          404
+        );
+      }
+
+      return json({
+        success: true,
+        message: "Notification marked as unread."
+      });
+    }
+
+    /* ======================================
+       DELETE ONE NOTIFICATION
+       DELETE /api/notifications/:id
+    ====================================== */
 
     const deleteMatch = path.match(
       /^\/api\/notifications\/([^/]+)$/
     );
 
-    if (deleteMatch && method === "DELETE") {
+    if (
+      deleteMatch &&
+      method === "DELETE"
+    ) {
       let notificationId;
 
       try {
-        notificationId = decodeURIComponent(deleteMatch[1]);
+        notificationId = decodeURIComponent(
+          deleteMatch[1]
+        );
       } catch {
-        return error("Invalid notification ID.");
+        return error(
+          "Invalid notification ID.",
+          400
+        );
       }
 
       if (!validId(notificationId)) {
-        return error("Invalid notification ID.");
+        return error(
+          "Invalid notification ID.",
+          400
+        );
       }
 
       const result = await env.DB.prepare(`
@@ -318,7 +503,10 @@ export async function handleNotificationRoutes(
       ).run();
 
       if (!result.meta?.changes) {
-        return error("Notification not found.", 404);
+        return error(
+          "Notification not found.",
+          404
+        );
       }
 
       return json({
@@ -327,10 +515,19 @@ export async function handleNotificationRoutes(
       });
     }
 
+    /* ======================================
+       REGISTER DEVICE
+       POST /api/notifications/devices
 
-    // =========================================
-    // POST: REGISTER DEVICE
-    // =========================================
+       Supported:
+       Web Push:
+       platform = web
+       provider = webpush
+
+       Firebase:
+       platform = android or web
+       provider = fcm
+    ====================================== */
 
     if (
       path === deviceBase &&
@@ -339,7 +536,10 @@ export async function handleNotificationRoutes(
       const body = await readBody(request);
 
       if (!body) {
-        return error("Invalid request body.");
+        return error(
+          "Invalid request body.",
+          400
+        );
       }
 
       const platform = cleanText(
@@ -351,11 +551,6 @@ export async function handleNotificationRoutes(
         body.provider,
         20
       ).toLowerCase();
-
-      const deviceName = cleanText(
-        body.device_name,
-        100
-      );
 
       const pushToken = cleanText(
         body.push_token,
@@ -377,23 +572,42 @@ export async function handleNotificationRoutes(
         500
       );
 
-      if (!["web", "android"].includes(platform)) {
-        return error("Invalid device platform.");
+      if (
+        !["web", "android"].includes(platform)
+      ) {
+        return error(
+          "Invalid device platform.",
+          400
+        );
       }
 
-      if (!["fcm", "webpush"].includes(provider)) {
-        return error("Invalid push provider.");
+      if (
+        !["fcm", "webpush"].includes(provider)
+      ) {
+        return error(
+          "Invalid push provider.",
+          400
+        );
       }
 
       if (
         provider === "webpush" &&
         platform !== "web"
       ) {
-        return error("Web Push requires a web device.");
+        return error(
+          "Web Push requires a web device.",
+          400
+        );
       }
 
-      if (provider === "fcm" && !pushToken) {
-        return error("FCM push token is required.");
+      if (
+        provider === "fcm" &&
+        !pushToken
+      ) {
+        return error(
+          "FCM push token is required.",
+          400
+        );
       }
 
       if (
@@ -404,13 +618,18 @@ export async function handleNotificationRoutes(
           !authKey
         )
       ) {
-        return error("Invalid Web Push subscription.");
+        return error(
+          "Invalid Web Push subscription.",
+          400
+        );
       }
 
-      const id = createId();
+      /* Find existing token or endpoint. */
 
       const existing = await env.DB.prepare(`
-        SELECT id, user_id
+        SELECT
+          id,
+          user_id
         FROM notification_devices
         WHERE (
           (? != '' AND push_token = ?)
@@ -430,10 +649,12 @@ export async function handleNotificationRoutes(
         String(existing.user_id) !== userId
       ) {
         return error(
-          "This device token is already registered to another account.",
+          "This device is already registered to another account.",
           409
         );
       }
+
+      /* Update existing device. */
 
       if (existing) {
         await env.DB.prepare(`
@@ -445,7 +666,6 @@ export async function handleNotificationRoutes(
             endpoint = ?,
             p256dh = ?,
             auth_key = ?,
-            device_name = ?,
             enabled = 1,
             last_seen_at = CURRENT_TIMESTAMP,
             updated_at = CURRENT_TIMESTAMP
@@ -458,7 +678,6 @@ export async function handleNotificationRoutes(
           endpoint || null,
           p256dh || null,
           authKey || null,
-          deviceName,
           existing.id,
           userId
         ).run();
@@ -470,6 +689,10 @@ export async function handleNotificationRoutes(
         });
       }
 
+      /* Register new device. */
+
+      const deviceId = createId();
+
       await env.DB.prepare(`
         INSERT INTO notification_devices (
           id,
@@ -480,50 +703,67 @@ export async function handleNotificationRoutes(
           endpoint,
           p256dh,
           auth_key,
-          device_name,
           enabled,
-          last_seen_at
+          last_seen_at,
+          created_at,
+          updated_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)
+        VALUES (
+          ?, ?, ?, ?, ?, ?, ?, ?,
+          1,
+          CURRENT_TIMESTAMP,
+          CURRENT_TIMESTAMP,
+          CURRENT_TIMESTAMP
+        )
       `).bind(
-        id,
+        deviceId,
         userId,
         platform,
         provider,
         pushToken || null,
         endpoint || null,
         p256dh || null,
-        authKey || null,
-        deviceName
+        authKey || null
       ).run();
 
       return json({
         success: true,
         message: "Device registered successfully.",
-        device_id: id
+        device_id: deviceId
       }, 201);
     }
 
-
-    // =========================================
-    // DELETE: UNREGISTER DEVICE
-    // =========================================
+    /* ======================================
+       UNREGISTER DEVICE
+       DELETE /api/notifications/devices/:id
+    ====================================== */
 
     const deviceMatch = path.match(
       /^\/api\/notifications\/devices\/([^/]+)$/
     );
 
-    if (deviceMatch && method === "DELETE") {
+    if (
+      deviceMatch &&
+      method === "DELETE"
+    ) {
       let deviceId;
 
       try {
-        deviceId = decodeURIComponent(deviceMatch[1]);
+        deviceId = decodeURIComponent(
+          deviceMatch[1]
+        );
       } catch {
-        return error("Invalid device ID.");
+        return error(
+          "Invalid device ID.",
+          400
+        );
       }
 
       if (!validId(deviceId)) {
-        return error("Invalid device ID.");
+        return error(
+          "Invalid device ID.",
+          400
+        );
       }
 
       const result = await env.DB.prepare(`
@@ -536,19 +776,28 @@ export async function handleNotificationRoutes(
       ).run();
 
       if (!result.meta?.changes) {
-        return error("Device not found.", 404);
+        return error(
+          "Device not found.",
+          404
+        );
       }
 
       return json({
         success: true,
-        message: "Device unregistered."
+        message: "Device unregistered successfully."
       });
     }
 
-    return error("Method not allowed.", 405);
+    return error(
+      "Method not allowed.",
+      405
+    );
 
   } catch (err) {
-    console.error("Notification route error:", err);
+    console.error(
+      "Notification route error:",
+      err
+    );
 
     return error(
       "Notification service temporarily unavailable.",
