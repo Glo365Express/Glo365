@@ -5,15 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#302d2b">
-<title>GLO 365 - My Profile</title>
+<title>GLO THAI.Gov Lott - My Account</title>
 
 <style>
 :root{
  --blue:#087bd5;
- --deep:#0753a4;
- --bg:#edf6ff;
- --text:#26394b;
- --muted:#74818d;
+ --bg:#edf5fc;
+ --text:#293541;
+ --muted:#737f8a;
  --border:#dce8f2;
 }
 *{box-sizing:border-box}
@@ -25,6 +24,54 @@ body{
  font-family:Arial,Helvetica,sans-serif;
 }
 button{font:inherit}
+
+/* TOP HEADER */
+
+.account-header{
+ height:105px;
+ width:100%;
+ background:
+  radial-gradient(circle at 5% 10%,#51483f 0%,transparent 30%),
+  linear-gradient(110deg,#302d2b,#393431);
+ display:grid;
+ grid-template-columns:48px minmax(0,1fr) auto;
+ align-items:center;
+ gap:8px;
+ padding:12px 15px;
+ color:white;
+}
+.back-btn{
+ width:43px;
+ height:48px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-decoration:none;
+ color:white;
+ font-size:39px;
+ font-weight:300;
+}
+.header-title{
+ text-align:center;
+ font-size:23px;
+ font-weight:900;
+ letter-spacing:.4px;
+ white-space:nowrap;
+}
+.header-brand{
+ padding:10px 12px;
+ border-radius:8px 0 0 8px;
+ background:linear-gradient(135deg,#ef5159,#c90c20);
+ color:white;
+ font-size:12px;
+ font-weight:1000;
+ text-align:center;
+ white-space:nowrap;
+ box-shadow:0 3px 8px #0003;
+}
+
+/* PAGE */
+
 .container{
  width:100%;
  max-width:650px;
@@ -32,54 +79,55 @@ button{font:inherit}
  padding:13px;
 }
 
-/* PROFILE CARD */
+/* ACCOUNT CARD */
 
 .profile-card{
  position:relative;
  overflow:hidden;
- padding:20px 17px 18px;
- border-radius:30px;
+ padding:22px 17px 19px;
+ border-radius:27px;
  background:
-  radial-gradient(circle at 90% 15%,#ffffff 0%,transparent 35%),
-  linear-gradient(135deg,#f9fcff,#dceaf5 55%,#eef5fa);
- border:1px solid #d3e3ef;
- box-shadow:0 10px 28px #315b7b20,inset 0 1px 5px #fff;
+  radial-gradient(circle at 90% 18%,#ffffff 0%,transparent 34%),
+  linear-gradient(135deg,#f8fcff,#dceaf5 58%,#edf5fa);
+ border:1px solid #d4e3ef;
+ box-shadow:0 9px 25px #315b7b20,inset 0 1px 5px white;
 }
-
 .profile-card:before{
  content:"";
  position:absolute;
  width:230px;
  height:230px;
- right:-100px;
- top:80px;
+ right:-105px;
+ top:70px;
  border-radius:50%;
- border:22px solid #ffffff25;
+ border:23px solid #ffffff35;
  pointer-events:none;
 }
 .profile-card:after{
  content:"";
  position:absolute;
- width:160px;
- height:160px;
+ width:155px;
+ height:155px;
  right:-55px;
- top:110px;
+ top:105px;
  border-radius:50%;
  border:2px solid #ffffff55;
  pointer-events:none;
 }
 
-.profile-top{
+/* PROFILE INFORMATION */
+
+.profile-main{
  position:relative;
  z-index:2;
  display:grid;
  grid-template-columns:112px minmax(0,1fr);
- gap:15px;
  align-items:center;
- min-height:180px;
+ gap:15px;
+ min-height:205px;
 }
-
 .avatar-wrap{
+ position:relative;
  width:112px;
  height:112px;
  padding:6px;
@@ -87,7 +135,6 @@ button{font:inherit}
  background:#fff;
  border:3px solid #e8f4fc;
  box-shadow:0 4px 15px #315c7c25;
- position:relative;
 }
 .avatar{
  width:100%;
@@ -111,29 +158,28 @@ button{font:inherit}
  background:#08c85a;
  border:5px solid white;
 }
-
 .profile-details{
  min-width:0;
  position:relative;
  z-index:2;
 }
 .member-badge{
- display:inline-flex;
+ display:flex;
  align-items:center;
  justify-content:center;
- gap:7px;
- min-width:112px;
- padding:8px 17px;
- border-radius:25px;
+ gap:8px;
+ width:max-content;
+ min-width:120px;
+ margin:0 auto 12px;
+ padding:9px 19px;
+ border-radius:28px;
  color:white;
- font-size:15px;
- font-weight:900;
+ font-size:16px;
+ font-weight:1000;
  background:linear-gradient(135deg,#8997a5,#536273);
- box-shadow:0 3px 9px #34495e30;
- margin-bottom:12px;
+ box-shadow:0 4px 10px #34495e30;
 }
-.member-badge span{font-size:17px}
-
+.member-badge span{font-size:18px}
 .username-row{
  display:flex;
  align-items:center;
@@ -142,22 +188,22 @@ button{font:inherit}
 }
 .profile-name{
  font-size:25px;
- font-weight:900;
- color:#172536;
+ font-weight:1000;
+ color:#101820;
  overflow-wrap:anywhere;
 }
 .copy-btn{
  flex-shrink:0;
  border:0;
  background:transparent;
- color:#26394b;
- font-size:23px;
- padding:3px;
+ color:#172536;
+ font-size:24px;
+ padding:2px;
  cursor:pointer;
 }
 .full-name{
- margin-top:10px;
- color:#64717e;
+ margin-top:11px;
+ color:#687580;
  font-size:15px;
  font-weight:800;
  overflow-wrap:anywhere;
@@ -166,11 +212,10 @@ button{font:inherit}
  margin-top:12px;
  color:#687887;
  font-size:13px;
- font-weight:700;
+ font-weight:800;
  line-height:1.5;
 }
 .join-date strong{color:#34495b}
-
 .user-id{
  margin-top:7px;
  font-size:10px;
@@ -178,70 +223,45 @@ button{font:inherit}
  overflow-wrap:anywhere;
 }
 
-/* WALLET */
+/* WALLET BALANCE AREA */
 
-.balance-box{
+.balance-area{
  position:relative;
  z-index:3;
- margin-top:15px;
- padding:17px 15px;
- min-height:132px;
- border-radius:25px;
- border:1px solid #e1edf6;
- background:linear-gradient(135deg,#ffffff,#edf5fb);
- box-shadow:0 5px 16px #315b7b15,inset 0 1px 4px white;
+ margin-top:12px;
+ padding:13px 5px 5px;
  display:flex;
  align-items:center;
- gap:13px;
+ justify-content:space-between;
+ gap:10px;
+ border-top:1px solid #ffffffa8;
 }
-.wallet-icon{
- width:75px;
- height:75px;
- flex-shrink:0;
- border-radius:18px;
- display:flex;
- align-items:center;
- justify-content:center;
- background:linear-gradient(145deg,#e5f4ff,#d1e8f7);
- font-size:42px;
-}
-.balance-divider{
- width:3px;
- height:80px;
- background:#b8d1e3;
- border-radius:5px;
- flex-shrink:0;
-}
-.balance-info{flex:1;min-width:0}
+.balance-info{min-width:0}
 .balance-label{
- font-size:13px;
+ font-size:12px;
  color:#687887;
  font-weight:900;
- line-height:1.4;
 }
 .balance-value{
- font-size:clamp(25px,7vw,37px);
+ font-size:clamp(27px,7vw,39px);
  font-weight:1000;
- color:#26394b;
- margin-top:8px;
+ color:#303943;
+ margin-top:7px;
  overflow-wrap:anywhere;
  letter-spacing:-1px;
 }
 .refresh-balance{
- margin-top:9px;
- display:inline-flex;
- align-items:center;
- gap:7px;
- padding:8px 14px;
- border-radius:25px;
- border:1px solid #c7d9e7;
- background:#f6fbff;
- color:#315b78;
- font-size:13px;
- font-weight:900;
+ flex-shrink:0;
+ width:48px;
+ height:48px;
+ border:0;
+ border-radius:50%;
+ background:transparent;
+ color:#8b969e;
+ font-size:36px;
  cursor:pointer;
 }
-.refresh-balance:disabled{opacity:.6}
+.refresh-balance:disabled{opacity:.5}
 .refresh-balance.loading span{
  display:inline-block;
  animation:spin .8s linear infinite;
@@ -254,13 +274,13 @@ button{font:inherit}
  position:relative;
  z-index:3;
  display:flex;
- gap:13px;
+ gap:12px;
  margin-top:17px;
 }
 .action-btn{
  flex:1;
  min-width:0;
- min-height:66px;
+ min-height:64px;
  border-radius:35px;
  display:flex;
  align-items:center;
@@ -270,10 +290,9 @@ button{font:inherit}
  color:#fff;
  font-size:18px;
  font-weight:1000;
- letter-spacing:.2px;
- border:3px solid #ffffffb5;
+ border:3px solid #ffffffc0;
  box-shadow:0 6px 14px #183b5b35;
- transition:transform .2s,filter .2s;
+ transition:transform .2s;
  text-shadow:0 1px 2px #0002;
 }
 .action-btn:active{transform:scale(.97)}
@@ -349,7 +368,7 @@ button{font:inherit}
  overflow-wrap:anywhere;
 }
 
-/* BOTTOM NAV */
+/* BOTTOM NAVIGATION */
 
 .bottom-nav{
  position:fixed;
@@ -458,25 +477,32 @@ button{font:inherit}
 /* MOBILE */
 
 @media(max-width:420px){
+ .account-header{
+  height:90px;
+  grid-template-columns:40px minmax(0,1fr) auto;
+  gap:5px;
+  padding:10px 9px;
+ }
+ .back-btn{font-size:34px;width:36px}
+ .header-title{font-size:19px}
+ .header-brand{font-size:10px;padding:9px 7px}
  .container{padding:10px}
  .profile-card{padding:15px 11px 14px;border-radius:25px}
- .profile-top{
+ .profile-main{
   grid-template-columns:91px minmax(0,1fr);
   gap:11px;
-  min-height:160px;
+  min-height:185px;
  }
  .avatar-wrap{width:91px;height:91px}
  .profile-name{font-size:21px}
- .member-badge{font-size:13px;padding:7px 13px;min-width:100px}
+ .member-badge{font-size:13px;padding:8px 14px;min-width:105px}
  .full-name{font-size:13px;margin-top:8px}
  .join-date{font-size:11px;margin-top:9px}
  .user-id{font-size:9px}
- .balance-box{gap:9px;padding:13px 9px;min-height:112px}
- .wallet-icon{width:53px;height:57px;font-size:31px}
- .balance-divider{height:67px}
+ .balance-area{margin-top:8px;padding-top:12px}
  .balance-label{font-size:10px}
- .balance-value{font-size:clamp(22px,6.5vw,29px)}
- .refresh-balance{font-size:11px;padding:7px 11px}
+ .balance-value{font-size:clamp(25px,7vw,32px)}
+ .refresh-balance{font-size:32px;width:42px;height:42px}
  .action-btn{min-height:58px;font-size:15px;gap:5px}
  .action-icon{font-size:23px}
  .member-icon{width:57px;height:57px;font-size:27px}
@@ -484,7 +510,9 @@ button{font:inherit}
  .member-menu{gap:19px 3px}
 }
 @media(max-width:340px){
- .profile-top{grid-template-columns:75px minmax(0,1fr);gap:8px}
+ .header-title{font-size:17px}
+ .header-brand{font-size:9px}
+ .profile-main{grid-template-columns:75px minmax(0,1fr);gap:8px}
  .avatar-wrap{width:75px;height:75px}
  .profile-name{font-size:19px}
  .member-badge{font-size:11px}
@@ -497,11 +525,19 @@ button{font:inherit}
 
 <body>
 
+<!-- MY ACCOUNT HEADER -->
+
+<header class="account-header">
+ <a class="back-btn" href="home.html" aria-label="Back">‹</a>
+ <div class="header-title">MY ACCOUNT</div>
+ <div class="header-brand">GLO THAI.Gov Lott</div>
+</header>
+
 <main class="container">
 
 <section class="profile-card">
 
- <div class="profile-top">
+ <div class="profile-main">
 
   <div class="avatar-wrap">
    <div class="avatar" id="avatar">👤</div>
@@ -529,29 +565,25 @@ button{font:inherit}
    <div class="user-id" id="userId">User ID: --</div>
 
   </div>
-
  </div>
 
- <div class="balance-box">
+ <!-- WALLET BALANCE -->
 
-  <div class="wallet-icon">👛</div>
-  <div class="balance-divider"></div>
-
+ <div class="balance-area">
   <div class="balance-info">
    <div class="balance-label">WALLET BALANCE (THB)</div>
-
    <div class="balance-value" id="walletBalance">฿ 0.00</div>
-
-   <button class="refresh-balance" id="refreshBalanceBtn"
-    type="button" onclick="refreshBalance()">
-    <span>↻</span> Refresh
-   </button>
   </div>
 
+  <button class="refresh-balance" id="refreshBalanceBtn"
+   type="button" onclick="refreshBalance()" aria-label="Refresh balance">
+   <span>↻</span>
+  </button>
  </div>
 
- <div class="profile-buttons">
+ <!-- DEPOSIT / WITHDRAW -->
 
+ <div class="profile-buttons">
   <a class="action-btn deposit-btn" href="deposit.html">
    <span class="action-icon">✚</span> Deposit
   </a>
@@ -559,10 +591,11 @@ button{font:inherit}
   <a class="action-btn withdraw-btn" href="withdraw.html">
    <span class="action-icon">⇧</span> Withdraw
   </a>
-
  </div>
 
 </section>
+
+<!-- MEMBER CENTER -->
 
 <div class="member-heading">
  <span class="heading-line"></span>
@@ -647,6 +680,8 @@ button{font:inherit}
 </section>
 </main>
 
+<!-- BOTTOM NAVIGATION -->
+
 <nav class="bottom-nav">
  <a class="nav-item" href="home.html"><span>🏠</span>Home</a>
  <a class="nav-item" href="mybets.html"><span>🎯</span>My Bets</a>
@@ -656,6 +691,8 @@ button{font:inherit}
   Profile
  </a>
 </nav>
+
+<!-- LOGOUT MODAL -->
 
 <div class="modal-overlay" id="logoutModal">
  <div class="logout-modal">
@@ -677,6 +714,7 @@ button{font:inherit}
 
 const API_BASE="https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY="glo365_token";
+
 let token=sessionStorage.getItem(TOKEN_KEY)||"";
 let currentUser=null;
 let currentProfile={};
@@ -705,40 +743,58 @@ function toast(message){
 
 async function api(path,options={}){
  const headers={...(options.headers||{})};
+
  if(token)headers.Authorization="Bearer "+token;
- if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
+
+ if(options.body&&!headers["Content-Type"]){
+  headers["Content-Type"]="application/json";
+ }
 
  const response=await fetch(API_BASE+path,{
-  ...options,headers,credentials:"omit",cache:"no-store"
+  ...options,
+  headers,
+  credentials:"omit",
+  cache:"no-store"
  });
 
  let data={};
+
  try{data=await response.json()}
  catch{throw new Error("Invalid server response.")}
 
- if(response.status===401)throw new Error("Session expired. Please login again.");
- if(!response.ok||data.success===false){
-  throw new Error(data.message||data.error||"Request failed ("+response.status+")");
+ if(response.status===401){
+  throw new Error("Session expired. Please login again.");
  }
+
+ if(!response.ok||data.success===false){
+  throw new Error(
+   data.message||data.error||"Request failed ("+response.status+")"
+  );
+ }
+
  return data;
 }
 
 function setAvatar(source){
  const imageSource=source||DEFAULT_AVATAR;
  const main=document.getElementById("avatar");
+
  main.replaceChildren();
 
  const img=document.createElement("img");
  img.alt="Profile picture";
  img.src=imageSource;
+
  img.onerror=()=>{
   img.onerror=null;
   img.src=DEFAULT_AVATAR;
  };
+
  main.appendChild(img);
 
  const nav=document.getElementById("navProfileAvatar");
  nav.src=imageSource;
+
  nav.onerror=()=>{
   nav.onerror=null;
   nav.src=DEFAULT_AVATAR;
@@ -747,10 +803,14 @@ function setAvatar(source){
 
 function formatJoinDate(value){
  if(!value)return "--";
+
  const date=new Date(value);
  if(!Number.isFinite(date.getTime()))return "--";
+
  return new Intl.DateTimeFormat("en-CA",{
-  year:"numeric",month:"2-digit",day:"2-digit",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit",
   timeZone:"Asia/Dhaka"
  }).format(date);
 }
@@ -762,13 +822,23 @@ function renderProfile(){
  const fullName=currentProfile.full_name||currentUser.full_name||"";
 
  document.getElementById("profileName").textContent=username;
- document.getElementById("fullName").textContent=fullName||"GLO 365 Member";
- document.getElementById("userId").textContent="User ID: "+(currentUser.id||"--");
+
+ document.getElementById("fullName").textContent=
+  fullName||"GLO 365 Member";
+
+ document.getElementById("userId").textContent=
+  "User ID: "+(currentUser.id||"--");
 
  const joined=currentProfile.created_at||currentUser.created_at;
- document.getElementById("joinDate").textContent=formatJoinDate(joined);
 
- setAvatar(currentProfile.avatar||currentUser.avatar||DEFAULT_AVATAR);
+ document.getElementById("joinDate").textContent=
+  formatJoinDate(joined);
+
+ setAvatar(
+  currentProfile.avatar||
+  currentUser.avatar||
+  DEFAULT_AVATAR
+ );
 }
 
 async function loadProfile(){
@@ -782,17 +852,25 @@ async function loadBalance(){
  const wallet=data.wallet||data;
  const balance=Number(wallet.balance??0);
 
- if(!Number.isFinite(balance))throw new Error("Invalid wallet balance received.");
+ if(!Number.isFinite(balance)){
+  throw new Error("Invalid wallet balance received.");
+ }
 
  document.getElementById("walletBalance").textContent=
   "฿ "+balance.toLocaleString("en-US",{
-   minimumFractionDigits:2,maximumFractionDigits:2
+   minimumFractionDigits:2,
+   maximumFractionDigits:2
   });
 }
 
 window.copyUsername=async function(){
  const value=currentUser?.username||"";
- if(!value){toast("Username is not available.");return;}
+
+ if(!value){
+  toast("Username is not available.");
+  return;
+ }
+
  try{
   await navigator.clipboard.writeText(value);
   toast("Username copied.");
@@ -805,16 +883,17 @@ window.refreshBalance=async function(){
  if(isRefreshingBalance)return;
 
  const btn=document.getElementById("refreshBalanceBtn");
+
  isRefreshingBalance=true;
  btn.disabled=true;
  btn.classList.add("loading");
- btn.innerHTML="<span>↻</span> Loading";
 
  try{
   await loadBalance();
   toast("Wallet balance updated successfully.");
  }catch(error){
   toast(error.message||"Unable to refresh balance.");
+
   if(/session|login|token|401/i.test(error.message)){
    sessionStorage.removeItem(TOKEN_KEY);
    setTimeout(()=>location.replace("login.html"),1000);
@@ -823,7 +902,6 @@ window.refreshBalance=async function(){
   isRefreshingBalance=false;
   btn.disabled=false;
   btn.classList.remove("loading");
-  btn.innerHTML="<span>↻</span> Refresh";
  }
 };
 
@@ -841,6 +919,7 @@ window.confirmLogout=async function(){
  if(isLoggingOut)return;
 
  isLoggingOut=true;
+
  const btn=document.getElementById("confirmLogoutBtn");
  btn.disabled=true;
  btn.textContent="Logging out...";
@@ -861,6 +940,7 @@ window.confirmLogout=async function(){
 document.getElementById("logoutModal").addEventListener("click",function(event){
  if(event.target===this)closeLogoutModal();
 });
+
 document.addEventListener("keydown",function(event){
  if(event.key==="Escape")closeLogoutModal();
 });
@@ -875,13 +955,21 @@ async function initialize(){
 
  try{
   const authData=await api("/auth/me");
-  currentUser=authData.user||authData.profile||authData.account||authData;
+
+  currentUser=
+   authData.user||
+   authData.profile||
+   authData.account||
+   authData;
 
   if(!currentUser||!currentUser.id){
    throw new Error("Account information could not be loaded.");
   }
 
-  await Promise.all([loadProfile(),loadBalance()]);
+  await Promise.all([
+   loadProfile(),
+   loadBalance()
+  ]);
 
  }catch(error){
   console.error("Profile initialization error:",error);
@@ -894,6 +982,7 @@ async function initialize(){
 
   document.getElementById("profileName").textContent="Unable to load";
   document.getElementById("fullName").textContent=error.message;
+
   toast(error.message||"Could not load your profile.");
  }
 }
