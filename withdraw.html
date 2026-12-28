@@ -34,20 +34,99 @@ header{
 .page-heading h2{font-size:25px;font-weight:900}
 .page-heading p{font-size:12px;color:var(--muted);margin-top:7px}
 
+/* ATM STYLE WALLET CARD */
 .wallet-card{
- margin:0 14px 18px;padding:22px 19px;border-radius:19px;
- background:linear-gradient(130deg,#123c60,#087acb);
- color:white;box-shadow:0 10px 25px #087acb25
+ margin:0 14px 18px;
+ min-height:178px;
+ padding:17px 19px;
+ border-radius:19px;
+ position:relative;
+ overflow:hidden;
+ background:
+  radial-gradient(circle at 90% 10%,#ffffff20 0,transparent 35%),
+  linear-gradient(120deg,#123c60 0%,#087acb 100%);
+ color:white;
+ box-shadow:0 10px 25px #087acb25;
+ border:1px solid #ffffff25;
 }
-.wallet-top{display:flex;justify-content:space-between;align-items:center}
-.wallet-label{font-size:13px;color:#e2f2ff}
-.wallet-symbol{font-size:25px}
-.wallet-amount{margin-top:13px;font-size:34px;font-weight:900;color:white}
-.wallet-amount small{font-size:14px;color:#e2f2ff}
-.wallet-note{font-size:11px;color:#d7eaff;margin-top:10px;line-height:1.6}
-.available{margin-top:13px;padding:11px;background:#ffffff18;border-radius:10px;font-size:12px}
-.available strong{font-size:17px;display:block;margin-top:4px}
+.wallet-card::before{
+ content:"";
+ position:absolute;
+ width:190px;
+ height:190px;
+ border-radius:50%;
+ right:-85px;
+ bottom:-125px;
+ background:#ffffff10;
+}
+.wallet-card::after{
+ content:"";
+ position:absolute;
+ width:130px;
+ height:130px;
+ border-radius:50%;
+ right:65px;
+ top:-100px;
+ background:#ffffff08;
+}
+.wallet-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ position:relative;
+ z-index:1;
+}
+.wallet-label{
+ font-size:12px;
+ color:#e2f2ff;
+ font-weight:700;
+ letter-spacing:.3px;
+}
+.wallet-symbol{font-size:22px}
+.wallet-amount{
+ margin-top:9px;
+ font-size:29px;
+ font-weight:900;
+ color:white;
+ position:relative;
+ z-index:1;
+ letter-spacing:.3px;
+}
+.wallet-amount small{
+ font-size:12px;
+ color:#e2f2ff;
+}
+.wallet-note{
+ font-size:9px;
+ color:#d7eaff;
+ margin-top:7px;
+ line-height:1.4;
+ max-width:88%;
+ position:relative;
+ z-index:1;
+}
+.available{
+ margin-top:10px;
+ padding:8px 11px;
+ background:#ffffff18;
+ border:1px solid #ffffff15;
+ border-radius:9px;
+ font-size:10px;
+ position:relative;
+ z-index:1;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.available strong{
+ font-size:14px;
+ display:block;
+ margin-top:0;
+ white-space:nowrap;
+}
 
+/* FORM */
 .form-card{
  margin:0 14px 18px;padding:19px 16px;border-radius:18px;
  background:white;border:1px solid var(--border);
@@ -63,7 +142,7 @@ header{
 }
 .field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2196e818;background:white}
 
-/* Premium method selector */
+/* PREMIUM PAYMENT METHOD */
 .method-toggle{
  width:100%;padding:15px;border-radius:17px;
  border:1px solid #c5e1f5;
@@ -192,9 +271,16 @@ header{
  border-radius:12px;width:max-content;max-width:90%;
  font-size:12px;text-align:center
 }
+
 @media(max-width:360px){
  .logo{font-size:23px}
- .wallet-amount{font-size:29px}
+ .wallet-card{
+  min-height:165px;
+  padding:15px;
+ }
+ .wallet-amount{font-size:26px}
+ .wallet-note{font-size:8px}
+ .available strong{font-size:13px}
  .method{gap:7px;padding:9px 7px;min-height:82px}
  .method-logo{width:41px;height:41px}
  .method-name{font-size:11px}
@@ -220,14 +306,17 @@ header{
   <div class="wallet-label">Wallet Balance</div>
   <div class="wallet-symbol">💰</div>
  </div>
+
  <div class="wallet-amount">
   ฿<span id="walletBalance">0.00</span>
  </div>
+
  <div class="wallet-note">
   Pending requests do not deduct your balance. Admin approval is required before the balance is deducted.
  </div>
+
  <div class="available">
-  Available Balance
+  <span>Available Balance</span>
   <strong>฿<span id="availableBalance">0.00</span></strong>
  </div>
 </section>
