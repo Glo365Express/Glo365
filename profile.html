@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#087bd5">
+<meta name="theme-color" content="#edf6ff">
 <title>GLO THAI.Gov Lott. - My Account</title>
 
 <style>
@@ -21,7 +21,7 @@
 
 body{
  margin:0;
- padding:0 0 105px;
+ padding:0 0 calc(105px + env(safe-area-inset-bottom));
  background:var(--bg);
  color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
@@ -121,22 +121,23 @@ body{
  bottom:0;
  left:0;
  right:0;
- height:78px;
+ height:calc(80px + env(safe-area-inset-bottom));
+ padding:0 5px env(safe-area-inset-bottom);
  display:grid;
- grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;
+ grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;
  align-items:center;
- background:linear-gradient(180deg,#ffffff 0%,#edf6ff 100%);
- border-top:2px solid #d5eaff;
+ background:linear-gradient(180deg,#ffffff 0%,#f5faff 100%);
+ border-top:1px solid #dceafa;
  box-shadow:0 -5px 22px #0753a81c;
  z-index:100;
- padding:0 5px;
 }
 
+/* NAV ITEMS */
 .nav-item{
  min-width:0;
  height:100%;
  text-decoration:none;
- color:#6e849c;
+ color:#7b8da0;
  display:flex;
  flex-direction:column;
  align-items:center;
@@ -145,20 +146,21 @@ body{
  font-size:11px;
  font-weight:700;
  position:relative;
- transition:.2s;
+ transition:color .2s,transform .2s;
+ -webkit-tap-highlight-color:transparent;
 }
 
 .nav-icon{
- width:27px;
- height:27px;
+ width:28px;
+ height:28px;
  display:flex;
  align-items:center;
  justify-content:center;
 }
 
 .nav-icon svg{
- width:25px;
- height:25px;
+ width:26px;
+ height:26px;
  fill:none;
  stroke:currentColor;
  stroke-width:2;
@@ -167,7 +169,7 @@ body{
 }
 
 .nav-item.active{
- color:#0875d5;
+ color:#0875c9;
  font-weight:900;
 }
 
@@ -175,73 +177,116 @@ body{
  content:"";
  position:absolute;
  bottom:7px;
- width:6px;
- height:6px;
+ width:7px;
+ height:7px;
  background:#087bd5;
  border-radius:50%;
- box-shadow:0 0 8px #087bd5;
+ box-shadow:0 0 9px #087bd5;
 }
 
-/* CENTER BRAND */
+.nav-item:active{
+ transform:scale(.94);
+}
+
+/* CENTER GLO LOGO */
 .nav-brand{
- width:83px;
- height:83px;
+ appearance:none;
+ -webkit-appearance:none;
+ border:0;
+ padding:0;
+ margin:0;
+ outline:none;
+ cursor:default;
+ width:88px;
+ height:88px;
  position:relative;
- top:-18px;
+ top:-19px;
  justify-self:center;
- text-decoration:none;
  display:flex;
  align-items:center;
  justify-content:center;
  border-radius:50%;
- background:linear-gradient(145deg,#087fe9,#063e9e 70%,#087bd5);
- border:4px solid #f7d47b;
+ background:
+  radial-gradient(circle at 35% 25%,#248fff 0%,#0864ce 42%,#043a91 100%);
+ border:4px solid #f8d77d;
  box-shadow:
- 0 0 0 3px white,
- 0 5px 15px #0753a855,
- inset 0 2px 8px #ffffff40;
- z-index:2;
+ 0 0 0 3px #ffffff,
+ 0 5px 16px #064c9c55,
+ 0 0 15px #0b91ff35,
+ inset 0 2px 8px #ffffff55,
+ inset 0 -5px 10px #002c7845;
+ z-index:3;
+ -webkit-tap-highlight-color:transparent;
 }
 
+/* GOLD INNER RING */
+.nav-brand::before{
+ content:"";
+ position:absolute;
+ inset:4px;
+ border:1px solid #ffffff65;
+ border-radius:50%;
+ pointer-events:none;
+}
+
+/* LOGO CONTENT */
 .brand-content{
+ width:100%;
+ height:100%;
  display:flex;
  flex-direction:column;
  align-items:center;
  justify-content:center;
- color:white;
+ color:#ffffff;
  text-align:center;
  line-height:1;
-}
-
-.brand-top{
- font-size:27px;
- font-weight:1000;
- letter-spacing:1px;
-}
-
-.brand-gold{
- color:#ffdb61;
-}
-
-.brand-name{
- margin-top:5px;
- font-size:9px;
- font-weight:900;
- letter-spacing:.3px;
- white-space:nowrap;
+ position:relative;
+ z-index:1;
 }
 
 .brand-star{
- color:#ffdf75;
- font-size:12px;
+ color:#ffdf72;
+ font-size:15px;
  margin-bottom:3px;
+ text-shadow:0 0 7px #ffe9a5;
+}
+
+.brand-top{
+ font-size:29px;
+ font-weight:1000;
+ letter-spacing:1.5px;
+ color:#ffffff;
+ line-height:1;
+ text-shadow:0 2px 3px #00377875;
+}
+
+.brand-name{
+ display:block;
+ margin-top:6px;
+ padding:3px 4px;
+ color:#fff4c8;
+ font-size:9.5px;
+ font-weight:1000;
+ letter-spacing:.15px;
+ white-space:nowrap;
+ line-height:1;
+ text-shadow:0 1px 3px #002b69;
+}
+
+/* GOLD BOTTOM ACCENT */
+.brand-accent{
+ width:32px;
+ height:2px;
+ margin-top:5px;
+ border-radius:5px;
+ background:linear-gradient(90deg,transparent,#ffe39a,transparent);
 }
 
 /* TOAST */
 .toast{
  position:fixed;
  left:50%;
- bottom:105px;
+ bottom:calc(105px + env(safe-area-inset-bottom));
  transform:translate(-50%,20px);
  background:#173d5d;
  color:white;
@@ -286,8 +331,9 @@ body{
  }
 
  .bottom-nav{
-  height:75px;
-  padding:0 2px;
+  height:calc(77px + env(safe-area-inset-bottom));
+  padding-left:2px;
+  padding-right:2px;
  }
 
  .nav-item{
@@ -297,46 +343,47 @@ body{
 
  .nav-icon,
  .nav-icon svg{
-  width:23px;
-  height:23px;
+  width:24px;
+  height:24px;
  }
 
  .nav-brand{
-  width:75px;
-  height:75px;
-  top:-17px;
+  width:85px;
+  height:85px;
+  top:-18px;
  }
 
  .brand-top{
-  font-size:24px;
+  font-size:29px;
  }
 
  .brand-name{
-  font-size:8px;
+  font-size:9.5px;
  }
 
  body{
-  padding-bottom:100px;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom));
  }
 }
 
-@media(max-width:340px){
+/* SMALL SCREEN */
+@media(max-width:360px){
 
  .nav-item{
   font-size:9px;
  }
 
  .nav-brand{
-  width:67px;
-  height:67px;
+  width:77px;
+  height:77px;
  }
 
  .brand-top{
-  font-size:21px;
+  font-size:26px;
  }
 
  .brand-name{
-  font-size:7px;
+  font-size:8.5px;
  }
 }
 </style>
@@ -467,14 +514,16 @@ body{
   My Bets
  </a>
 
- <!-- CENTER LOGO -->
- <a class="nav-brand" href="home.html" aria-label="GLO THAI.Gov Lott Home">
+ <!-- CENTER LOGO: NO PAGE NAVIGATION -->
+ <button class="nav-brand" type="button"
+  aria-label="GLO THAI.Gov Lott">
   <span class="brand-content">
    <span class="brand-star">✦</span>
    <span class="brand-top">GLO</span>
-   <span class="brand-name">THAI.Gov Lott</span>
+   <span class="brand-name">THAI.Gov Lott.</span>
+   <span class="brand-accent"></span>
   </span>
- </a>
+ </button>
 
  <!-- RESULTS -->
  <a class="nav-item" href="results.html">
