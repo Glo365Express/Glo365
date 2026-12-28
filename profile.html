@@ -4,24 +4,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#edf6ff">
+<meta name="theme-color" content="#087bd5">
 <title>GLO THAI.Gov Lott. - My Account</title>
 
 <style>
 :root{
  --blue:#087bd5;
+ --dark:#0753a8;
  --bg:#edf6ff;
  --text:#183653;
  --border:#dce8f2;
+ --gold:#f4bd42;
 }
 
-*{
- box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 body{
  margin:0;
- padding:0 0 78px;
+ padding:0 0 105px;
  background:var(--bg);
  color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
@@ -34,7 +34,7 @@ body{
  padding:0 13px 15px;
 }
 
-/* PROFILE CARD - AUTO HEIGHT */
+/* PROFILE CARD */
 .profile-card-frame{
  display:block;
  width:100%;
@@ -115,46 +115,133 @@ body{
  overflow-wrap:anywhere;
 }
 
-/* BOTTOM NAVIGATION */
+/* PREMIUM BOTTOM NAVIGATION */
 .bottom-nav{
  position:fixed;
  bottom:0;
  left:0;
  right:0;
- height:70px;
- background:#fff;
- border-top:1px solid var(--border);
+ height:78px;
  display:grid;
- grid-template-columns:repeat(4,1fr);
- z-index:20;
- box-shadow:0 -3px 12px #164e7510;
+ grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;
+ align-items:center;
+ background:linear-gradient(180deg,#ffffff 0%,#edf6ff 100%);
+ border-top:2px solid #d5eaff;
+ box-shadow:0 -5px 22px #0753a81c;
+ z-index:100;
+ padding:0 5px;
 }
 
 .nav-item{
+ min-width:0;
+ height:100%;
  text-decoration:none;
- color:#8295a6;
+ color:#6e849c;
  display:flex;
  flex-direction:column;
  align-items:center;
  justify-content:center;
- gap:4px;
- font-size:12px;
+ gap:5px;
+ font-size:11px;
+ font-weight:700;
+ position:relative;
+ transition:.2s;
 }
 
-.nav-item span{
- font-size:24px;
+.nav-icon{
+ width:27px;
+ height:27px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.nav-icon svg{
+ width:25px;
+ height:25px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:2;
+ stroke-linecap:round;
+ stroke-linejoin:round;
 }
 
 .nav-item.active{
- color:#0875c9;
+ color:#0875d5;
  font-weight:900;
+}
+
+.nav-item.active::after{
+ content:"";
+ position:absolute;
+ bottom:7px;
+ width:6px;
+ height:6px;
+ background:#087bd5;
+ border-radius:50%;
+ box-shadow:0 0 8px #087bd5;
+}
+
+/* CENTER BRAND */
+.nav-brand{
+ width:83px;
+ height:83px;
+ position:relative;
+ top:-18px;
+ justify-self:center;
+ text-decoration:none;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ background:linear-gradient(145deg,#087fe9,#063e9e 70%,#087bd5);
+ border:4px solid #f7d47b;
+ box-shadow:
+ 0 0 0 3px white,
+ 0 5px 15px #0753a855,
+ inset 0 2px 8px #ffffff40;
+ z-index:2;
+}
+
+.brand-content{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ color:white;
+ text-align:center;
+ line-height:1;
+}
+
+.brand-top{
+ font-size:27px;
+ font-weight:1000;
+ letter-spacing:1px;
+}
+
+.brand-gold{
+ color:#ffdb61;
+}
+
+.brand-name{
+ margin-top:5px;
+ font-size:9px;
+ font-weight:900;
+ letter-spacing:.3px;
+ white-space:nowrap;
+}
+
+.brand-star{
+ color:#ffdf75;
+ font-size:12px;
+ margin-bottom:3px;
 }
 
 /* TOAST */
 .toast{
  position:fixed;
  left:50%;
- bottom:85px;
+ bottom:105px;
  transform:translate(-50%,20px);
  background:#173d5d;
  color:white;
@@ -179,6 +266,7 @@ body{
 
 /* MOBILE */
 @media(max-width:560px){
+
  .container{
   padding:0 10px 15px;
  }
@@ -196,17 +284,59 @@ body{
  .member-menu{
   gap:19px 3px;
  }
+
+ .bottom-nav{
+  height:75px;
+  padding:0 2px;
+ }
+
+ .nav-item{
+  font-size:10px;
+  gap:4px;
+ }
+
+ .nav-icon,
+ .nav-icon svg{
+  width:23px;
+  height:23px;
+ }
+
+ .nav-brand{
+  width:75px;
+  height:75px;
+  top:-17px;
+ }
+
+ .brand-top{
+  font-size:24px;
+ }
+
+ .brand-name{
+  font-size:8px;
+ }
+
+ body{
+  padding-bottom:100px;
+ }
 }
 
 @media(max-width:340px){
- .member-icon{
-  width:49px;
-  height:49px;
-  font-size:23px;
+
+ .nav-item{
+  font-size:9px;
  }
 
- .member-item strong{
-  font-size:8px;
+ .nav-brand{
+  width:67px;
+  height:67px;
+ }
+
+ .brand-top{
+  font-size:21px;
+ }
+
+ .brand-name{
+  font-size:7px;
  }
 }
 </style>
@@ -310,26 +440,62 @@ body{
 
 </main>
 
-<!-- BOTTOM NAVIGATION -->
+<!-- PREMIUM BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
 
+ <!-- HOME -->
  <a class="nav-item" href="home.html">
-  <span>🏠</span>
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <path d="M3 10.5 12 3l9 7.5"/>
+    <path d="M5 9v12h14V9"/>
+    <path d="M9 21v-7h6v7"/>
+   </svg>
+  </span>
   Home
  </a>
 
+ <!-- MY BETS -->
  <a class="nav-item" href="mybets.html">
-  <span>🎯</span>
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <path d="M4 5h16v14H4z"/>
+    <path d="M8 9h8M8 13h5"/>
+    <path d="m14 17 2 2 4-5"/>
+   </svg>
+  </span>
   My Bets
  </a>
 
+ <!-- CENTER LOGO -->
+ <a class="nav-brand" href="home.html" aria-label="GLO THAI.Gov Lott Home">
+  <span class="brand-content">
+   <span class="brand-star">✦</span>
+   <span class="brand-top">GLO</span>
+   <span class="brand-name">THAI.Gov Lott</span>
+  </span>
+ </a>
+
+ <!-- RESULTS -->
  <a class="nav-item" href="results.html">
-  <span>🏆</span>
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <path d="M4 20V12h4v8"/>
+    <path d="M10 20V5h4v15"/>
+    <path d="M16 20V9h4v11"/>
+   </svg>
+  </span>
   Results
  </a>
 
+ <!-- PROFILE -->
  <a class="nav-item active" href="profile.html">
-  <span>👤</span>
+  <span class="nav-icon">
+   <svg viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+   </svg>
+  </span>
   Profile
  </a>
 
