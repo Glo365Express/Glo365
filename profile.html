@@ -14,7 +14,11 @@
  --text:#183653;
  --border:#dce8f2;
 }
-*{box-sizing:border-box}
+
+*{
+ box-sizing:border-box;
+}
+
 body{
  margin:0;
  padding:0 0 78px;
@@ -22,6 +26,7 @@ body{
  color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
 }
+
 .container{
  width:100%;
  max-width:650px;
@@ -29,15 +34,17 @@ body{
  padding:0 13px 15px;
 }
 
-/* PROFILE CARD PLACEHOLDER */
+/* PROFILE CARD - AUTO HEIGHT */
 .profile-card-frame{
  display:block;
  width:100%;
- height:900px;
+ height:1px;
+ min-height:1px;
  border:0;
  margin:0;
  padding:0;
  background:transparent;
+ overflow:hidden;
 }
 
 /* MEMBER CENTER */
@@ -47,18 +54,21 @@ body{
  gap:10px;
  margin:20px 3px 15px;
 }
+
 .heading-line{
  width:6px;
  height:27px;
  background:#087bd5;
  border-radius:10px;
 }
+
 .member-heading h3{
  margin:0;
  color:#183653;
  font-size:21px;
  font-weight:900;
 }
+
 .member-panel{
  padding:17px 8px;
  background:#ffffffdf;
@@ -66,11 +76,13 @@ body{
  border-radius:23px;
  box-shadow:0 4px 15px #175a9010;
 }
+
 .member-menu{
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
  gap:22px 5px;
 }
+
 .member-item{
  min-width:0;
  text-decoration:none;
@@ -82,6 +94,7 @@ body{
  gap:7px;
  cursor:pointer;
 }
+
 .member-icon{
  width:68px;
  height:68px;
@@ -94,6 +107,7 @@ body{
  font-size:32px;
  box-shadow:0 3px 8px #a77b2710;
 }
+
 .member-item strong{
  font-size:11px;
  line-height:1.35;
@@ -115,6 +129,7 @@ body{
  z-index:20;
  box-shadow:0 -3px 12px #164e7510;
 }
+
 .nav-item{
  text-decoration:none;
  color:#8295a6;
@@ -125,7 +140,11 @@ body{
  gap:4px;
  font-size:12px;
 }
-.nav-item span{font-size:24px}
+
+.nav-item span{
+ font-size:24px;
+}
+
 .nav-item.active{
  color:#0875c9;
  font-weight:900;
@@ -151,30 +170,44 @@ body{
  max-width:90%;
  text-align:center;
 }
+
 .toast.show{
  opacity:1;
  visibility:visible;
  transform:translate(-50%,0);
 }
 
+/* MOBILE */
 @media(max-width:560px){
- .container{padding:0 10px 15px}
- .profile-card-frame{height:650px}
+ .container{
+  padding:0 10px 15px;
+ }
+
  .member-icon{
   width:57px;
   height:57px;
   font-size:27px;
  }
- .member-item strong{font-size:9px}
- .member-menu{gap:19px 3px}
+
+ .member-item strong{
+  font-size:9px;
+ }
+
+ .member-menu{
+  gap:19px 3px;
+ }
 }
+
 @media(max-width:340px){
  .member-icon{
   width:49px;
   height:49px;
   font-size:23px;
  }
- .member-item strong{font-size:8px}
+
+ .member-item strong{
+  font-size:8px;
+ }
 }
 </style>
 </head>
@@ -183,7 +216,7 @@ body{
 
 <main class="container">
 
- <!-- PROFILE CARD: LOADS profile-card.html -->
+ <!-- PROFILE CARD -->
  <iframe
   class="profile-card-frame"
   id="profileCardFrame"
@@ -213,7 +246,7 @@ body{
 
    <a class="member-item" href="profit-loss.html">
     <span class="member-icon">💰</span>
-    <strong>Profit & Loss</strong>
+    <strong>Profit &amp; Loss</strong>
    </a>
 
    <a class="member-item" href="deposit-history.html">
@@ -279,6 +312,7 @@ body{
 
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
+
  <a class="nav-item" href="home.html">
   <span>🏠</span>
   Home
@@ -298,6 +332,7 @@ body{
   <span>👤</span>
   Profile
  </a>
+
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -309,22 +344,29 @@ body{
 const API_BASE="https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY="glo365_token";
 
+/* TOAST */
 function showToast(message){
  const el=document.getElementById("toast");
+
  el.textContent=message;
  el.classList.add("show");
+
  clearTimeout(showToast.timer);
+
  showToast.timer=setTimeout(()=>{
   el.classList.remove("show");
  },2500);
 }
 
+/* LOGOUT */
 window.logout=async function(){
- if(!confirm("Are you sure you want to logout?"))return;
+
+ if(!confirm("Are you sure you want to logout"))return;
 
  const token=sessionStorage.getItem(TOKEN_KEY)||"";
 
  try{
+
   if(token){
    await fetch(API_BASE+"/auth/logout",{
     method:"POST",
@@ -334,19 +376,97 @@ window.logout=async function(){
     credentials:"omit"
    });
   }
+
  }catch(error){
+
   console.warn("Logout request failed:",error);
+
  }finally{
+
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem("glo365_user");
   sessionStorage.removeItem("glo365_session");
   sessionStorage.removeItem("glo365_pending_deposit");
+
   location.replace("login.html");
  }
+
 };
 
-/* If profile-card.html cannot load, show a clear message. */
-document.getElementById("profileCardFrame").addEventListener("error",()=>{
+/* AUTO MATCH PROFILE CARD HEIGHT */
+const profileFrame=document.getElementById("profileCardFrame");
+
+let resizeObserver=null;
+
+function resizeProfileFrame(){
+
+ try{
+
+  const doc=profileFrame.contentDocument ||
+            profileFrame.contentWindow.document;
+
+  if(!doc || !doc.body)return;
+
+  const height=Math.max(
+   doc.body.scrollHeight,
+   doc.documentElement.scrollHeight,
+   doc.body.offsetHeight,
+   doc.documentElement.offsetHeight
+  );
+
+  if(height>0){
+   profileFrame.style.height=height+"px";
+  }
+
+ }catch(error){
+
+  console.warn("Profile frame resize failed:",error);
+
+ }
+}
+
+/* PROFILE CARD LOAD */
+profileFrame.addEventListener("load",()=>{
+
+ resizeProfileFrame();
+
+ setTimeout(resizeProfileFrame,200);
+ setTimeout(resizeProfileFrame,700);
+ setTimeout(resizeProfileFrame,1500);
+
+ try{
+
+  const doc=profileFrame.contentDocument;
+
+  if(doc && "ResizeObserver" in window){
+
+   resizeObserver=new ResizeObserver(()=>{
+    resizeProfileFrame();
+   });
+
+   resizeObserver.observe(doc.documentElement);
+
+   if(doc.body){
+    resizeObserver.observe(doc.body);
+   }
+
+  }
+
+ }catch(error){
+
+  console.warn("Profile observer failed:",error);
+
+ }
+
+});
+
+/* WINDOW RESIZE */
+window.addEventListener("resize",()=>{
+ resizeProfileFrame();
+});
+
+/* IFRAME ERROR */
+profileFrame.addEventListener("error",()=>{
  showToast("Unable to load profile-card.html");
 });
 
