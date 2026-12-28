@@ -1198,20 +1198,28 @@ header::after{
 .quick-live{background:linear-gradient(145deg,#e92745,#a90031)}
 .quick-petition{background:linear-gradient(145deg,#11a77a,#08734f)}
 .quick-action-toggle{
- width:47px;height:47px;border:2px solid #fff;border-radius:50%;
- background:linear-gradient(145deg,#ff9a22,#e85a00);color:#fff;
- font-size:25px;font-weight:900;box-shadow:0 5px 17px #001b3d66;cursor:pointer;
+ width:60px;height:60px;flex:0 0 60px;position:relative;
+ border:3px solid #f8d77d;border-radius:50%;
+ background:radial-gradient(circle at 35% 25%,#248fff 0%,#0864ce 45%,#043a91 100%);
+ color:#fff;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 0 2px #fff,0 5px 18px #064c9c66,
+ inset 0 2px 5px #ffffff50,inset 0 -4px 8px #002c7845;
+ cursor:pointer;padding:0;transition:transform .2s;
 }
-.quick-action-close{
- position:absolute;right:54px;bottom:7px;width:29px;height:29px;
- border:1px solid #fff;border-radius:50%;background:#777;color:#fff;
- font-size:17px;font-weight:900;box-shadow:0 3px 10px #0005;cursor:pointer;
+.quick-action-toggle::before{
+ content:"";position:absolute;inset:3px;border:1px solid #ffffff70;
+ border-radius:50%;pointer-events:none;
 }
-.home-quick-actions.open .quick-action-toggle{transform:rotate(45deg)}
+.quick-action-toggle .brand-content{pointer-events:none}
+.quick-action-toggle .brand-star{font-size:9px;margin-bottom:1px}
+.quick-action-toggle .brand-top{font-size:19px}
+.quick-action-toggle .brand-name{font-size:4.8px;margin-top:3px}
+.quick-action-toggle .brand-accent{width:20px;margin-top:2px}
+.home-quick-actions.open .quick-action-toggle{transform:scale(1.04)}
 @media(max-width:380px){
  .home-quick-actions{right:10px;bottom:calc(76px + env(safe-area-inset-bottom))}
  .quick-action{width:50px;height:50px;border-radius:15px}
- .quick-action-toggle{width:44px;height:44px}
+ .quick-action-toggle{width:56px;height:56px;flex-basis:56px}
 }
 
 /* LIVE MESSAGE */
@@ -2499,8 +2507,14 @@ header::after{
    <span class="quick-icon">📝</span><span class="quick-label">PETITION</span>
   </a>
  </div>
- <button class="quick-action-close" id="quickActionClose" type="button" aria-label="Close quick actions">×</button>
- <button class="quick-action-toggle" id="quickActionToggle" type="button" aria-label="Open quick actions" aria-expanded="false">⌃</button>
+ <button class="quick-action-toggle" id="quickActionToggle" type="button" aria-label="Open GLO 365 quick actions" aria-expanded="false">
+  <span class="brand-content">
+   <span class="brand-star">✦</span>
+   <span class="brand-top">GLO</span>
+   <span class="brand-name">THAI.Gov Lott.</span>
+   <span class="brand-accent"></span>
+  </span>
+ </button>
 </div>
 
 <!-- LIVE FLOATING BUBBLE -->
@@ -3910,16 +3924,11 @@ document.getElementById("liveFullscreenButton").addEventListener(
 (function(){
  const wrap=document.getElementById("homeQuickActions");
  const toggle=document.getElementById("quickActionToggle");
- const close=document.getElementById("quickActionClose");
  const live=document.getElementById("quickLiveButton");
- if(!wrap||!toggle||!close||!live)return;
+ if(!wrap||!toggle||!live)return;
  toggle.addEventListener("click",()=>{
   const opened=wrap.classList.toggle("open");
   toggle.setAttribute("aria-expanded",String(opened));
- });
- close.addEventListener("click",()=>{
-  wrap.classList.remove("open");
-  toggle.setAttribute("aria-expanded","false");
  });
  live.addEventListener("click",()=>{
   wrap.classList.remove("open");
