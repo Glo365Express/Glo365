@@ -1,6 +1,7 @@
 
 import { authenticate } from "../middleware/auth.js";
 import { requireAdminPermission } from "../middleware/permissions.js";
+import { createUserNotification } from "./notifications.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -43,6 +44,52 @@ const isCardMethod = value =>
 const validCurrency = value =>
   ["THB", "BDT", "INR", "SAR", "USD", "USDT", "AED", "PKR", "MYR", "GBP", "EUR"]
     .includes(String(value || "").toUpperCase());
+
+/*
+=====================================================
+  SAFE USER NOTIFICATION
+=====================================================
+  Notification failure must never interrupt
+  deposit approval or rejection.
+=====================================================
+*/
+
+async function notifyDepositUser(env, {
+  userId,
+  depositId,
+  status,
+  points = 0,
+  reason = ""
+}) {
+  try {
+    const approved = status === "approved";
+
+    const title = approved
+      ? "Deposit Approved"
+      : "Deposit Rejected";
+
+    const message = approved
+      ? `Your deposit request has been approved. ${Number(points).toLocaleString("en-US")} points have been credited to your wallet.`
+      : `Your deposit request was rejected. Reason: ${reason}`;
+
+    await createUserNotification(env, {
+      recipientUserId: userId,
+      title,
+      message,
+      type: "deposit",
+      data: {
+        deposit_id: String(depositId),
+        status,
+        credited_points: approved ? Number(points) : 0,
+        rejection_reason: approved ? "" : reason
+      },
+      eventKey: `deposit-${status}:${depositId}`
+    });
+
+  } catch (error) {
+    console.error("Deposit user notification error:", error);
+  }
+}
 
 async function handlePaymentMethods(request, env, url, auth) {
   const path = url.pathname.replace(/\/+$/, "");
@@ -351,6 +398,13 @@ async function handleDepositAdmin(request, env, url, auth) {
     const body = await readBody(request);
     const points = Number(body?.points);
 
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return json({
+        success: false,
+        message: "Invalid deposit ID."
+      }, 400);
+    }
+
     if (!validPoints(points)) {
       return json({
         success: false,
@@ -434,6 +488,14 @@ async function handleDepositAdmin(request, env, url, auth) {
       }, 409);
     }
 
+    // Notify the customer after successful approval.
+    await notifyDepositUser(env, {
+      userId: deposit.user_id,
+      depositId: id,
+      status: "approved",
+      points
+    });
+
     return json({
       success: true,
       message: "Deposit approved.",
@@ -449,11 +511,32 @@ async function handleDepositAdmin(request, env, url, auth) {
     const body = await readBody(request);
     const reason = String(body?.reason || "").trim().slice(0, 200);
 
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return json({
+        success: false,
+        message: "Invalid deposit ID."
+      }, 400);
+    }
+
     if (!reason) {
       return json({
         success: false,
         message: "Rejection reason is required."
       }, 400);
+    }
+
+    const deposit = await env.DB.prepare(`
+      SELECT id, user_id, status
+      FROM deposit_requests
+      WHERE id = ?
+      LIMIT 1
+    `).bind(id).first();
+
+    if (!deposit) {
+      return json({
+        success: false,
+        message: "Deposit not found."
+      }, 404);
     }
 
     const result = await env.DB.prepare(`
@@ -472,6 +555,14 @@ async function handleDepositAdmin(request, env, url, auth) {
         message: "Request not found or already reviewed."
       }, 409);
     }
+
+    // Notify the customer after successful rejection.
+    await notifyDepositUser(env, {
+      userId: deposit.user_id,
+      depositId: id,
+      status: "rejected",
+      reason
+    });
 
     return json({
       success: true,
