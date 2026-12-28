@@ -3,705 +3,566 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#302d2b">
-<title>GLO THAI.Gov Lott - My Account</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#292929">
+<title>My Account - GLO THAI.Gov Lott.</title>
 
 <style>
-:root{
- --blue:#087bd5;
- --bg:#edf5fc;
- --text:#293541;
- --muted:#737f8a;
- --border:#dce8f2;
-}
 *{box-sizing:border-box}
 body{
  margin:0;
- padding:0 0 78px;
- background:var(--bg);
- color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
+ background:#fff;
+ color:#111;
 }
 button{font:inherit}
-
-/* TOP HEADER */
-
-.account-header{
- height:105px;
+.page{
  width:100%;
- background:
-  radial-gradient(circle at 5% 10%,#51483f 0%,transparent 30%),
-  linear-gradient(110deg,#302d2b,#393431);
- display:grid;
- grid-template-columns:48px minmax(0,1fr) auto;
- align-items:center;
- gap:8px;
- padding:12px 15px;
- color:white;
+ max-width:900px;
+ margin:auto;
+ overflow:hidden;
 }
-.back-btn{
- width:43px;
- height:48px;
+
+/* HEADER */
+.header{
+ height:125px;
+ background:
+ radial-gradient(circle at 15% 25%,#403a34 0 17%,transparent 17.5%),
+ radial-gradient(circle at 95% 80%,#403a34 0 10%,transparent 10.5%),
+ linear-gradient(110deg,#292929,#303030);
  display:flex;
  align-items:center;
  justify-content:center;
- text-decoration:none;
+ position:relative;
+ color:#fff;
+}
+.back{
+ position:absolute;
+ left:25px;
+ top:25px;
  color:white;
- font-size:39px;
+ text-decoration:none;
+ font-size:65px;
+ line-height:1;
  font-weight:300;
 }
-.header-title{
- text-align:center;
- font-size:23px;
+.header h1{
+ margin:0;
+ font-size:clamp(29px,6vw,46px);
  font-weight:900;
- letter-spacing:.4px;
- white-space:nowrap;
-}
-.header-brand{
- padding:10px 12px;
- border-radius:8px 0 0 8px;
- background:linear-gradient(135deg,#ef5159,#c90c20);
- color:white;
- font-size:12px;
- font-weight:1000;
- text-align:center;
- white-space:nowrap;
- box-shadow:0 3px 8px #0003;
-}
-
-/* PAGE */
-
-.container{
- width:100%;
- max-width:650px;
- margin:auto;
- padding:13px;
 }
 
 /* ACCOUNT CARD */
-
-.profile-card{
+.account-card{
  position:relative;
+ margin:0;
+ padding:145px 30px 42px;
+ min-height:570px;
  overflow:hidden;
- padding:22px 17px 19px;
- border-radius:27px;
+ border-radius:35px 0 35px 35px;
  background:
-  radial-gradient(circle at 90% 18%,#ffffff 0%,transparent 34%),
-  linear-gradient(135deg,#f8fcff,#dceaf5 58%,#edf5fa);
- border:1px solid #d4e3ef;
- box-shadow:0 9px 25px #315b7b20,inset 0 1px 5px white;
-}
-.profile-card:before{
- content:"";
- position:absolute;
- width:230px;
- height:230px;
- right:-105px;
- top:70px;
- border-radius:50%;
- border:23px solid #ffffff35;
- pointer-events:none;
-}
-.profile-card:after{
- content:"";
- position:absolute;
- width:155px;
- height:155px;
- right:-55px;
- top:105px;
- border-radius:50%;
- border:2px solid #ffffff55;
- pointer-events:none;
+ radial-gradient(circle at 85% 35%,#ffffff80 0 1%,transparent 32%),
+ linear-gradient(120deg,#edf4ff,#dce8fa 60%,#d3e1f4);
 }
 
-/* PROFILE INFORMATION */
+/* WATERMARK */
+.watermark{
+ position:absolute;
+ right:-10px;
+ top:85px;
+ width:340px;
+ height:340px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ opacity:.14;
+ pointer-events:none;
+}
+.watermark svg{
+ width:100%;
+ height:100%;
+}
 
-.profile-main{
+/* RED BRAND RIBBON */
+.brand-ribbon{
+ position:absolute;
+ top:0;
+ right:0;
+ width:47%;
+ min-width:330px;
+ height:98px;
+ background:linear-gradient(180deg,#ff5b61,#d90014);
+ color:#fff;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:13px;
+ border-radius:0 0 0 65px;
+ box-shadow:0 5px 12px #7c17252a;
+ z-index:5;
+}
+.brand-check{
+ width:42px;
+ height:42px;
+ border:4px solid #fff;
+ border-radius:5px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:31px;
+ font-weight:900;
+ line-height:1;
+}
+.brand-text{
+ display:flex;
+ align-items:baseline;
+ gap:5px;
+ white-space:nowrap;
+}
+.brand-text b{
+ font-size:clamp(28px,5vw,43px);
+ font-weight:1000;
+}
+.brand-text span{
+ font-size:clamp(13px,2.4vw,21px);
+ font-weight:900;
+}
+.brand-arrow{
+ font-size:58px;
+ font-weight:300;
+ line-height:1;
+}
+
+/* PROFILE */
+.profile-row{
  position:relative;
  z-index:2;
  display:grid;
- grid-template-columns:112px minmax(0,1fr);
+ grid-template-columns: minmax(170px,34%) 1fr;
  align-items:center;
- gap:15px;
- min-height:205px;
+ gap:28px;
 }
-.avatar-wrap{
- position:relative;
- width:112px;
- height:112px;
- padding:6px;
+.avatar-frame{
+ width:min(100%,230px);
+ aspect-ratio:1;
  border-radius:50%;
+ padding:10px;
  background:#fff;
- border:3px solid #e8f4fc;
- box-shadow:0 4px 15px #315c7c25;
+ box-shadow:0 5px 15px #344e7020;
+ margin:auto;
 }
 .avatar{
  width:100%;
  height:100%;
- overflow:hidden;
  border-radius:50%;
- background:#dceeff;
+ overflow:hidden;
+ background:#dce7f3;
 }
 .avatar img{
  width:100%;
  height:100%;
  object-fit:cover;
 }
-.online-dot{
- position:absolute;
- right:0;
- bottom:4px;
- width:29px;
- height:29px;
- border-radius:50%;
- background:#08c85a;
- border:5px solid white;
-}
-.profile-details{
- min-width:0;
- position:relative;
- z-index:2;
-}
+.profile-info{min-width:0}
 .member-badge{
+ width:max-content;
+ min-width:220px;
+ margin:0 auto 27px;
+ padding:13px 25px;
+ border-radius:50px;
+ background:linear-gradient(135deg,#414141,#858585);
+ color:#fff;
+ box-shadow:0 3px 8px #0003;
  display:flex;
  align-items:center;
  justify-content:center;
- gap:8px;
- width:max-content;
- min-width:120px;
- margin:0 auto 12px;
- padding:9px 19px;
- border-radius:28px;
- color:white;
- font-size:16px;
- font-weight:1000;
- background:linear-gradient(135deg,#8997a5,#536273);
- box-shadow:0 4px 10px #34495e30;
+ gap:13px;
+ font-size:clamp(20px,3vw,30px);
+ font-weight:900;
 }
-.member-badge span{font-size:18px}
-.username-row{
+.member-star{font-size:35px}
+.username-line{
  display:flex;
  align-items:center;
- gap:7px;
+ gap:12px;
  min-width:0;
 }
-.profile-name{
- font-size:25px;
+.username{
+ font-size:clamp(27px,4vw,43px);
  font-weight:1000;
- color:#101820;
+ color:#050505;
  overflow-wrap:anywhere;
 }
-.copy-btn{
- flex-shrink:0;
+.icon-btn{
  border:0;
  background:transparent;
- color:#172536;
- font-size:24px;
+ color:#080808;
  padding:2px;
  cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-shrink:0;
 }
-.full-name{
- margin-top:11px;
- color:#687580;
- font-size:15px;
+.copy-icon{width:42px;height:48px}
+.nickname-line{
+ margin-top:32px;
+ display:flex;
+ align-items:center;
+ gap:9px;
+ color:#4a4e58;
+ font-size:clamp(18px,3.2vw,30px);
  font-weight:800;
+}
+.nickname-label{white-space:nowrap}
+.nickname-value{
  overflow-wrap:anywhere;
 }
-.join-date{
- margin-top:12px;
- color:#687887;
- font-size:13px;
+.edit-icon{
+ width:34px;
+ height:34px;
+ flex-shrink:0;
+ cursor:pointer;
+}
+.joined{
+ margin-top:34px;
+ color:#50545e;
+ font-size:clamp(18px,3.3vw,30px);
  font-weight:800;
- line-height:1.5;
-}
-.join-date strong{color:#34495b}
-.user-id{
- margin-top:7px;
- font-size:10px;
- color:#8a98a4;
- overflow-wrap:anywhere;
 }
 
-/* WALLET BALANCE AREA */
-
-.balance-area{
+/* BALANCE */
+.balance-row{
  position:relative;
- z-index:3;
- margin-top:12px;
- padding:13px 5px 5px;
+ z-index:2;
  display:flex;
  align-items:center;
  justify-content:space-between;
- gap:10px;
- border-top:1px solid #ffffffa8;
+ gap:15px;
+ margin-top:55px;
+ padding:0 25px;
 }
-.balance-info{min-width:0}
-.balance-label{
- font-size:12px;
- color:#687887;
- font-weight:900;
-}
-.balance-value{
- font-size:clamp(27px,7vw,39px);
+.balance{
+ font-size:clamp(42px,7vw,68px);
  font-weight:1000;
- color:#303943;
- margin-top:7px;
+ color:#050505;
+ letter-spacing:-2px;
  overflow-wrap:anywhere;
- letter-spacing:-1px;
 }
-.refresh-balance{
- flex-shrink:0;
- width:48px;
- height:48px;
+.refresh{
+ width:65px;
+ height:65px;
  border:0;
- border-radius:50%;
  background:transparent;
- color:#8b969e;
- font-size:36px;
+ color:#777;
  cursor:pointer;
+ flex-shrink:0;
 }
-.refresh-balance:disabled{opacity:.5}
-.refresh-balance.loading span{
- display:inline-block;
- animation:spin .8s linear infinite;
-}
+.refresh svg{width:100%;height:100%}
+.refresh.loading svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* DEPOSIT / WITHDRAW */
-
-.profile-buttons{
+/* ACTION BUTTONS */
+.actions{
  position:relative;
- z-index:3;
- display:flex;
- gap:12px;
- margin-top:17px;
+ z-index:2;
+ display:grid;
+ grid-template-columns:1fr 1.08fr;
+ gap:0;
+ margin-top:50px;
 }
-.action-btn{
- flex:1;
- min-width:0;
- min-height:64px;
- border-radius:35px;
+.action{
+ min-height:105px;
+ border-radius:65px;
+ border:5px solid #fff;
  display:flex;
  align-items:center;
  justify-content:center;
- gap:9px;
- text-decoration:none;
+ gap:15px;
  color:#fff;
- font-size:18px;
+ font-size:clamp(23px,4.5vw,43px);
  font-weight:1000;
- border:3px solid #ffffffc0;
- box-shadow:0 6px 14px #183b5b35;
- transition:transform .2s;
- text-shadow:0 1px 2px #0002;
-}
-.action-btn:active{transform:scale(.97)}
-.deposit-btn{
- background:linear-gradient(135deg,#00d99a,#008f70);
- border-color:#8af4d1;
-}
-.withdraw-btn{
- background:linear-gradient(135deg,#c41cff,#6815d7);
- border-color:#e5a0ff;
-}
-.action-icon{font-size:27px;font-weight:1000}
-
-/* MEMBER CENTER */
-
-.member-heading{
- display:flex;
- align-items:center;
- gap:10px;
- margin:27px 3px 15px;
-}
-.heading-line{
- width:6px;
- height:27px;
- background:#087bd5;
- border-radius:10px;
-}
-.member-heading h3{
- margin:0;
- color:#183653;
- font-size:21px;
- font-weight:900;
-}
-.member-panel{
- padding:17px 8px;
- background:#ffffffdf;
- border:1px solid #dceafb;
- border-radius:23px;
- box-shadow:0 4px 15px #175a9010;
-}
-.member-menu{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:22px 5px;
-}
-.member-item{
- min-width:0;
  text-decoration:none;
- color:#526477;
- display:flex;
- flex-direction:column;
- align-items:center;
- text-align:center;
- gap:7px;
- cursor:pointer;
+ text-shadow:0 1px 2px #0003;
+ box-shadow:0 7px 10px #253f682e;
 }
-.member-icon{
- width:68px;
- height:68px;
- border-radius:50%;
- display:flex;
- align-items:center;
- justify-content:center;
- background:linear-gradient(145deg,#fff9e9,#ffefc9);
- border:2px solid #f2dfae;
- font-size:32px;
- box-shadow:0 3px 8px #a77b2710;
+.deposit{
+ background:linear-gradient(135deg,#00d33b,#008b20);
 }
-.member-item strong{
- font-size:11px;
- line-height:1.35;
- font-weight:700;
- overflow-wrap:anywhere;
+.withdraw{
+ background:linear-gradient(135deg,#098bff,#0738c7);
 }
-
-/* BOTTOM NAVIGATION */
-
-.bottom-nav{
- position:fixed;
- bottom:0;
- left:0;
- right:0;
- height:70px;
- background:#fff;
- border-top:1px solid var(--border);
- display:grid;
- grid-template-columns:repeat(4,1fr);
- z-index:20;
- box-shadow:0 -3px 12px #164e7510;
+.action svg{
+ width:52px;
+ height:52px;
+ flex-shrink:0;
 }
-.nav-item{
- text-decoration:none;
- color:#8295a6;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- gap:4px;
- font-size:12px;
-}
-.nav-item span{font-size:24px}
-.nav-item.active{color:#0875c9;font-weight:900}
-.nav-profile-img{
- width:31px;
- height:31px;
- border-radius:50%;
- object-fit:cover;
- border:2px solid #cce5f8;
- background:#eaf5fd;
-}
-
-/* LOGOUT MODAL */
-
-.modal-overlay{
- position:fixed;
- inset:0;
- background:#071c36a8;
- backdrop-filter:blur(4px);
- z-index:100;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
- opacity:0;
- visibility:hidden;
- transition:.25s;
-}
-.modal-overlay.show{opacity:1;visibility:visible}
-.logout-modal{
- width:100%;
- max-width:340px;
- background:white;
- border-radius:21px;
- padding:24px 20px;
- text-align:center;
- box-shadow:0 18px 55px #0004;
-}
-.logout-icon{font-size:35px;margin-bottom:12px}
-.logout-modal h3{margin:0;color:#243c50;font-size:20px}
-.logout-modal p{
- margin:10px 0 21px;
- color:#8393a0;
- font-size:12px;
- line-height:1.7;
-}
-.logout-actions{display:flex;gap:10px}
-.modal-btn{
- flex:1;
- border:0;
- border-radius:25px;
- min-height:44px;
- font-size:13px;
- font-weight:900;
- cursor:pointer;
-}
-.cancel-btn{color:#587084;background:#edf3f8}
-.confirm-logout{color:white;background:linear-gradient(135deg,#ef6871,#d83c50)}
 
 /* TOAST */
-
 .toast{
  position:fixed;
+ bottom:25px;
  left:50%;
- bottom:85px;
  transform:translate(-50%,20px);
- background:#173d5d;
+ padding:13px 20px;
+ background:#222;
  color:white;
- padding:12px 18px;
- border-radius:12px;
- font-size:13px;
- font-weight:700;
+ border-radius:10px;
+ font-size:14px;
  opacity:0;
  visibility:hidden;
- transition:.25s;
- z-index:120;
- width:max-content;
+ transition:.2s;
+ z-index:30;
  max-width:90%;
  text-align:center;
 }
-.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast.show{
+ opacity:1;
+ visibility:visible;
+ transform:translate(-50%,0);
+}
+
+/* NICKNAME EDIT */
+.edit-modal{
+ position:fixed;
+ inset:0;
+ background:#0009;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ z-index:50;
+}
+.edit-modal.show{display:flex}
+.edit-box{
+ width:100%;
+ max-width:360px;
+ background:white;
+ padding:24px;
+ border-radius:18px;
+}
+.edit-box h3{margin:0 0 15px}
+.edit-box input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccd4df;
+ border-radius:9px;
+ font-size:16px;
+}
+.edit-buttons{
+ display:flex;
+ gap:10px;
+ margin-top:18px;
+}
+.edit-buttons button{
+ flex:1;
+ border:0;
+ border-radius:9px;
+ padding:12px;
+ font-weight:800;
+ cursor:pointer;
+}
+.cancel-edit{background:#e8edf3;color:#333}
+.save-edit{background:#087bd5;color:white}
 
 /* MOBILE */
-
-@media(max-width:420px){
- .account-header{
-  height:90px;
-  grid-template-columns:40px minmax(0,1fr) auto;
-  gap:5px;
-  padding:10px 9px;
+@media(max-width:560px){
+ .header{height:105px}
+ .back{left:15px;top:24px;font-size:52px}
+ .account-card{
+  padding:110px 12px 30px;
+  min-height:530px;
+  border-radius:27px 0 27px 27px;
  }
- .back-btn{font-size:34px;width:36px}
- .header-title{font-size:19px}
- .header-brand{font-size:10px;padding:9px 7px}
- .container{padding:10px}
- .profile-card{padding:15px 11px 14px;border-radius:25px}
- .profile-main{
-  grid-template-columns:91px minmax(0,1fr);
-  gap:11px;
-  min-height:185px;
+ .brand-ribbon{
+  height:73px;
+  min-width:0;
+  width:55%;
+  gap:6px;
+  border-radius:0 0 0 43px;
  }
- .avatar-wrap{width:91px;height:91px}
- .profile-name{font-size:21px}
- .member-badge{font-size:13px;padding:8px 14px;min-width:105px}
- .full-name{font-size:13px;margin-top:8px}
- .join-date{font-size:11px;margin-top:9px}
- .user-id{font-size:9px}
- .balance-area{margin-top:8px;padding-top:12px}
- .balance-label{font-size:10px}
- .balance-value{font-size:clamp(25px,7vw,32px)}
- .refresh-balance{font-size:32px;width:42px;height:42px}
- .action-btn{min-height:58px;font-size:15px;gap:5px}
- .action-icon{font-size:23px}
- .member-icon{width:57px;height:57px;font-size:27px}
- .member-item strong{font-size:9px}
- .member-menu{gap:19px 3px}
+ .brand-check{
+  width:29px;
+  height:29px;
+  border-width:3px;
+  font-size:22px;
+ }
+ .brand-text{gap:3px}
+ .brand-text b{font-size:clamp(19px,5vw,28px)}
+ .brand-text span{font-size:clamp(9px,2.3vw,13px)}
+ .brand-arrow{font-size:39px}
+ .profile-row{
+  grid-template-columns:36% 1fr;
+  gap:12px;
+ }
+ .avatar-frame{padding:7px}
+ .member-badge{
+  min-width:0;
+  padding:8px 14px;
+  margin-bottom:18px;
+  font-size:18px;
+  gap:7px;
+ }
+ .member-star{font-size:23px}
+ .username-line{gap:5px}
+ .username{font-size:clamp(20px,5.5vw,29px)}
+ .copy-icon{width:30px;height:35px}
+ .nickname-line{
+  margin-top:20px;
+  gap:4px;
+  font-size:clamp(13px,3.5vw,19px);
+ }
+ .edit-icon{width:25px;height:25px}
+ .joined{
+  margin-top:21px;
+  font-size:clamp(13px,3.5vw,19px);
+ }
+ .balance-row{
+  margin-top:45px;
+  padding:0 12px;
+ }
+ .balance{font-size:clamp(39px,10vw,53px)}
+ .refresh{width:48px;height:48px}
+ .actions{margin-top:42px}
+ .action{
+  min-height:75px;
+  border-width:4px;
+  gap:7px;
+  font-size:clamp(17px,4.8vw,25px);
+ }
+ .action svg{width:34px;height:34px}
+ .watermark{width:250px;height:250px;right:-50px;top:100px}
 }
-@media(max-width:340px){
- .header-title{font-size:17px}
- .header-brand{font-size:9px}
- .profile-main{grid-template-columns:75px minmax(0,1fr);gap:8px}
- .avatar-wrap{width:75px;height:75px}
- .profile-name{font-size:19px}
- .member-badge{font-size:11px}
- .action-btn{font-size:13px}
- .member-icon{width:49px;height:49px;font-size:23px}
- .member-item strong{font-size:8px}
+@media(max-width:360px){
+ .brand-ribbon{width:59%}
+ .profile-row{grid-template-columns:33% 1fr;gap:9px}
+ .member-badge{font-size:15px}
+ .username{font-size:20px}
+ .nickname-line{font-size:12px}
+ .joined{font-size:12px}
+ .action{font-size:16px;min-height:67px}
+ .action svg{width:28px;height:28px}
 }
 </style>
 </head>
 
 <body>
+<div class="page">
 
-<!-- MY ACCOUNT HEADER -->
-
-<header class="account-header">
- <a class="back-btn" href="home.html" aria-label="Back">‹</a>
- <div class="header-title">MY ACCOUNT</div>
- <div class="header-brand">GLO THAI.Gov Lott</div>
+<header class="header">
+ <a class="back" href="home.html">‹</a>
+ <h1>My Account</h1>
 </header>
 
-<main class="container">
+<main class="account-card">
 
-<section class="profile-card">
-
- <div class="profile-main">
-
-  <div class="avatar-wrap">
-   <div class="avatar" id="avatar">👤</div>
-   <span class="online-dot"></span>
-  </div>
-
-  <div class="profile-details">
-
-   <div class="member-badge">
-    <span>✦</span> MEMBER
-   </div>
-
-   <div class="username-row">
-    <div class="profile-name" id="profileName">Loading...</div>
-    <button class="copy-btn" type="button"
-     onclick="copyUsername()" aria-label="Copy username">▣</button>
-   </div>
-
-   <div class="full-name" id="fullName">--</div>
-
-   <div class="join-date">
-    Joined: <strong id="joinDate">--</strong>
-   </div>
-
-   <div class="user-id" id="userId">User ID: --</div>
-
-  </div>
+<!-- BRAND RIBBON -->
+<div class="brand-ribbon">
+ <div class="brand-check">✓</div>
+ <div class="brand-text">
+  <b>GLO</b>
+  <span>THAI.Gov Lott.</span>
  </div>
-
- <!-- WALLET BALANCE -->
-
- <div class="balance-area">
-  <div class="balance-info">
-   <div class="balance-label">WALLET BALANCE (THB)</div>
-   <div class="balance-value" id="walletBalance">฿ 0.00</div>
-  </div>
-
-  <button class="refresh-balance" id="refreshBalanceBtn"
-   type="button" onclick="refreshBalance()" aria-label="Refresh balance">
-   <span>↻</span>
-  </button>
- </div>
-
- <!-- DEPOSIT / WITHDRAW -->
-
- <div class="profile-buttons">
-  <a class="action-btn deposit-btn" href="deposit.html">
-   <span class="action-icon">✚</span> Deposit
-  </a>
-
-  <a class="action-btn withdraw-btn" href="withdraw.html">
-   <span class="action-icon">⇧</span> Withdraw
-  </a>
- </div>
-
-</section>
-
-<!-- MEMBER CENTER -->
-
-<div class="member-heading">
- <span class="heading-line"></span>
- <h3>MEMBER CENTER</h3>
+ <div class="brand-arrow">›</div>
 </div>
 
-<section class="member-panel">
- <div class="member-menu">
+<!-- WATERMARK -->
+<div class="watermark">
+ <svg viewBox="0 0 300 300" fill="none">
+  <path d="M150 5 L184 91 L276 91 L202 148 L230 244 L150 188 L70 244 L98 148 L24 91 L116 91 Z"
+   fill="#ffffff" stroke="#8da6c4" stroke-width="12"/>
+  <circle cx="150" cy="150" r="85" stroke="#8da6c4" stroke-width="14"/>
+  <circle cx="150" cy="150" r="65" stroke="#ffffff" stroke-width="12"/>
+  <path d="M110 145 L150 180 L192 125" stroke="#ffffff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+ </svg>
+</div>
 
-  <a class="member-item" href="rewards.html">
-   <span class="member-icon">🏆</span>
-   <strong>My Rewards</strong>
-  </a>
+<!-- PROFILE -->
+<section class="profile-row">
 
-  <a class="member-item" href="history.html">
-   <span class="member-icon">📊</span>
-   <strong>Bet History</strong>
-  </a>
+ <div class="avatar-frame">
+  <div class="avatar" id="avatar">👤</div>
+ </div>
 
-  <a class="member-item" href="profit-loss.html">
-   <span class="member-icon">💰</span>
-   <strong>Profit & Loss</strong>
-  </a>
+ <div class="profile-info">
 
-  <a class="member-item" href="deposit-history.html">
-   <span class="member-icon">📥</span>
-   <strong>Deposit Records</strong>
-  </a>
+  <div class="member-badge">
+   <span class="member-star">✦</span>
+   <span>Member</span>
+  </div>
 
-  <a class="member-item" href="withdraw-records.html">
-   <span class="member-icon">📤</span>
-   <strong>Withdrawal Records</strong>
-  </a>
+  <div class="username-line">
+   <div class="username" id="profileName">Loading...</div>
 
-  <a class="member-item" href="transaction-history.html">
-   <span class="member-icon">🧾</span>
-   <strong>Transaction History</strong>
-  </a>
+   <button class="icon-btn" onclick="copyUsername()" aria-label="Copy username">
+    <svg class="copy-icon" viewBox="0 0 48 48" fill="none">
+     <rect x="15" y="5" width="27" height="34" rx="4" stroke="currentColor" stroke-width="4"/>
+     <path d="M8 13V40Q8 44 12 44H35" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+   </button>
+  </div>
 
-  <a class="member-item" href="my-account.html">
-   <span class="member-icon">👤</span>
-   <strong>My Account</strong>
-  </a>
+  <div class="nickname-line">
+   <span class="nickname-label">Nickname:</span>
+   <span class="nickname-value" id="nickname">--</span>
 
-  <a class="member-item" href="security-center.html">
-   <span class="member-icon">🛡️</span>
-   <strong>Security Center</strong>
-  </a>
+   <button class="icon-btn" onclick="openNicknameEditor()" aria-label="Edit nickname">
+    <svg class="edit-icon" viewBox="0 0 40 40" fill="currentColor">
+     <path d="M28.8 3.5a4 4 0 0 1 5.7 0l2 2a4 4 0 0 1 0 5.7L13 34.7 3 37l2.3-10z"/>
+    </svg>
+   </button>
+  </div>
 
-  <a class="member-item" href="mailto:support@glo365.com">
-   <span class="member-icon">✉️</span>
-   <strong>Email</strong>
-  </a>
-
-  <a class="member-item" href="feedback.html">
-   <span class="member-icon">💬</span>
-   <strong>Feedback</strong>
-  </a>
-
-  <a class="member-item"
-   href="https://github.com/Glo365Express/Glo365/releases/latest/download/GLO-365.apk">
-   <span class="member-icon">📱</span>
-   <strong>Download App</strong>
-  </a>
-
-  <a class="member-item" href="support.html">
-   <span class="member-icon">🎧</span>
-   <strong>Customer Service</strong>
-  </a>
-
-  <a class="member-item" href="help.html">
-   <span class="member-icon">❔</span>
-   <strong>Help Center</strong>
-  </a>
-
-  <div class="member-item" onclick="logout()">
-   <span class="member-icon">🚪</span>
-   <strong>Logout</strong>
+  <div class="joined">
+   Joined: <span id="joinDate">--</span>
   </div>
 
  </div>
 </section>
-</main>
 
-<!-- BOTTOM NAVIGATION -->
+<!-- BALANCE -->
+<div class="balance-row">
+ <div class="balance" id="walletBalance">฿ 0.00</div>
 
-<nav class="bottom-nav">
- <a class="nav-item" href="home.html"><span>🏠</span>Home</a>
- <a class="nav-item" href="mybets.html"><span>🎯</span>My Bets</a>
- <a class="nav-item" href="results.html"><span>🏆</span>Results</a>
- <a class="nav-item active" href="profile.html">
-  <img class="nav-profile-img" id="navProfileAvatar" alt="Profile">
-  Profile
+ <button class="refresh" id="refreshBtn" onclick="refreshBalance()" aria-label="Refresh balance">
+  <svg viewBox="0 0 64 64" fill="none">
+   <path d="M51 25A21 21 0 1 0 53 39" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+   <path d="M39 11L54 25L58 7" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+ </button>
+</div>
+
+<!-- DEPOSIT AND WITHDRAW -->
+<div class="actions">
+
+ <a class="action deposit" href="deposit.html">
+  <svg viewBox="0 0 56 56" fill="none">
+   <path d="M28 5V34M17 23L28 35L39 23" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M8 34V45Q8 50 13 50H43Q48 50 48 45V34" stroke="white" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <span>Deposit</span>
  </a>
-</nav>
 
-<!-- LOGOUT MODAL -->
+ <a class="action withdraw" href="withdraw.html">
+  <svg viewBox="0 0 56 56" fill="none">
+   <path d="M28 35V6M17 17L28 5L39 17" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M8 34V45Q8 50 13 50H43Q48 50 48 45V34" stroke="white" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <span>Withdraw</span>
+ </a>
 
-<div class="modal-overlay" id="logoutModal">
- <div class="logout-modal">
-  <div class="logout-icon">🚪</div>
-  <h3>Logout Account?</h3>
-  <p>Are you sure you want to logout from your GLO 365 account? You will need to login again to access your account.</p>
-  <div class="logout-actions">
-   <button class="modal-btn cancel-btn" type="button" onclick="closeLogoutModal()">Cancel</button>
-   <button class="modal-btn confirm-logout" id="confirmLogoutBtn" type="button" onclick="confirmLogout()">Logout</button>
+</div>
+</main>
+</div>
+
+<!-- EDIT NICKNAME MODAL -->
+<div class="edit-modal" id="nicknameModal">
+ <div class="edit-box">
+  <h3>Edit Nickname</h3>
+  <input id="nicknameInput" maxlength="100" placeholder="Enter your nickname">
+  <div class="edit-buttons">
+   <button class="cancel-edit" onclick="closeNicknameEditor()">Cancel</button>
+   <button class="save-edit" id="saveNicknameBtn" onclick="saveNickname()">Save</button>
   </div>
  </div>
 </div>
@@ -718,8 +579,7 @@ const TOKEN_KEY="glo365_token";
 let token=sessionStorage.getItem(TOKEN_KEY)||"";
 let currentUser=null;
 let currentProfile={};
-let isLoggingOut=false;
-let isRefreshingBalance=false;
+let refreshing=false;
 
 const DEFAULT_AVATAR=
  "data:image/svg+xml;charset=UTF-8,"+
@@ -733,22 +593,19 @@ const DEFAULT_AVATAR=
  <circle cx="71" cy="55" r="3" fill="#25364a"/>
  </svg>`);
 
-function toast(message){
+function showToast(message){
  const el=document.getElementById("toast");
  el.textContent=message;
  el.classList.add("show");
- clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>el.classList.remove("show"),2800);
+ clearTimeout(showToast.timer);
+ showToast.timer=setTimeout(()=>el.classList.remove("show"),2500);
 }
 
 async function api(path,options={}){
  const headers={...(options.headers||{})};
 
  if(token)headers.Authorization="Bearer "+token;
-
- if(options.body&&!headers["Content-Type"]){
-  headers["Content-Type"]="application/json";
- }
+ if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
 
  const response=await fetch(API_BASE+path,{
   ...options,
@@ -758,55 +615,38 @@ async function api(path,options={}){
  });
 
  let data={};
-
  try{data=await response.json()}
  catch{throw new Error("Invalid server response.")}
 
  if(response.status===401){
-  throw new Error("Session expired. Please login again.");
+  sessionStorage.removeItem(TOKEN_KEY);
+  location.replace("login.html");
+  throw new Error("Session expired.");
  }
 
  if(!response.ok||data.success===false){
-  throw new Error(
-   data.message||data.error||"Request failed ("+response.status+")"
-  );
+  throw new Error(data.message||"Request failed.");
  }
 
  return data;
 }
 
 function setAvatar(source){
- const imageSource=source||DEFAULT_AVATAR;
  const main=document.getElementById("avatar");
-
- main.replaceChildren();
-
  const img=document.createElement("img");
  img.alt="Profile picture";
- img.src=imageSource;
-
+ img.src=source||DEFAULT_AVATAR;
  img.onerror=()=>{
   img.onerror=null;
   img.src=DEFAULT_AVATAR;
  };
-
- main.appendChild(img);
-
- const nav=document.getElementById("navProfileAvatar");
- nav.src=imageSource;
-
- nav.onerror=()=>{
-  nav.onerror=null;
-  nav.src=DEFAULT_AVATAR;
- };
+ main.replaceChildren(img);
 }
 
-function formatJoinDate(value){
+function formatDate(value){
  if(!value)return "--";
-
  const date=new Date(value);
  if(!Number.isFinite(date.getTime()))return "--";
-
  return new Intl.DateTimeFormat("en-CA",{
   year:"numeric",
   month:"2-digit",
@@ -818,27 +658,16 @@ function formatJoinDate(value){
 function renderProfile(){
  if(!currentUser)return;
 
- const username=currentUser.username||"GLO 365 Member";
- const fullName=currentProfile.full_name||currentUser.full_name||"";
+ document.getElementById("profileName").textContent=
+  currentUser.username||"Member";
 
- document.getElementById("profileName").textContent=username;
-
- document.getElementById("fullName").textContent=
-  fullName||"GLO 365 Member";
-
- document.getElementById("userId").textContent=
-  "User ID: "+(currentUser.id||"--");
-
- const joined=currentProfile.created_at||currentUser.created_at;
+ document.getElementById("nickname").textContent=
+  currentProfile.full_name||currentUser.full_name||"";
 
  document.getElementById("joinDate").textContent=
-  formatJoinDate(joined);
+  formatDate(currentProfile.created_at||currentUser.created_at);
 
- setAvatar(
-  currentProfile.avatar||
-  currentUser.avatar||
-  DEFAULT_AVATAR
- );
+ setAvatar(currentProfile.avatar||currentUser.avatar||DEFAULT_AVATAR);
 }
 
 async function loadProfile(){
@@ -852,9 +681,7 @@ async function loadBalance(){
  const wallet=data.wallet||data;
  const balance=Number(wallet.balance??0);
 
- if(!Number.isFinite(balance)){
-  throw new Error("Invalid wallet balance received.");
- }
+ if(!Number.isFinite(balance))throw new Error("Invalid balance.");
 
  document.getElementById("walletBalance").textContent=
   "฿ "+balance.toLocaleString("en-US",{
@@ -864,106 +691,96 @@ async function loadBalance(){
 }
 
 window.copyUsername=async function(){
- const value=currentUser?.username||"";
-
- if(!value){
-  toast("Username is not available.");
-  return;
- }
+ const username=currentUser?.username||"";
+ if(!username)return showToast("Username not available.");
 
  try{
-  await navigator.clipboard.writeText(value);
-  toast("Username copied.");
+  await navigator.clipboard.writeText(username);
+  showToast("Username copied.");
  }catch{
-  toast("Unable to copy username.");
+  showToast("Unable to copy username.");
  }
 };
 
 window.refreshBalance=async function(){
- if(isRefreshingBalance)return;
+ if(refreshing)return;
+ refreshing=true;
 
- const btn=document.getElementById("refreshBalanceBtn");
-
- isRefreshingBalance=true;
- btn.disabled=true;
+ const btn=document.getElementById("refreshBtn");
  btn.classList.add("loading");
+ btn.disabled=true;
 
  try{
   await loadBalance();
-  toast("Wallet balance updated successfully.");
+  showToast("Balance updated.");
  }catch(error){
-  toast(error.message||"Unable to refresh balance.");
-
-  if(/session|login|token|401/i.test(error.message)){
-   sessionStorage.removeItem(TOKEN_KEY);
-   setTimeout(()=>location.replace("login.html"),1000);
-  }
+  showToast(error.message);
  }finally{
-  isRefreshingBalance=false;
-  btn.disabled=false;
+  refreshing=false;
   btn.classList.remove("loading");
+  btn.disabled=false;
  }
 };
 
-window.logout=function(){
- if(isLoggingOut)return;
- document.getElementById("logoutModal").classList.add("show");
+window.openNicknameEditor=function(){
+ document.getElementById("nicknameInput").value=
+  currentProfile.full_name||currentUser?.full_name||"";
+ document.getElementById("nicknameModal").classList.add("show");
 };
 
-window.closeLogoutModal=function(){
- if(isLoggingOut)return;
- document.getElementById("logoutModal").classList.remove("show");
+window.closeNicknameEditor=function(){
+ document.getElementById("nicknameModal").classList.remove("show");
 };
 
-window.confirmLogout=async function(){
- if(isLoggingOut)return;
+window.saveNickname=async function(){
+ const input=document.getElementById("nicknameInput");
+ const button=document.getElementById("saveNicknameBtn");
+ const name=input.value.trim();
 
- isLoggingOut=true;
+ if(!name)return showToast("Please enter a nickname.");
+ if(name.length>100)return showToast("Nickname is too long.");
 
- const btn=document.getElementById("confirmLogoutBtn");
- btn.disabled=true;
- btn.textContent="Logging out...";
+ button.disabled=true;
+ button.textContent="Saving...";
 
  try{
-  await api("/auth/logout",{method:"POST"});
+  const data=await api("/profile",{
+   method:"PUT",
+   body:JSON.stringify({
+    full_name:name,
+    avatar:currentProfile.avatar||"",
+    bio:currentProfile.bio||""
+   })
+  });
+
+  currentProfile=data.profile||{
+   ...currentProfile,
+   full_name:name
+  };
+
+  document.getElementById("nickname").textContent=name;
+  closeNicknameEditor();
+  showToast("Nickname updated successfully.");
  }catch(error){
-  console.warn("Logout request failed:",error);
+  showToast(error.message||"Unable to update nickname.");
  }finally{
-  sessionStorage.removeItem(TOKEN_KEY);
-  sessionStorage.removeItem("glo365_user");
-  sessionStorage.removeItem("glo365_session");
-  sessionStorage.removeItem("glo365_pending_deposit");
-  location.replace("login.html");
+  button.disabled=false;
+  button.textContent="Save";
  }
 };
 
-document.getElementById("logoutModal").addEventListener("click",function(event){
- if(event.target===this)closeLogoutModal();
-});
-
-document.addEventListener("keydown",function(event){
- if(event.key==="Escape")closeLogoutModal();
-});
-
 async function initialize(){
- setAvatar(DEFAULT_AVATAR);
-
  if(!token){
   location.replace("login.html");
   return;
  }
 
  try{
-  const authData=await api("/auth/me");
-
-  currentUser=
-   authData.user||
-   authData.profile||
-   authData.account||
-   authData;
+  const auth=await api("/auth/me");
+  currentUser=auth.user||auth.profile||auth.account||auth;
 
   if(!currentUser||!currentUser.id){
-   throw new Error("Account information could not be loaded.");
+   throw new Error("Account information not found.");
   }
 
   await Promise.all([
@@ -972,27 +789,10 @@ async function initialize(){
   ]);
 
  }catch(error){
-  console.error("Profile initialization error:",error);
-
-  if(/401|403|unauthorized|token|authentication|session/i.test(error.message)){
-   sessionStorage.removeItem(TOKEN_KEY);
-   location.replace("login.html");
-   return;
-  }
-
-  document.getElementById("profileName").textContent="Unable to load";
-  document.getElementById("fullName").textContent=error.message;
-
-  toast(error.message||"Could not load your profile.");
+  console.error(error);
+  showToast(error.message||"Unable to load account.");
  }
 }
-
-window.addEventListener("pageshow",()=>{
- if(currentUser&&!isLoggingOut){
-  loadProfile().catch(console.error);
-  loadBalance().catch(console.error);
- }
-});
 
 initialize();
 })();
