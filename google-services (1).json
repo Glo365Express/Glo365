@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "364942183179",
+    "project_id": "glo365-64fc4",
+    "storage_bucket": "glo365-64fc4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:364942183179:android:6a8d5da6d8a5bf74c5f00e",
+        "android_client_info": {
+          "package_name": "com.glo365.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4flROKzWYCK1UJfRAEMAnlNpK439N-ik"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
