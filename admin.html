@@ -22,7 +22,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#edf4fb;color:var(--text)}
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .app{max-width:560px;margin:auto;min-height:100vh;padding-bottom:25px}
 header{
@@ -95,6 +95,7 @@ header:before{
 .menu a.support-card{background:linear-gradient(140deg,#e9fff5,#d1f7e5);border-color:#b4ebcf}
 .menu a.support-card .emoji{background:#d4f6e4}
 .menu a.support-card strong{color:#087a43}
+
 button{border:0;border-radius:11px;padding:11px;font-weight:bold}
 button:disabled{opacity:.55;cursor:not-allowed}
 .primary{background:linear-gradient(120deg,#087acb,#20a9ec);color:white;width:100%;box-shadow:0 5px 12px #087acb25}
@@ -104,6 +105,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .system-status i{width:7px;height:7px;border-radius:50%;background:#20b56b}
 .system-note{font-size:10px;line-height:1.7;color:#8296a8;overflow-wrap:anywhere}
 footer{text-align:center;color:#8ca0b2;font-size:10px;padding:17px}
+
+/* NOTIFICATION CENTER */
+.notification-section{display:none;background:linear-gradient(145deg,#fff,#f1f8ff)}
+.notification-badge{background:#e4f4ff;color:#087acb;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:bold}
+.notification-description{font-size:10px;color:#8296a8;line-height:1.6;margin-bottom:12px}
+.notification-label{display:block;font-size:10px;font-weight:bold;color:#315675;margin:12px 0 6px}
+.notification-input,.notification-select,.notification-textarea{
+  display:block;width:100%;border:1px solid #d6e6f2;background:#fbfdff;
+  border-radius:11px;padding:12px;color:#173653;outline:none;font-size:12px;
+}
+.notification-input:focus,.notification-select:focus,.notification-textarea:focus{border-color:#168bd4;box-shadow:0 0 0 3px #168bd415}
+.notification-textarea{min-height:105px;resize:vertical;line-height:1.5}
+.notification-result{display:none;margin-top:12px;padding:12px;border-radius:12px;font-size:11px;line-height:1.7}
+.notification-result.show{display:block}
+.notification-result.success{background:#e8f8ed;color:#147a36}
+.notification-result.error{background:#fff0f0;color:#a22}
+.notification-warning{font-size:10px;color:#9b6812;background:#fff8e7;border:1px solid #f5e5b9;padding:10px;border-radius:10px;margin-top:12px;line-height:1.6}
+
 @media(max-width:350px){
   .grid,.menu{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
   .grid{padding:0 7px}
@@ -214,6 +233,62 @@ footer{text-align:center;color:#8ca0b2;font-size:10px;padding:17px}
     <a href="admin-winners.html"><span class="emoji">🏆</span><strong>Winners & Rewards</strong></a>
     <a href="admin-withdrawals.html"><span class="emoji">💳</span><strong>Withdrawals</strong></a>
   </div>
+</div>
+
+<!-- SUPER ADMIN NOTIFICATION CENTER -->
+<div class="section notification-section" id="notificationSection">
+  <div class="section-title">
+    <h3>🔔 Notification Center</h3>
+    <span class="notification-badge">SUPER ADMIN</span>
+  </div>
+
+  <p class="notification-description">
+    Send an announcement notification to all active GLO 365 users.
+    This action cannot be undone.
+  </p>
+
+  <form id="notificationForm">
+    <label class="notification-label" for="notificationTitle">Notification Title</label>
+    <input
+      class="notification-input"
+      id="notificationTitle"
+      type="text"
+      maxlength="150"
+      placeholder="Example: Important Announcement"
+      required
+    >
+
+    <label class="notification-label" for="notificationType">Notification Type</label>
+    <select class="notification-select" id="notificationType" required>
+      <option value="announcement">Announcement</option>
+      <option value="general">General</option>
+      <option value="deposit">Deposit</option>
+      <option value="withdrawal">Withdrawal</option>
+      <option value="result">Result</option>
+      <option value="win">Win</option>
+      <option value="account">Account</option>
+    </select>
+
+    <label class="notification-label" for="notificationMessage">Message</label>
+    <textarea
+      class="notification-textarea"
+      id="notificationMessage"
+      maxlength="2000"
+      placeholder="Write your notification message..."
+      required
+    ></textarea>
+
+    <div class="notification-warning">
+      ⚠️ This will create an in-app notification for every active user.
+      Push delivery also requires a registered device and a working push sender.
+    </div>
+
+    <button class="primary" id="sendNotificationButton" type="submit" style="margin-top:13px">
+      🔔 Send Notification to All Users
+    </button>
+  </form>
+
+  <div id="notificationResult" class="notification-result"></div>
 </div>
 
 <div class="section system-card">
@@ -388,6 +463,14 @@ async function requireAdmin(){
     document.getElementById("adminName").textContent =
       "Welcome, " + (user.username || "Admin");
 
+    // Show notification form only for the primary Super Admin.
+    const isPrimaryAdmin =
+      String(user.username || "").trim().toLowerCase() === "adminglo365";
+
+    if(isPrimaryAdmin){
+      document.getElementById("notificationSection").style.display = "block";
+    }
+
     return true;
 
   } catch(error) {
@@ -407,45 +490,15 @@ async function loadDashboard(){
 
   try {
     const data = await api("/admin/dashboard");
-
-    // Current backend response format:
-    // { success: true, dashboard: {...} }
     const stats = data.dashboard || data.stats || {};
 
-    setText(
-      "totalUsers",
-      stats.totalUsers ?? stats.total_users
-    );
-
-    setText(
-      "totalAffiliates",
-      stats.totalAffiliates ?? stats.total_affiliates
-    );
-
-    setText(
-      "totalBets",
-      stats.totalDemoBets ?? stats.total_demo_bets
-    );
-
-    setText(
-      "totalWithdrawals",
-      stats.pendingWithdrawals ?? stats.total_withdrawals
-    );
-
-    setText(
-      "totalDeposits",
-      stats.pendingDeposits ?? stats.total_deposits
-    );
-
-    setText(
-      "totalRewards",
-      stats.totalRewards ?? stats.total_rewards
-    );
-
-    setText(
-      "totalRewardPoints",
-      stats.totalDemoPoints ?? stats.total_reward_points
-    );
+    setText("totalUsers", stats.totalUsers ?? stats.total_users);
+    setText("totalAffiliates", stats.totalAffiliates ?? stats.total_affiliates);
+    setText("totalBets", stats.totalDemoBets ?? stats.total_demo_bets);
+    setText("totalWithdrawals", stats.pendingWithdrawals ?? stats.total_withdrawals);
+    setText("totalDeposits", stats.pendingDeposits ?? stats.total_deposits);
+    setText("totalRewards", stats.totalRewards ?? stats.total_rewards);
+    setText("totalRewardPoints", stats.totalDemoPoints ?? stats.total_reward_points);
 
     systemInfo.textContent =
       "Connected to Cloudflare D1. Dashboard response received successfully.";
@@ -469,6 +522,87 @@ async function loadDashboard(){
     showNotice("Dashboard error: " + error.message);
     return false;
   }
+}
+
+/* SEND SUPER ADMIN BROADCAST */
+
+async function sendNotification(event){
+  event.preventDefault();
+
+  if(!isAuthorized || !currentAdmin) return;
+
+  const isPrimaryAdmin =
+    String(currentAdmin.username || "").trim().toLowerCase() === "adminglo365";
+
+  if(!isPrimaryAdmin){
+    showNotificationResult(
+      "Only the primary Super Admin can send broadcast notifications.",
+      false
+    );
+    return;
+  }
+
+  const title = document.getElementById("notificationTitle").value.trim();
+  const message = document.getElementById("notificationMessage").value.trim();
+  const type = document.getElementById("notificationType").value;
+
+  if(!title || !message){
+    showNotificationResult("Please enter both title and message.", false);
+    return;
+  }
+
+  const button = document.getElementById("sendNotificationButton");
+
+  if(!confirm(
+    "Send this notification to ALL active users?\n\n" +
+    "Title: " + title + "\n\n" +
+    "This action cannot be undone."
+  )){
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "⏳ Sending notifications...";
+
+  try {
+    const data = await api("/admin/notifications/broadcast", {
+      method: "POST",
+      body: {
+        title,
+        message,
+        type
+      }
+    });
+
+    const recipientCount = Number(data.recipient_count || 0);
+    const failedCount = Number(data.failed_count || 0);
+    const skippedCount = Number(data.skipped_count || 0);
+
+    showNotificationResult(
+      "Broadcast processing completed.\n" +
+      "Created: " + recipientCount.toLocaleString() + "\n" +
+      "Failed: " + failedCount.toLocaleString() + "\n" +
+      "Skipped: " + skippedCount.toLocaleString(),
+      true
+    );
+
+    document.getElementById("notificationForm").reset();
+
+  } catch(error) {
+    showNotificationResult(error.message, false);
+  } finally {
+    button.disabled = false;
+    button.textContent = "🔔 Send Notification to All Users";
+  }
+}
+
+function showNotificationResult(message, success){
+  const box = document.getElementById("notificationResult");
+
+  box.textContent = message;
+  box.className =
+    "notification-result show " +
+    (success ? "success" : "error");
 }
 
 /* NOT-YET-CONNECTED FEATURES */
@@ -523,6 +657,9 @@ async function logout(){
 }
 
 /* INITIALIZE */
+
+document.getElementById("notificationForm")
+  .addEventListener("submit", sendNotification);
 
 (async function init(){
   const allowed = await requireAdmin();
