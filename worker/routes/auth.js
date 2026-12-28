@@ -1,3 +1,4 @@
+
 /**
  * GLO 365
  * Authentication Routes
@@ -718,6 +719,120 @@ async function currentUser(request, env) {
 }
 
 /* ==========================================
+   CHANGE PASSWORD
+   POST /api/auth/change-password
+========================================== */
+
+async function changePassword(request, env) {
+  const auth = await authenticate(
+    request,
+    env
+  );
+
+  if (!auth) {
+    return error(
+      "Authentication required.",
+      401
+    );
+  }
+
+  const body = await readJson(request);
+
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
+    return error("Invalid request body.");
+  }
+
+  const currentPassword = body.current_password;
+  const newPassword = body.new_password;
+
+  if (
+    typeof currentPassword !== "string" ||
+    !currentPassword ||
+    typeof newPassword !== "string" ||
+    !newPassword
+  ) {
+    return error(
+      "Current password and new password are required."
+    );
+  }
+
+  if (!validPassword(newPassword, 6, 16)) {
+    return error(
+      "New password must be 6-16 characters."
+    );
+  }
+
+  const user = await env.DB.prepare(`
+    SELECT id, password_hash
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+  `).bind(String(auth.user.id)).first();
+
+  if (!user) {
+    return error("User not found.", 404);
+  }
+
+  if (
+    typeof user.password_hash !== "string" ||
+    !/^\$2[aby]\$/.test(user.password_hash)
+  ) {
+    return error(
+      "Password verification is unavailable for this account.",
+      500
+    );
+  }
+
+  const passwordMatches = await bcrypt.compare(
+    currentPassword,
+    user.password_hash
+  );
+
+  if (!passwordMatches) {
+    return error(
+      "Current password is incorrect.",
+      401
+    );
+  }
+
+  if (currentPassword === newPassword) {
+    return error(
+      "New password must be different from the current password."
+    );
+  }
+
+  const newPasswordHash = await bcrypt.hash(
+    newPassword,
+    12
+  );
+
+  const result = await env.DB.prepare(`
+    UPDATE users
+    SET password_hash = ?
+    WHERE id = ?
+  `).bind(
+    newPasswordHash,
+    String(auth.user.id)
+  ).run();
+
+  if (!result.success || result.meta?.changes === 0) {
+    return error(
+      "Password could not be updated.",
+      500
+    );
+  }
+
+  return json({
+    success: true,
+    message: "Password updated successfully."
+  });
+}
+
+/* ==========================================
    LOGOUT
    POST /api/auth/logout
 ========================================== */
@@ -792,6 +907,13 @@ export async function handleAuthRoutes(
     method === "GET"
   ) {
     return currentUser(request, env);
+  }
+
+  if (
+    path === "/api/auth/change-password" &&
+    method === "POST"
+  ) {
+    return changePassword(request, env);
   }
 
   if (
