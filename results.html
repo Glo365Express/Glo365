@@ -10,57 +10,372 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
- --blue:#0755a5;--blue2:#0876c9;--cream:#fff3dc;
- --bg:#fffaf0;--border:#d9cba9;--text:#173c61;--muted:#71869a;
+ --blue:#0755a5;
+ --blue2:#0876c9;
+ --cream:#fff3dc;
+ --bg:#fffaf0;
+ --border:#d9cba9;
+ --text:#173c61;
+ --muted:#71869a;
 }
-body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
-.app{width:100%;max-width:520px;min-height:100vh;margin:auto;background:#fffaf0;padding-bottom:25px}
-header{background:linear-gradient(120deg,#063c83,#0879d2);color:white;padding:15px}
-.header-row{display:flex;align-items:center;gap:12px}
-.back{width:37px;height:37px;border:1px solid #ffffff40;border-radius:50%;background:#ffffff18;color:white;font-size:25px;cursor:pointer}
-.header-title{flex:1}
-.header-title h1{font-size:18px;font-weight:900}
-.header-title p{font-size:11px;color:#d6eaff;margin-top:4px}
-.flag{font-size:27px}
-.hero{margin:13px;padding:14px 10px;text-align:center;background:linear-gradient(135deg,#fff0d3,#fff9e9);border:1px solid #e8d6ad;border-radius:12px}
-.hero h2{font-size:19px;color:#0755a5;font-weight:900}
-.hero p{font-size:11px;color:#927d56;margin-top:5px}
-.date-area{text-align:center;padding:8px 12px 13px}
-.date-title{font-size:17px;color:#0755a5;font-weight:900;margin-bottom:10px}
-.previous-btn{border:1px solid #b9d7ed;background:#eaf5ff;color:#0755a5;font-size:12px;font-weight:800;padding:9px 17px;border-radius:25px;cursor:pointer}
-.result-content{padding:0 12px 15px}
-.result-section{margin-top:12px;overflow:hidden;background:linear-gradient(135deg,#fff8e9,#f9ebd1);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 6px #73551b10}
-.result-label{background:linear-gradient(110deg,#0755a5,#0879c9);color:#fff0c8;text-align:center;padding:11px 6px;font-size:15px;font-weight:900}
+body{
+ font-family:Arial,Helvetica,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+.app{
+ width:100%;
+ max-width:520px;
+ min-height:100vh;
+ margin:auto;
+ background:#fffaf0;
+ padding-bottom:95px;
+}
+
+/* Hero */
+.hero{
+ margin:13px;
+ padding:14px 10px;
+ text-align:center;
+ background:linear-gradient(135deg,#fff0d3,#fff9e9);
+ border:1px solid #e8d6ad;
+ border-radius:12px;
+}
+.hero h2{
+ font-size:19px;
+ color:#0755a5;
+ font-weight:900;
+}
+.hero p{
+ font-size:11px;
+ color:#927d56;
+ margin-top:5px;
+}
+
+/* Date */
+.date-area{
+ text-align:center;
+ padding:8px 12px 13px;
+}
+.date-title{
+ font-size:17px;
+ color:#0755a5;
+ font-weight:900;
+ margin-bottom:10px;
+}
+.previous-btn{
+ border:1px solid #b9d7ed;
+ background:#eaf5ff;
+ color:#0755a5;
+ font-size:12px;
+ font-weight:800;
+ padding:9px 17px;
+ border-radius:25px;
+ cursor:pointer;
+}
+
+/* Results */
+.result-content{
+ padding:0 12px 15px;
+}
+.result-section{
+ margin-top:12px;
+ overflow:hidden;
+ background:linear-gradient(135deg,#fff8e9,#f9ebd1);
+ border:1px solid var(--border);
+ border-radius:12px;
+ box-shadow:0 2px 6px #73551b10;
+}
+.result-label{
+ background:linear-gradient(110deg,#0755a5,#0879c9);
+ color:#fff0c8;
+ text-align:center;
+ padding:11px 6px;
+ font-size:15px;
+ font-weight:900;
+}
 .result-body{padding:9px 5px}
-.top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
-.top-card{overflow:hidden;border:1px solid #d9cba9;border-radius:12px;background:#fff5df}
-.top-card-title{background:linear-gradient(110deg,#0755a5,#0879c9);color:#fff0c8;text-align:center;padding:10px 4px;font-size:13px;font-weight:900}
-.top-card-number{text-align:center;padding:12px 3px;color:#0755a5;font-size:29px;font-weight:900;letter-spacing:2px;overflow-wrap:anywhere}
-.number-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.number-cell{min-width:0;min-height:49px;display:flex;justify-content:center;align-items:center;padding:7px 2px;border-right:1px solid #d8c9a5;border-bottom:1px solid #d8c9a5;color:#0755a5;font-size:clamp(12px,3.5vw,17px);font-weight:800;overflow-wrap:anywhere;text-align:center}
+.top-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;
+ margin-top:12px;
+}
+.top-card{
+ overflow:hidden;
+ border:1px solid #d9cba9;
+ border-radius:12px;
+ background:#fff5df;
+}
+.top-card-title{
+ background:linear-gradient(110deg,#0755a5,#0879c9);
+ color:#fff0c8;
+ text-align:center;
+ padding:10px 4px;
+ font-size:13px;
+ font-weight:900;
+}
+.top-card-number{
+ text-align:center;
+ padding:12px 3px;
+ color:#0755a5;
+ font-size:29px;
+ font-weight:900;
+ letter-spacing:2px;
+ overflow-wrap:anywhere;
+}
+.number-grid{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+}
+.number-cell{
+ min-width:0;
+ min-height:49px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:7px 2px;
+ border-right:1px solid #d8c9a5;
+ border-bottom:1px solid #d8c9a5;
+ color:#0755a5;
+ font-size:clamp(12px,3.5vw,17px);
+ font-weight:800;
+ overflow-wrap:anywhere;
+ text-align:center;
+}
 .number-cell:nth-child(5n){border-right:0}
-.special-number{text-align:center;padding:15px 5px;color:#0755a5;font-size:clamp(19px,5vw,26px);font-weight:900;letter-spacing:1px;overflow-wrap:anywhere}
-.first-number{text-align:center;color:#0755a5;font-size:clamp(35px,10vw,52px);font-weight:1000;letter-spacing:3px;padding:12px 5px;overflow-wrap:anywhere}
-.near-prize{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.near-number{padding:13px 4px;text-align:center;color:#0755a5;font-size:clamp(22px,6vw,30px);font-weight:900;border-right:1px solid #d8c9a5;border-bottom:1px solid #d8c9a5;overflow-wrap:anywhere}
+.special-number{
+ text-align:center;
+ padding:15px 5px;
+ color:#0755a5;
+ font-size:clamp(19px,5vw,26px);
+ font-weight:900;
+ letter-spacing:1px;
+ overflow-wrap:anywhere;
+}
+.first-number{
+ text-align:center;
+ color:#0755a5;
+ font-size:clamp(35px,10vw,52px);
+ font-weight:1000;
+ letter-spacing:3px;
+ padding:12px 5px;
+ overflow-wrap:anywhere;
+}
+.near-prize{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.near-number{
+ padding:13px 4px;
+ text-align:center;
+ color:#0755a5;
+ font-size:clamp(22px,6vw,30px);
+ font-weight:900;
+ border-right:1px solid #d8c9a5;
+ border-bottom:1px solid #d8c9a5;
+ overflow-wrap:anywhere;
+}
 .near-number:nth-child(2n){border-right:0}
-.loading{text-align:center;padding:35px 10px;color:#71869a;font-size:13px}
+
+.loading{
+ text-align:center;
+ padding:35px 10px;
+ color:#71869a;
+ font-size:13px;
+}
 .error{color:#b52c2c}
-.empty{text-align:center;padding:25px 10px;color:#71869a;font-size:13px;line-height:1.5}
-.result-info{text-align:center;padding:16px 8px;color:#71869a;font-size:11px;line-height:1.5}
-.modal{display:none;position:fixed;inset:0;background:#071c2dcc;z-index:30;align-items:center;justify-content:center;padding:18px}
+.empty{
+ text-align:center;
+ padding:25px 10px;
+ color:#71869a;
+ font-size:13px;
+ line-height:1.5;
+}
+.result-info{
+ text-align:center;
+ padding:16px 8px;
+ color:#71869a;
+ font-size:11px;
+ line-height:1.5;
+}
+
+/* Previous Results Modal */
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#071c2dcc;
+ z-index:30;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
 .modal.show{display:flex}
-.modal-box{background:#fff;width:100%;max-width:450px;max-height:85vh;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.modal-header{background:#0755a5;color:white;padding:15px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:900}
-.close-btn{border:0;background:none;color:white;font-size:27px;cursor:pointer}
+.modal-box{
+ background:#fff;
+ width:100%;
+ max-width:450px;
+ max-height:85vh;
+ border-radius:14px;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+}
+.modal-header{
+ background:#0755a5;
+ color:white;
+ padding:15px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ font-size:16px;
+ font-weight:900;
+}
+.close-btn{
+ border:0;
+ background:none;
+ color:white;
+ font-size:27px;
+ cursor:pointer;
+}
 .date-list{overflow-y:auto}
-.date-item{width:100%;padding:15px;display:flex;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid #edf3f8;background:white;text-align:left;font-size:12px;color:var(--text);cursor:pointer}
-.date-item.selected{color:#0755a5;font-weight:900;background:#eef7ff}
-.radio{width:19px;height:19px;border:2px solid #0876c9;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
-.date-item.selected .radio:after{content:"";width:9px;height:9px;border-radius:50%;background:#0876c9}
-footer{text-align:center;padding:15px;color:#8292a0;font-size:10px}
+.date-item{
+ width:100%;
+ padding:15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border:0;
+ border-bottom:1px solid #edf3f8;
+ background:white;
+ text-align:left;
+ font-size:12px;
+ color:var(--text);
+ cursor:pointer;
+}
+.date-item.selected{
+ color:#0755a5;
+ font-weight:900;
+ background:#eef7ff;
+}
+.radio{
+ width:19px;
+ height:19px;
+ border:2px solid #0876c9;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ flex-shrink:0;
+}
+.date-item.selected .radio:after{
+ content:"";
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ background:#0876c9;
+}
+footer{
+ text-align:center;
+ padding:15px;
+ color:#8292a0;
+ font-size:10px;
+}
+
+/* Bottom Navigation */
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:50%;
+ transform:translateX(-50%);
+ width:100%;
+ max-width:520px;
+ height:calc(62px + env(safe-area-inset-bottom));
+ padding:7px 5px calc(7px + env(safe-area-inset-bottom));
+ display:grid;
+ grid-template-columns:1fr 1fr 1fr 1fr 1fr;
+ align-items:center;
+ background:linear-gradient(180deg,#ffffff,#f1f8ff);
+ border-top:1px solid #d9eaf7;
+ box-shadow:0 -4px 15px #0755a510;
+ z-index:20;
+}
+.nav-item{
+ min-width:0;
+ height:48px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ text-decoration:none;
+ color:#8295a5;
+ font-size:10px;
+ font-weight:700;
+}
+.nav-emoji{
+ font-size:21px;
+ line-height:23px;
+}
+.nav-item.active{color:#087acb}
+.nav-item.active:after{
+ content:"";
+ width:17px;
+ height:3px;
+ border-radius:5px;
+ background:#087acb;
+ margin-top:1px;
+}
+.nav-brand{
+ width:43px;
+ height:43px;
+ justify-self:center;
+ border:2px solid #e8c66c;
+ border-radius:50%;
+ background:linear-gradient(145deg,#0755a5,#0879d2);
+ color:#fff;
+ display:grid;
+ place-items:center;
+ box-shadow:0 2px 8px #0755a540;
+ cursor:default;
+}
+.brand-content{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ line-height:1;
+}
+.brand-star{font-size:9px;color:#ffe18a}
+.brand-top{font-size:12px;font-weight:900;letter-spacing:1px}
+.brand-name{font-size:5px;font-weight:800;margin-top:2px}
+.brand-accent{
+ width:17px;
+ height:2px;
+ background:#ffe18a;
+ border-radius:5px;
+ margin-top:3px;
+}
+.nav-profile-avatar{
+ width:26px;
+ height:26px;
+ border-radius:50%;
+ border:1.5px solid #1688df;
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+ font-size:18px;
+ line-height:1;
+}
+.nav-profile-avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:50%;
+ display:block;
+}
+
 @media(max-width:380px){
- .header-title h1{font-size:15px}
  .hero h2{font-size:17px}
  .result-label{font-size:13px}
  .number-cell{min-height:43px}
@@ -71,16 +386,6 @@ footer{text-align:center;padding:15px;color:#8292a0;font-size:10px}
 
 <body>
 <div class="app">
-<header>
- <div class="header-row">
-  <button class="back" id="backButton" aria-label="Go back">‹</button>
-  <div class="header-title">
-   <h1>THAI GOVERNMENT LOTTERY</h1>
-   <p>Official Draw Results · GLO 365</p>
-  </div>
-  <div class="flag">🇹🇭</div>
- </div>
-</header>
 
 <section class="hero">
  <h2>THAI LOTTO RESULTS</h2>
@@ -89,7 +394,9 @@ footer{text-align:center;padding:15px;color:#8292a0;font-size:10px}
 
 <section class="date-area">
  <div class="date-title" id="drawDate">Draw Date: Loading...</div>
- <button class="previous-btn" id="previousButton">Previous Results ⌄</button>
+ <button class="previous-btn" id="previousButton">
+  Previous Results ⌄
+ </button>
 </section>
 
 <main class="result-content" id="resultContent">
@@ -99,6 +406,39 @@ footer{text-align:center;padding:15px;color:#8292a0;font-size:10px}
 <footer>GLO 365 · Thai Government Lottery Results</footer>
 </div>
 
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+ <a class="nav-item" href="home.html">
+  <span class="nav-emoji">🏨</span>
+  <span>Home</span>
+ </a>
+
+ <a class="nav-item" href="mybets.html">
+  <span class="nav-emoji">🎯</span>
+  <span>My Bets</span>
+ </a>
+
+ <button class="nav-brand" type="button" aria-label="GLO THAI.Gov Lott">
+  <span class="brand-content">
+   <span class="brand-star">✦</span>
+   <span class="brand-top">GLO</span>
+   <span class="brand-name">THAI.Gov Lott.</span>
+   <span class="brand-accent"></span>
+  </span>
+ </button>
+
+ <a class="nav-item active" href="results.html">
+  <span class="nav-emoji">🏆</span>
+  <span>Results</span>
+ </a>
+
+ <a class="nav-item" href="profile.html">
+  <strong class="nav-profile-avatar" id="navProfileAvatar">♙</strong>
+  <span>Profile</span>
+ </a>
+</nav>
+
+<!-- History Modal -->
 <div class="modal" id="historyModal">
  <div class="modal-box">
   <div class="modal-header">
@@ -123,7 +463,8 @@ async function apiRequest(path){
  const headers={Accept:"application/json"};
 
  try{
-  const token=sessionStorage.getItem("glo365_token");
+  const token=sessionStorage.getItem("glo365_token") ||
+               sessionStorage.getItem("token");
   if(token)headers.Authorization="Bearer "+token;
  }catch(e){}
 
@@ -157,9 +498,67 @@ async function apiRequest(path){
  }
 }
 
+/* Profile Avatar */
+function safeImageUrl(value){
+ if(typeof value!=="string"||!value.trim())return "";
+
+ try{
+  const url=new URL(value,location.href);
+  if(url.protocol!=="https:"&&url.origin!==location.origin)return "";
+  return url.href;
+ }catch(error){
+  return "";
+ }
+}
+
+function renderProfileAvatar(profile,user){
+ const avatar=safeImageUrl(
+  (profile&&profile.avatar) ||
+  (user&&user.avatar) ||
+  ""
+ );
+
+ const element=$("navProfileAvatar");
+ if(!element)return;
+
+ if(!avatar){
+  element.replaceChildren();
+  element.textContent="♙";
+  return;
+ }
+
+ const img=document.createElement("img");
+ img.alt="My Profile Avatar";
+ img.src=avatar;
+
+ img.onerror=function(){
+  this.onerror=null;
+  element.replaceChildren();
+  element.textContent="♙";
+ };
+
+ element.replaceChildren(img);
+}
+
+async function loadProfileAvatar(){
+ try{
+  const data=await apiRequest("/auth/me");
+  const user=data.user||data.profile||{};
+  const profile=data.profile||user;
+  renderProfileAvatar(profile,user);
+ }catch(error){
+  console.warn("Profile avatar could not be loaded:",error);
+ }
+}
+
+/* Helpers */
 function safe(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
@@ -176,7 +575,9 @@ function parseArray(value){
   if(s.startsWith("[")){
    try{
     const parsed=JSON.parse(s);
-    if(Array.isArray(parsed))return parsed.map(v=>String(v).trim()).filter(Boolean);
+    if(Array.isArray(parsed)){
+     return parsed.map(v=>String(v).trim()).filter(Boolean);
+    }
    }catch(e){}
   }
 
@@ -215,6 +616,7 @@ function normalizeResult(row){
  if(!row||typeof row!=="object")return null;
 
  const date=firstValue(row.drawDate,row.draw_date,row.date);
+
  return {
   id:row.id,
   date:String(date||"").slice(0,10),
@@ -226,11 +628,13 @@ function normalizeResult(row){
 
 function getDate(value){
  if(!value)return null;
+
  const raw=String(value).slice(0,10);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return null;
 
  const date=new Date(raw+"T00:00:00");
  if(Number.isNaN(date.getTime()))return null;
+
  return date;
 }
 
@@ -239,7 +643,9 @@ function formatDate(value){
  if(!date)return "Unknown Date";
 
  return date.toLocaleDateString("en-GB",{
-  day:"2-digit",month:"long",year:"numeric"
+  day:"2-digit",
+  month:"long",
+  year:"numeric"
  });
 }
 
@@ -247,11 +653,13 @@ function updateDate(result){
  $("drawDate").textContent="Draw Date: "+formatDate(result.date);
 
  const date=getDate(result.date);
+
  $("drawMonth").textContent=date
   ?date.toLocaleDateString("en-GB",{month:"long",day:"numeric"})
   :"Thai Government Lottery";
 }
 
+/* Result Rendering */
 function renderGrid(title,values){
  const numbers=parseArray(values);
  if(!numbers.length)return "";
@@ -261,7 +669,9 @@ function renderGrid(title,values){
   <div class="result-label">${safe(title)}</div>
   <div class="result-body">
    <div class="number-grid">
-    ${numbers.map(number=>`<div class="number-cell">${safe(number)}</div>`).join("")}
+    ${numbers.map(number=>`
+     <div class="number-cell">${safe(number)}</div>
+    `).join("")}
    </div>
   </div>
  </section>`;
@@ -270,10 +680,12 @@ function renderGrid(title,values){
 function renderTop(title1,values1,title2,values2){
  const a=parseArray(values1);
  const b=parseArray(values2);
+
  if(!a.length&&!b.length)return "";
 
  function card(title,values){
   if(!values.length)return "";
+
   return `
    <div class="top-card">
     <div class="top-card-title">${safe(title)}</div>
@@ -286,6 +698,7 @@ function renderTop(title1,values1,title2,values2){
 
 function renderFirst(number){
  if(!number)return "";
+
  return `
  <section class="result-section">
   <div class="result-label">First Prize</div>
@@ -301,13 +714,16 @@ function renderNear(title,value){
  <section class="result-section">
   <div class="result-label">${safe(title)}</div>
   <div class="near-prize">
-   ${numbers.map(number=>`<div class="near-number">${safe(number)}</div>`).join("")}
+   ${numbers.map(number=>`
+    <div class="near-number">${safe(number)}</div>
+   `).join("")}
   </div>
  </section>`;
 }
 
 function renderSpecial(number){
  if(!number)return "";
+
  return `
  <section class="result-section">
   <div class="result-label">Special Prize</div>
@@ -348,6 +764,7 @@ function renderResult(result){
 
  if(result.publishedAt){
   const date=new Date(result.publishedAt);
+
   if(!Number.isNaN(date.getTime())){
    const info=document.createElement("div");
    info.className="result-info";
@@ -364,11 +781,13 @@ function showMessage(message,isError=false){
   <div class="empty ${isError?"error":""}">${safe(message)}</div>`;
 }
 
+/* Load Results */
 async function loadResults(){
  if(loading)return;
  loading=true;
 
- $("resultContent").innerHTML='<div class="loading">Loading lottery results...</div>';
+ $("resultContent").innerHTML=
+  '<div class="loading">Loading lottery results...</div>';
 
  try{
   const data=await apiRequest("/results?limit=100");
@@ -389,7 +808,9 @@ async function loadResults(){
   }
  }catch(error){
   console.error("GLO 365 Results API:",error);
+
   selectedResult=null;
+
   showMessage(
    error.name==="AbortError"
     ?"Server response timed out. Please try again."
@@ -401,6 +822,7 @@ async function loadResults(){
  }
 }
 
+/* Previous Results */
 function openHistory(){
  const list=$("dateList");
  list.replaceChildren();
@@ -426,6 +848,7 @@ function openHistory(){
    radio.className="radio";
 
    button.append(label,radio);
+
    button.addEventListener("click",()=>{
     renderResult(result);
     closeHistory();
@@ -442,6 +865,7 @@ function closeHistory(){
  $("historyModal").classList.remove("show");
 }
 
+/* Events */
 $("previousButton").addEventListener("click",openHistory);
 $("closeHistory").addEventListener("click",closeHistory);
 
@@ -449,15 +873,12 @@ $("historyModal").addEventListener("click",function(event){
  if(event.target===this)closeHistory();
 });
 
-$("backButton").addEventListener("click",()=>{
- if(history.length>1)history.back();
- else location.href="home.html";
-});
-
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape")closeHistory();
 });
 
+/* Start */
+loadProfileAvatar();
 loadResults();
 </script>
 </body>
