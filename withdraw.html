@@ -4,22 +4,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2196e8">
+<meta name="theme-color" content="#087acb">
 <title>GLO 365 - Withdraw</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--blue:#2196e8;--dark:#087acb;--border:#d8e9f5;--text:#18344b;--muted:#71869a;--bg:#f1f7fc}
+:root{
+ --blue:#2196e8;--dark:#087acb;--navy:#123c60;
+ --border:#d8e9f5;--text:#18344b;--muted:#71869a;
+ --bg:#f1f7fc
+}
 body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 .app{max-width:520px;min-height:100vh;margin:auto;background:white;padding-bottom:30px;overflow:hidden}
-header{background:linear-gradient(125deg,#2196e8,#087acb);padding:19px 16px;display:flex;justify-content:space-between;align-items:center}
+
+header{
+ background:linear-gradient(125deg,#2196e8,#087acb);
+ padding:19px 16px;display:flex;justify-content:space-between;align-items:center
+}
 .logo{font-size:26px;font-weight:900;color:white}
 .logo span{color:#eaf5fd}
-.balance{background:white;padding:10px 13px;border-radius:25px;font-size:12px;font-weight:bold;color:var(--dark)}
+.balance{
+ background:linear-gradient(135deg,#fff,#eaf5fd);
+ padding:10px 15px;border-radius:25px;font-size:17px;
+ font-weight:900;color:var(--dark);box-shadow:0 4px 12px #063c6820
+}
+
 .page-heading{padding:24px 18px 17px}
 .page-heading h2{font-size:25px;font-weight:900}
 .page-heading p{font-size:12px;color:var(--muted);margin-top:7px}
-.wallet-card{margin:0 14px 18px;padding:22px 19px;border-radius:19px;background:linear-gradient(130deg,#123c60,#087acb);color:white;box-shadow:0 10px 25px #087acb20}
+
+.wallet-card{
+ margin:0 14px 18px;padding:22px 19px;border-radius:19px;
+ background:linear-gradient(130deg,#123c60,#087acb);
+ color:white;box-shadow:0 10px 25px #087acb25
+}
 .wallet-top{display:flex;justify-content:space-between;align-items:center}
 .wallet-label{font-size:13px;color:#e2f2ff}
 .wallet-symbol{font-size:25px}
@@ -28,44 +46,145 @@ header{background:linear-gradient(125deg,#2196e8,#087acb);padding:19px 16px;disp
 .wallet-note{font-size:11px;color:#d7eaff;margin-top:10px;line-height:1.6}
 .available{margin-top:13px;padding:11px;background:#ffffff18;border-radius:10px;font-size:12px}
 .available strong{font-size:17px;display:block;margin-top:4px}
-.form-card{margin:0 14px 18px;padding:19px 16px;border-radius:17px;background:white;border:1px solid var(--border);box-shadow:0 5px 20px #123c600b}
+
+.form-card{
+ margin:0 14px 18px;padding:19px 16px;border-radius:18px;
+ background:white;border:1px solid var(--border);
+ box-shadow:0 7px 24px #123c6010
+}
 .form-title{font-size:19px;font-weight:900;margin-bottom:20px}
 .field{margin-bottom:18px}
 .field label{display:block;font-size:13px;font-weight:bold;margin-bottom:9px;color:#425e73}
-.field input{width:100%;height:49px;padding:0 13px;border:1px solid var(--border);border-radius:11px;background:#f8fbfe;color:var(--text);outline:none;font-size:14px}
+.field input{
+ width:100%;height:49px;padding:0 13px;border:1px solid var(--border);
+ border-radius:11px;background:#f8fbfe;color:var(--text);
+ outline:none;font-size:14px
+}
 .field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2196e818;background:white}
-.method-toggle{width:100%;padding:14px 13px;border-radius:12px;border:1px solid var(--border);background:#f6faff;color:var(--text);display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left}
-.method-toggle-left{display:flex;align-items:center;gap:11px}
-.method-toggle-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#eaf5fd;color:var(--dark);font-size:16px;font-weight:bold}
-.method-toggle strong{font-size:13px}
-.method-toggle small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
-.toggle-arrow{font-size:20px;color:var(--dark);transition:.2s}
+
+/* Premium payment method selector */
+.method-toggle{
+ width:100%;padding:15px;border-radius:16px;
+ border:1px solid #c9e2f5;
+ background:linear-gradient(135deg,#ffffff,#edf7ff);
+ color:var(--text);display:flex;align-items:center;
+ justify-content:space-between;cursor:pointer;text-align:left;
+ box-shadow:0 6px 18px #087acb12;
+ transition:.2s
+}
+.method-toggle:active{transform:scale(.99)}
+.method-toggle.open{border-color:#2196e8;box-shadow:0 5px 20px #2196e825}
+.method-toggle-left{display:flex;align-items:center;gap:12px}
+.method-toggle-icon{
+ width:46px;height:46px;border-radius:14px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#2196e8,#087acb);
+ color:white;font-size:17px;font-weight:900;
+ box-shadow:0 5px 12px #087acb35
+}
+.method-toggle strong{font-size:14px;font-weight:900}
+.method-toggle small{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+.toggle-arrow{
+ width:30px;height:30px;border-radius:50%;
+ background:#e3f2fd;display:grid;place-items:center;
+ font-size:19px;color:var(--dark);transition:.2s
+}
 .method-toggle.open .toggle-arrow{transform:rotate(180deg)}
-.methods-panel{display:none;margin-top:11px;padding:10px;border:1px solid var(--border);border-radius:13px;background:#f7fbff}
+
+.methods-panel{
+ display:none;margin-top:12px;padding:12px;
+ border:1px solid #d6eafa;border-radius:16px;
+ background:linear-gradient(145deg,#f8fcff,#edf7ff);
+ box-shadow:inset 0 1px 4px #123c6008
+}
 .methods-panel.show{display:block}
-.methods{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.method{min-height:72px;padding:11px 9px;border:1px solid var(--border);border-radius:12px;background:white;color:var(--text);display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;position:relative}
-.method.active{border:2px solid var(--blue);background:#eaf5fd}
-.method-logo{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:#f2f7fc;display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:900;color:var(--dark)}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.method{
+ min-height:76px;padding:11px 9px;
+ border:1px solid #dfebf5;border-radius:14px;
+ background:white;color:var(--text);
+ display:flex;align-items:center;gap:10px;
+ cursor:pointer;text-align:left;position:relative;
+ box-shadow:0 3px 10px #123c6008;transition:.2s
+}
+.method:active{transform:scale(.98)}
+.method.active{
+ border:2px solid var(--blue);
+ background:linear-gradient(135deg,#eaf6ff,#fff);
+ box-shadow:0 5px 14px #2196e825
+}
+.method-logo{
+ width:40px;height:40px;flex-shrink:0;border-radius:12px;
+ background:#f2f7fc;display:grid;place-items:center;
+ overflow:hidden;font-size:12px;font-weight:900;color:var(--dark)
+}
 .method-logo img{width:100%;height:100%;object-fit:contain;padding:5px}
 .method-name{font-size:12px;font-weight:800;line-height:1.3}
-.method-check{position:absolute;right:7px;top:6px;color:var(--dark);font-size:13px;display:none}
-.method.active .method-check{display:block}
-.selected-method{font-size:11px;color:var(--dark);margin-top:11px;min-height:15px}
-.summary{background:#f4f9fd;border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:16px}
-.summary-line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;font-size:12px;color:var(--muted)}
+.method-check{
+ position:absolute;right:7px;top:6px;
+ width:18px;height:18px;border-radius:50%;
+ background:var(--blue);color:white;font-size:12px;
+ display:none;place-items:center
+}
+.method.active .method-check{display:grid}
+.selected-method{font-size:11px;color:var(--dark);margin-top:12px;min-height:15px}
+
+.summary{
+ background:#f4f9fd;border:1px solid var(--border);
+ border-radius:13px;padding:14px;margin-bottom:16px
+}
+.summary-line{
+ display:flex;justify-content:space-between;gap:8px;
+ padding:7px 0;font-size:12px;color:var(--muted)
+}
 .summary-line strong{color:var(--text)}
-.summary-line.final{border-top:1px solid var(--border);margin-top:6px;padding-top:13px;font-size:14px;font-weight:900;color:var(--text)}
+.summary-line.final{
+ border-top:1px solid var(--border);margin-top:6px;
+ padding-top:13px;font-size:14px;font-weight:900;color:var(--text)
+}
 .summary-line.final strong{color:var(--dark)}
-.submit-btn{width:100%;border:0;border-radius:12px;padding:16px;background:linear-gradient(100deg,#2196e8,#087acb);color:white;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 5px 16px #087acb25}
+
+.submit-btn{
+ width:100%;border:0;border-radius:12px;padding:16px;
+ background:linear-gradient(100deg,#2196e8,#087acb);
+ color:white;font-size:14px;font-weight:900;cursor:pointer;
+ box-shadow:0 5px 16px #087acb25
+}
 .submit-btn:disabled{opacity:.5;cursor:not-allowed}
-.history-link{display:flex;align-items:center;justify-content:space-between;margin:0 14px 18px;padding:15px;border:1px solid var(--border);border-radius:13px;background:#f7fbff;text-decoration:none;color:var(--dark);font-size:13px;font-weight:800}
+
+.history-link{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:0 14px 18px;padding:15px;border:1px solid var(--border);
+ border-radius:13px;background:#f7fbff;text-decoration:none;
+ color:var(--dark);font-size:13px;font-weight:800
+}
 .history-link span:last-child{font-size:20px}
-.notice{margin:16px 14px;padding:14px;border-radius:12px;background:#eaf5fd;border:1px solid var(--border);color:#426b88;font-size:11px;line-height:1.8}
+
+.notice{
+ margin:16px 14px;padding:14px;border-radius:12px;
+ background:#eaf5fd;border:1px solid var(--border);
+ color:#426b88;font-size:11px;line-height:1.8
+}
 .notice strong{color:var(--dark);font-size:12px}
-.back-btn{display:block;margin:15px auto;padding:12px 22px;border:1px solid var(--border);background:#f1f8fe;color:var(--dark);border-radius:10px;font-size:12px;font-weight:bold;cursor:pointer}
-.toast{display:none;position:fixed;left:50%;bottom:25px;transform:translateX(-50%);z-index:1000;background:#102d49;color:white;padding:13px 18px;border-radius:12px;width:max-content;max-width:90%;font-size:12px;text-align:center}
-@media(max-width:360px){.logo{font-size:23px}.wallet-amount{font-size:29px}.method{gap:7px;padding:9px 6px}.method-logo{width:33px;height:33px}}
+.back-btn{
+ display:block;margin:15px auto;padding:12px 22px;
+ border:1px solid var(--border);background:#f1f8fe;
+ color:var(--dark);border-radius:10px;
+ font-size:12px;font-weight:bold;cursor:pointer
+}
+.toast{
+ display:none;position:fixed;left:50%;bottom:25px;
+ transform:translateX(-50%);z-index:1000;
+ background:#102d49;color:white;padding:13px 18px;
+ border-radius:12px;width:max-content;max-width:90%;
+ font-size:12px;text-align:center
+}
+@media(max-width:360px){
+ .logo{font-size:23px}
+ .wallet-amount{font-size:29px}
+ .method{gap:7px;padding:9px 6px}
+ .method-logo{width:34px;height:34px}
+}
 </style>
 </head>
 
@@ -73,120 +192,139 @@ header{background:linear-gradient(125deg,#2196e8,#087acb);padding:19px 16px;disp
 <div class="app">
 
 <header>
-<div class="logo">GLO <span>365</span></div>
-<div class="balance"><span id="headerBalance">0</span> Points</div>
+ <div class="logo">GLO <span>365</span></div>
+ <div class="balance">฿<span id="headerBalance">0</span></div>
 </header>
 
 <section class="page-heading">
-<h2>Withdraw</h2>
-<p>Request a withdrawal from your GLO 365 wallet.</p>
+ <h2>Withdraw</h2>
+ <p>Request a withdrawal from your GLO 365 wallet.</p>
 </section>
 
 <section class="wallet-card">
-<div class="wallet-top">
-<div class="wallet-label">Wallet Balance</div>
-<div class="wallet-symbol">💰</div>
-</div>
-<div class="wallet-amount">
-<span id="walletBalance">0</span> <small>Points</small>
-</div>
-<div class="wallet-note">
-Pending requests do not deduct points. Admin approval is required before points are deducted.
-</div>
-<div class="available">
-Available Balance
-<strong><span id="availableBalance">0</span> Points</strong>
-</div>
+ <div class="wallet-top">
+  <div class="wallet-label">Wallet Balance</div>
+  <div class="wallet-symbol">💰</div>
+ </div>
+ <div class="wallet-amount">
+  <span id="walletBalance">0</span> <small>Points</small>
+ </div>
+ <div class="wallet-note">
+  Pending requests do not deduct points. Admin approval is required before points are deducted.
+ </div>
+ <div class="available">
+  Available Balance
+  <strong><span id="availableBalance">0</span> Points</strong>
+ </div>
 </section>
 
 <section class="form-card">
-<div class="form-title">Withdrawal Request</div>
+ <div class="form-title">Withdrawal Request</div>
 
-<div class="field">
-<label>Select Payment Method</label>
-<button type="button" class="method-toggle" id="methodToggle" aria-expanded="false">
-<span class="method-toggle-left">
-<span class="method-toggle-icon" id="selectedIcon">＋</span>
-<span>
-<strong id="selectedMethodName">Choose a payment method</strong>
-<small>Tap to view available methods</small>
-</span>
-</span>
-<span class="toggle-arrow">⌄</span>
-</button>
+ <div class="field">
+  <label>Select Payment Method</label>
 
-<div class="methods-panel" id="methodsPanel">
-<div class="methods">
+  <button type="button" class="method-toggle" id="methodToggle" aria-expanded="false">
+   <span class="method-toggle-left">
+    <span class="method-toggle-icon" id="selectedIcon">＋</span>
+    <span>
+     <strong id="selectedMethodName">Choose a payment method</strong>
+     <small>Choose your preferred withdrawal method</small>
+    </span>
+   </span>
+   <span class="toggle-arrow">⌄</span>
+  </button>
 
-<button type="button" class="method" data-method="Google Pay">
-<span class="method-logo"><img alt="Google Pay" src="https://cdn.simpleicons.org/googlepay/4285F4"></span>
-<span class="method-name">Google Pay</span><span class="method-check">✓</span>
-</button>
+  <div class="methods-panel" id="methodsPanel">
+   <div class="methods">
 
-<button type="button" class="method" data-method="PayPal">
-<span class="method-logo"><img alt="PayPal" src="https://cdn.simpleicons.org/paypal/003087"></span>
-<span class="method-name">PayPal</span><span class="method-check">✓</span>
-</button>
+    <button type="button" class="method" data-method="Google Pay">
+     <span class="method-logo"><img alt="Google Pay" src="https://cdn.simpleicons.org/googlepay/4285F4"></span>
+     <span class="method-name">Google Pay</span>
+     <span class="method-check">✓</span>
+    </button>
 
-<button type="button" class="method" data-method="bKash">
-<span class="method-logo" style="color:#d51c73">bK</span>
-<span class="method-name">bKash</span><span class="method-check">✓</span>
-</button>
+    <button type="button" class="method" data-method="PayPal">
+     <span class="method-logo"><img alt="PayPal" src="https://cdn.simpleicons.org/paypal/003087"></span>
+     <span class="method-name">PayPal</span>
+     <span class="method-check">✓</span>
+    </button>
 
-<button type="button" class="method" data-method="Nagad">
-<span class="method-logo" style="color:#ef6c00">N</span>
-<span class="method-name">Nagad</span><span class="method-check">✓</span>
-</button>
+    <button type="button" class="method" data-method="bKash">
+     <span class="method-logo" style="color:#d51c73">bK</span>
+     <span class="method-name">bKash</span>
+     <span class="method-check">✓</span>
+    </button>
 
-<button type="button" class="method" data-method="Binance">
-<span class="method-logo"><img alt="Binance" src="https://cdn.simpleicons.org/binance/F0B90B"></span>
-<span class="method-name">Binance</span><span class="method-check">✓</span>
-</button>
+    <button type="button" class="method" data-method="Nagad">
+     <span class="method-logo" style="color:#ef6c00">N</span>
+     <span class="method-name">Nagad</span>
+     <span class="method-check">✓</span>
+    </button>
 
-<button type="button" class="method" data-method="RedotPay">
-<span class="method-logo" style="color:#d83b50">R</span>
-<span class="method-name">RedotPay</span><span class="method-check">✓</span>
-</button>
+    <button type="button" class="method" data-method="Binance">
+     <span class="method-logo"><img alt="Binance" src="https://cdn.simpleicons.org/binance/F0B90B"></span>
+     <span class="method-name">Binance</span>
+     <span class="method-check">✓</span>
+    </button>
 
-<button type="button" class="method" data-method="Bank Transfer">
-<span class="method-logo" style="color:#285b9d">BANK</span>
-<span class="method-name">Bank Transfer</span><span class="method-check">✓</span>
-</button>
+    <button type="button" class="method" data-method="RedotPay">
+     <span class="method-logo" style="color:#d83b50">R</span>
+     <span class="method-name">RedotPay</span>
+     <span class="method-check">✓</span>
+    </button>
 
-</div>
-<div class="selected-method" id="methodHelp">Select the method you want to use.</div>
-</div>
-</div>
+    <button type="button" class="method" data-method="Bank Transfer">
+     <span class="method-logo" style="color:#285b9d">BANK</span>
+     <span class="method-name">Bank Transfer</span>
+     <span class="method-check">✓</span>
+    </button>
 
-<div class="field">
-<label id="accountLabel">Account Number / ID</label>
-<input id="account" type="text" maxlength="180" placeholder="Select a payment method first" autocomplete="off">
-</div>
+   </div>
+   <div class="selected-method" id="methodHelp">Select the method you want to use.</div>
+  </div>
+ </div>
 
-<div class="field">
-<label>Withdrawal Amount (Points)</label>
-<input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter whole Points">
-</div>
+ <div class="field">
+  <label id="accountLabel">Account Number / ID</label>
+  <input id="account" type="text" maxlength="180"
+   placeholder="Select a payment method first" autocomplete="off">
+ </div>
 
-<div class="summary">
-<div class="summary-line"><span>Request Amount</span><strong id="requestAmount">0</strong></div>
-<div class="summary-line"><span>Processing Fee</span><strong>0</strong></div>
-<div class="summary-line final"><span>Total Request</span><strong id="totalAmount">0 Points</strong></div>
-</div>
+ <div class="field">
+  <label>Withdrawal Amount (Points)</label>
+  <input id="amount" type="number" min="1" step="1"
+   inputmode="numeric" placeholder="Enter whole Points">
+ </div>
 
-<button class="submit-btn" id="submitBtn" type="button" disabled>
-SUBMIT WITHDRAW REQUEST →
-</button>
+ <div class="summary">
+  <div class="summary-line">
+   <span>Request Amount</span>
+   <strong id="requestAmount">0</strong>
+  </div>
+  <div class="summary-line">
+   <span>Processing Fee</span>
+   <strong>0</strong>
+  </div>
+  <div class="summary-line final">
+   <span>Total Request</span>
+   <strong id="totalAmount">0 Points</strong>
+  </div>
+ </div>
+
+ <button class="submit-btn" id="submitBtn" type="button" disabled>
+  SUBMIT WITHDRAW REQUEST →
+ </button>
 </section>
 
 <a class="history-link" href="withdraw-records.html">
-<span>📤 View Withdrawal History</span><span>›</span>
+ <span>📤 View Withdrawal History</span>
+ <span>›</span>
 </a>
 
 <div class="notice">
-<strong>⚠ DEMO MODE NOTICE</strong><br>
-এটি GLO 365-এর DEMO Points System। Pending Request করলে Points কাটা হবে না, তবে অন্য Request-এর জন্য Reserved থাকবে। Admin Approve করলে Points কাটা হবে। Reject করলে Points কাটা হবে না।<br><br>
-Card Number, CVV, PIN বা OTP কখনো দেবেন না।
+ <strong>⚠ SECURITY NOTICE</strong><br>
+ Card Number, CVV, PIN বা OTP কখনো দেবেন না।
 </div>
 
 <button class="back-btn" onclick="location.href='profile.html'">← Back to Profile</button>
@@ -419,10 +557,12 @@ $("submitBtn").addEventListener("click", async () => {
   return;
  }
 
- if (
-  !Number.isSafeInteger(amount) ||
-  amount <= 0
- ) {
+ if (account.length < 4 || account.length > 180) {
+  showToast("Please enter valid receiving account details.");
+  return;
+ }
+
+ if (!Number.isSafeInteger(amount) || amount <= 0) {
   showToast("Please enter a valid whole number of Points.");
   return;
  }
