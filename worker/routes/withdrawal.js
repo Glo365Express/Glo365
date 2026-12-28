@@ -1,5 +1,6 @@
 
 import { authenticate } from "../middleware/auth.js";
+import { createUserNotification } from "./notifications.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -52,6 +53,102 @@ async function getReservedPoints(env, userId) {
   `).bind(userId).first();
 
   return Number(result?.reserved || 0);
+}
+
+/*
+=====================================================
+  WITHDRAWAL REQUEST NOTIFICATIONS
+=====================================================
+  Notify:
+  1. Primary Super Admin
+  2. Customer's owning Sub-Admin
+
+  Affiliates do not receive these notifications.
+  Notification failure must not cancel a request.
+=====================================================
+*/
+
+async function notifyWithdrawalRequest(
+  env,
+  userId,
+  requestId,
+  amount,
+  method
+) {
+  try {
+    const customer = await env.DB.prepare(`
+      SELECT id, username, subadmin_owner_id
+      FROM users
+      WHERE id = ?
+      LIMIT 1
+    `).bind(userId).first();
+
+    if (!customer) return;
+
+    const primaryAdmin = await env.DB.prepare(`
+      SELECT id
+      FROM users
+      WHERE role = 'admin'
+        AND lower(username) = 'adminglo365'
+      LIMIT 1
+    `).first();
+
+    const recipients = new Set();
+
+    if (primaryAdmin?.id) {
+      recipients.add(primaryAdmin.id);
+    }
+
+    if (customer.subadmin_owner_id) {
+      const owner = await env.DB.prepare(`
+        SELECT id
+        FROM users
+        WHERE id = ?
+          AND role = 'subadmin'
+        LIMIT 1
+      `).bind(customer.subadmin_owner_id).first();
+
+      if (owner?.id) {
+        recipients.add(owner.id);
+      }
+    }
+
+    const customerName = String(
+      customer.username || customer.id
+    );
+
+    for (const recipientUserId of recipients) {
+      try {
+        await createUserNotification(env, {
+          recipientUserId,
+          createdByUserId: null,
+          title: "New Withdrawal Request",
+          message:
+            `${customerName} submitted a withdrawal request ` +
+            `for ${amount} points using ${method}.`,
+          type: "withdrawal",
+          data: {
+            request_id: requestId,
+            user_id: userId,
+            amount,
+            method,
+            status: "pending"
+          },
+          eventKey: `withdrawal-request:${requestId}:${recipientUserId}`
+        });
+      } catch (error) {
+        console.error(
+          "Withdrawal recipient notification error:",
+          error
+        );
+      }
+    }
+  } catch (error) {
+    console.error(
+      "Withdrawal request notification error:",
+      error
+    );
+  }
 }
 
 export async function handleWithdrawalRoutes(request, env, url) {
@@ -134,7 +231,7 @@ export async function handleWithdrawalRoutes(request, env, url) {
       return json({
         success: true,
         balance,
-        reserved: reserved,
+        reserved,
         available_balance: Math.max(0, balance - reserved),
         requests: result.results || [],
         pagination: {
@@ -166,6 +263,7 @@ export async function handleWithdrawalRoutes(request, env, url) {
       }
 
       const amount = Number(body.amount);
+
       const payoutMethod = String(
         body.method || ""
       ).trim();
@@ -202,7 +300,9 @@ export async function handleWithdrawalRoutes(request, env, url) {
         payoutAccount.length < 4 ||
         payoutAccount.length > 180
       ) {
-        return fail("Enter valid receiving account details.");
+        return fail(
+          "Enter valid receiving account details."
+        );
       }
 
       if (
@@ -230,12 +330,9 @@ export async function handleWithdrawalRoutes(request, env, url) {
       }
 
       /*
-       * IMPORTANT:
-       * This INSERT reserves the points using a
-       * single SQL statement. It checks the balance
-       * minus all existing pending requests.
-       *
-       * The wallet balance is NOT deducted here.
+       * Reserve points with a single SQL statement.
+       * Existing pending requests are included.
+       * Wallet balance is NOT deducted here.
        */
 
       const result = await env.DB.prepare(`
@@ -279,10 +376,30 @@ export async function handleWithdrawalRoutes(request, env, url) {
         amount
       ).run();
 
-      if (!result.success || Number(result.meta?.changes || 0) !== 1) {
+      if (
+        !result.success ||
+        Number(result.meta?.changes || 0) !== 1
+      ) {
         return fail(
           "Insufficient available balance. Pending withdrawal requests are reserved.",
           400
+        );
+      }
+
+      const requestId = result.meta?.last_row_id || null;
+
+      /*
+       * Send automatic notifications.
+       * Notification errors do not cancel withdrawal.
+       */
+
+      if (requestId !== null) {
+        await notifyWithdrawalRequest(
+          env,
+          userId,
+          requestId,
+          amount,
+          payoutMethod
         );
       }
 
@@ -299,7 +416,7 @@ export async function handleWithdrawalRoutes(request, env, url) {
       return json({
         success: true,
         message: "Withdrawal request submitted successfully.",
-        requestId: result.meta?.last_row_id || null,
+        requestId,
         amount,
         status: "pending",
         pointsDeducted: 0,
