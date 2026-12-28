@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -67,7 +66,9 @@ Withdrawal History
 </div>
 </section>
 
-<button class="refresh" id="refreshBtn" type="button">↻ Refresh History</button>
+<button class="refresh" id="refreshBtn" type="button">
+↻ Refresh History
+</button>
 
 <div class="history-title">
 <span>Withdrawal Records</span>
@@ -93,58 +94,90 @@ Rejected: আপনার Request বাতিল করা হয়েছে। R
 <script>
 "use strict";
 
-const API_BASE_URL="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
+/* CURRENT CLOUDFLARE WORKER API */
+const API_BASE_URL =
+ "https://glo365-api.glo365thailand.workers.dev/api";
 
-const $=id=>document.getElementById(id);
+const TOKEN_KEY = "glo365_token";
 
-let requests=[];
-let loading=false;
+const $ = id => document.getElementById(id);
+
+let requests = [];
+let loading = false;
 let toastTimer;
 
 function getToken(){
- return sessionStorage.getItem(TOKEN_KEY)||"";
+ return sessionStorage.getItem(TOKEN_KEY) || "";
 }
 
 function showToast(message){
- const el=$("toast");
- el.textContent=message;
- el.style.display="block";
+ const el = $("toast");
+ el.textContent = message;
+ el.style.display = "block";
+
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.style.display="none",3500);
+
+ toastTimer = setTimeout(()=>{
+  el.style.display = "none";
+ },3500);
 }
 
+/* API REQUEST */
+
 async function api(path,options={}){
- const headers={...(options.headers||{})};
- const token=getToken();
+ const token = getToken();
 
- if(token)headers.Authorization="Bearer "+token;
- if(options.body!==undefined)headers["Content-Type"]="application/json";
+ if(!token){
+  location.replace("login.html");
+  throw new Error("Please login first.");
+ }
 
- const response=await fetch(API_BASE_URL+path,{
+ const headers = {
+  ...(options.headers || {}),
+  Authorization: "Bearer " + token
+ };
+
+ if(options.body !== undefined){
+  headers["Content-Type"] = "application/json";
+ }
+
+ const response = await fetch(API_BASE_URL + path,{
   ...options,
   headers,
-  credentials:"include",
-  cache:"no-store"
+  credentials: "include",
+  cache: "no-store"
  });
 
- let data={};
- try{data=await response.json()}catch(e){}
+ let data = {};
 
- if(response.status===401){
+ try{
+  data = await response.json();
+ }catch(e){}
+
+ if(response.status === 401){
   sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem("glo365_user");
+  sessionStorage.removeItem("glo365_session");
+
   location.replace("login.html");
+
   throw new Error("Your session has expired.");
  }
 
- if(!response.ok||data.success===false){
-  throw new Error(data.message||data.error||"Unable to load withdrawal history.");
+ if(!response.ok || data.success === false){
+  throw new Error(
+   data.message ||
+   data.error ||
+   "Unable to load withdrawal history."
+  );
  }
 
  return data;
 }
 
-const methodCodes={
+/* PAYMENT METHOD LOGOS */
+
+const methodCodes = {
  "Google Pay":"GPay",
  "PayPal":"PP",
  "bKash":"bK",
@@ -154,89 +187,140 @@ const methodCodes={
  "Bank Transfer":"BANK"
 };
 
+/* DATE FORMAT */
+
 function formatDate(value){
- const date=new Date(value);
- return Number.isNaN(date.getTime())
-  ?"Unavailable"
-  :date.toLocaleString("en-GB");
+ if(!value) return "Unavailable";
+
+ const date = new Date(value);
+
+ if(Number.isNaN(date.getTime())){
+  return "Unavailable";
+ }
+
+ return date.toLocaleString("en-GB");
 }
+
+/* ACCOUNT MASKING */
 
 function maskAccount(value){
- const text=String(value||"");
- return text.length<=4?"••••":"••••••"+text.slice(-4);
+ const text = String(value || "");
+
+ if(!text) return "Unavailable";
+
+ return text.length <= 4
+  ? "••••"
+  : "••••••" + text.slice(-4);
 }
 
+/* RENDER HISTORY */
+
 function renderHistory(){
- const list=$("requestList");
+
+ const list = $("requestList");
+
  list.replaceChildren();
 
- $("requestCount").textContent=requests.length+" Requests";
- $("totalRequests").textContent=requests.length;
+ $("requestCount").textContent =
+  requests.length + " Requests";
 
- const pending=requests.filter(item=>
-  String(item.status||"pending").toLowerCase()==="pending"
+ $("totalRequests").textContent =
+  requests.length;
+
+ const pending = requests.filter(item =>
+  String(item.status || "pending").toLowerCase()
+   === "pending"
  ).length;
 
- $("pendingRequests").textContent=pending;
+ $("pendingRequests").textContent = pending;
 
  if(!requests.length){
-  const empty=document.createElement("div");
-  empty.className="empty";
-  empty.textContent="No withdrawal requests yet.";
+
+  const empty = document.createElement("div");
+
+  empty.className = "empty";
+  empty.textContent = "No withdrawal requests yet.";
+
   list.appendChild(empty);
+
   return;
  }
 
  requests.forEach(request=>{
-  const card=document.createElement("article");
-  card.className="request-card";
 
-  const top=document.createElement("div");
-  top.className="request-top";
+  const card = document.createElement("article");
+  card.className = "request-card";
 
-  const method=document.createElement("div");
-  method.className="request-method";
+  const top = document.createElement("div");
+  top.className = "request-top";
 
-  const logo=document.createElement("span");
-  logo.className="history-logo";
-  logo.textContent=methodCodes[request.method]||"PAY";
+  const method = document.createElement("div");
+  method.className = "request-method";
 
-  const name=document.createElement("span");
-  name.textContent=request.method||"Unknown";
+  const logo = document.createElement("span");
+  logo.className = "history-logo";
+
+  logo.textContent =
+   methodCodes[request.method] || "PAY";
+
+  const name = document.createElement("span");
+
+  name.textContent =
+   request.method || "Unknown";
 
   method.append(logo,name);
 
-  const status=document.createElement("span");
-  const state=String(request.status||"pending").toLowerCase();
+  const status = document.createElement("span");
 
-  status.className="request-status";
+  const state = String(
+   request.status || "pending"
+  ).toLowerCase();
 
-  if(state==="approved")status.classList.add("approved");
-  if(state==="rejected")status.classList.add("rejected");
+  status.className = "request-status";
 
-  status.textContent=state.toUpperCase();
+  if(state === "approved"){
+   status.classList.add("approved");
+  }
+
+  if(state === "rejected"){
+   status.classList.add("rejected");
+  }
+
+  status.textContent = state.toUpperCase();
 
   top.append(method,status);
 
-  const details=document.createElement("div");
-  details.className="request-details";
+  const details = document.createElement("div");
+  details.className = "request-details";
 
-  details.textContent=
-   "Request ID: "+String(request.id||"—")+
-   "\nAccount: "+maskAccount(request.account)+
-   "\nDate: "+formatDate(request.created_at||request.date);
+  details.textContent =
+   "Request ID: " + String(request.id || "—") +
+   "\nAccount: " + maskAccount(request.account) +
+   "\nDate: " + formatDate(request.created_at);
 
-  const amount=document.createElement("div");
-  amount.className="request-amount";
-  amount.textContent=Number(request.amount||0).toFixed(2)+" Points";
+  const amount = document.createElement("div");
+
+  amount.className = "request-amount";
+
+  amount.textContent =
+   Number(request.amount || 0).toLocaleString("en-US") +
+   " Points";
 
   card.append(top,details,amount);
 
-  if(state==="rejected"&&request.rejection_reason){
-   const reason=document.createElement("div");
-   reason.className="request-details";
-   reason.style.color="#d13e4b";
-   reason.textContent="Rejection Reason: "+request.rejection_reason;
+  if(
+   state === "rejected" &&
+   request.rejection_reason
+  ){
+
+   const reason = document.createElement("div");
+
+   reason.className = "request-details";
+   reason.style.color = "#d13e4b";
+
+   reason.textContent =
+    "Rejection Reason: " + request.rejection_reason;
+
    card.appendChild(reason);
   }
 
@@ -244,42 +328,81 @@ function renderHistory(){
  });
 }
 
+/* LOAD WITHDRAWAL HISTORY */
+
 async function loadHistory(){
- if(loading)return;
 
- loading=true;
+ if(loading) return;
 
- const btn=$("refreshBtn");
- btn.disabled=true;
- btn.textContent="Loading...";
+ loading = true;
+
+ const btn = $("refreshBtn");
+
+ btn.disabled = true;
+ btn.textContent = "Loading...";
 
  try{
-  const data=await api("/withdrawals/me");
 
-  requests=Array.isArray(data.requests)?data.requests:[];
+  /*
+   * CURRENT BACKEND ENDPOINT:
+   * GET /api/withdrawal
+   *
+   * Returns:
+   * balance
+   * available_balance
+   * requests[]
+   */
+
+  const data = await api(
+   "/withdrawal?limit=100&offset=0"
+  );
+
+  requests = Array.isArray(data.requests)
+   ? data.requests
+   : [];
 
   renderHistory();
 
  }catch(error){
+
   showToast(error.message);
 
   if(!getToken()){
    location.replace("login.html");
   }else{
-   $("requestList").innerHTML=
-    '<div class="empty">Could not load withdrawal history. Please try again.</div>';
+
+   const list = $("requestList");
+
+   list.replaceChildren();
+
+   const empty = document.createElement("div");
+
+   empty.className = "empty";
+
+   empty.textContent =
+    "Could not load withdrawal history. Please try again.";
+
+   list.appendChild(empty);
   }
 
  }finally{
-  loading=false;
-  btn.disabled=false;
-  btn.textContent="↻ Refresh History";
+
+  loading = false;
+
+  btn.disabled = false;
+  btn.textContent = "↻ Refresh History";
  }
 }
 
-$("refreshBtn").addEventListener("click",loadHistory);
+/* EVENTS */
+
+$("refreshBtn").addEventListener(
+ "click",
+ loadHistory
+);
 
 async function initialize(){
+
  if(!getToken()){
   location.replace("login.html");
   return;
@@ -288,11 +411,19 @@ async function initialize(){
  await loadHistory();
 }
 
-window.addEventListener("pageshow",()=>{
- if(getToken())loadHistory();
+window.addEventListener("pageshow",event=>{
+
+ if(
+  event.persisted &&
+  getToken()
+ ){
+  loadHistory();
+ }
+
 });
 
 initialize();
+
 </script>
 </body>
 </html>
