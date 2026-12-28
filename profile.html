@@ -4,23 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#086dcc">
+<meta name="theme-color" content="#302d2b">
 <title>GLO 365 - My Profile</title>
 
 <style>
 :root{
  --blue:#087bd5;
- --deep:#003d91;
- --navy:#032e78;
- --gold:#ffd66b;
+ --deep:#0753a4;
  --bg:#edf6ff;
- --text:#173653;
- --muted:#71869a;
- --border:#d7e8f6;
+ --text:#26394b;
+ --muted:#74818d;
+ --border:#dce8f2;
 }
-
 *{box-sizing:border-box}
-
 body{
  margin:0;
  padding:0 0 78px;
@@ -28,11 +24,7 @@ body{
  color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
 }
-
 button{font:inherit}
-
-/* MAIN LAYOUT */
-
 .container{
  width:100%;
  max-width:650px;
@@ -40,314 +32,260 @@ button{font:inherit}
  padding:13px;
 }
 
-/* PREMIUM PROFILE CARD */
+/* PROFILE CARD */
 
 .profile-card{
  position:relative;
  overflow:hidden;
- padding:20px 15px 15px;
- border-radius:25px;
+ padding:20px 17px 18px;
+ border-radius:30px;
  background:
-  radial-gradient(ellipse at 85% 15%,#087fe9 0%,transparent 35%),
-  radial-gradient(ellipse at 15% 90%,#0098e8 0%,transparent 38%),
-  linear-gradient(135deg,#0757b8,#003783 55%,#0755c4);
- border:2px solid #a6e8ff;
- box-shadow:
-  0 12px 28px #087acb35,
-  inset 0 0 15px #ffffff20;
+  radial-gradient(circle at 90% 15%,#ffffff 0%,transparent 35%),
+  linear-gradient(135deg,#f9fcff,#dceaf5 55%,#eef5fa);
+ border:1px solid #d3e3ef;
+ box-shadow:0 10px 28px #315b7b20,inset 0 1px 5px #fff;
 }
-
-/* Decorative waves */
 
 .profile-card:before{
  content:"";
  position:absolute;
- width:140%;
- height:180px;
- left:-15%;
- top:170px;
- border-top:5px solid #05d9ff;
+ width:230px;
+ height:230px;
+ right:-100px;
+ top:80px;
  border-radius:50%;
- transform:rotate(-7deg);
- box-shadow:0 -7px 12px #00caff40;
- opacity:.9;
+ border:22px solid #ffffff25;
  pointer-events:none;
 }
-
 .profile-card:after{
  content:"";
  position:absolute;
- width:140%;
- height:170px;
- left:-15%;
- top:180px;
- border-top:5px solid #ffdc79;
+ width:160px;
+ height:160px;
+ right:-55px;
+ top:110px;
  border-radius:50%;
- transform:rotate(-7deg);
+ border:2px solid #ffffff55;
  pointer-events:none;
 }
 
-/* PROFILE INFORMATION */
-
-.profile-main{
+.profile-top{
  position:relative;
  z-index:2;
- display:flex;
+ display:grid;
+ grid-template-columns:112px minmax(0,1fr);
+ gap:15px;
  align-items:center;
- gap:13px;
- min-height:145px;
+ min-height:180px;
 }
 
 .avatar-wrap{
- position:relative;
- width:105px;
- height:105px;
- flex-shrink:0;
- padding:5px;
+ width:112px;
+ height:112px;
+ padding:6px;
  border-radius:50%;
- background:linear-gradient(135deg,#ffffff,#a4ddff);
- border:2px solid #d8f3ff;
- box-shadow:0 0 16px #6cdcff80;
+ background:#fff;
+ border:3px solid #e8f4fc;
+ box-shadow:0 4px 15px #315c7c25;
+ position:relative;
 }
-
 .avatar{
  width:100%;
  height:100%;
- border-radius:50%;
  overflow:hidden;
+ border-radius:50%;
  background:#dceeff;
 }
-
 .avatar img{
  width:100%;
  height:100%;
  object-fit:cover;
 }
-
 .online-dot{
  position:absolute;
- right:1px;
- bottom:3px;
- width:24px;
- height:24px;
+ right:0;
+ bottom:4px;
+ width:29px;
+ height:29px;
  border-radius:50%;
- background:#08d34d;
- border:4px solid white;
+ background:#08c85a;
+ border:5px solid white;
 }
 
 .profile-details{
  min-width:0;
- flex:1;
- color:white;
+ position:relative;
+ z-index:2;
 }
+.member-badge{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ min-width:112px;
+ padding:8px 17px;
+ border-radius:25px;
+ color:white;
+ font-size:15px;
+ font-weight:900;
+ background:linear-gradient(135deg,#8997a5,#536273);
+ box-shadow:0 3px 9px #34495e30;
+ margin-bottom:12px;
+}
+.member-badge span{font-size:17px}
 
+.username-row{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ min-width:0;
+}
 .profile-name{
  font-size:25px;
  font-weight:900;
- margin-bottom:5px;
+ color:#172536;
  overflow-wrap:anywhere;
- text-shadow:0 2px 5px #001d5480;
 }
+.copy-btn{
+ flex-shrink:0;
+ border:0;
+ background:transparent;
+ color:#26394b;
+ font-size:23px;
+ padding:3px;
+ cursor:pointer;
+}
+.full-name{
+ margin-top:10px;
+ color:#64717e;
+ font-size:15px;
+ font-weight:800;
+ overflow-wrap:anywhere;
+}
+.join-date{
+ margin-top:12px;
+ color:#687887;
+ font-size:13px;
+ font-weight:700;
+ line-height:1.5;
+}
+.join-date strong{color:#34495b}
 
 .user-id{
- font-size:12px;
- color:#d4eaff;
- line-height:1.5;
+ margin-top:7px;
+ font-size:10px;
+ color:#8a98a4;
  overflow-wrap:anywhere;
- margin-bottom:8px;
 }
 
-.verified{
- display:inline-flex;
- align-items:center;
- gap:5px;
- background:linear-gradient(135deg,#00df78,#009d51);
- border:1px solid #70ffae;
- color:white;
- padding:7px 12px;
- border-radius:25px;
- font-size:11px;
- font-weight:900;
- box-shadow:0 3px 9px #001b4b40;
-}
-
-.unverified{
- background:linear-gradient(135deg,#ffb832,#d77b00);
- border-color:#ffdc86;
-}
-
-.bio{
- color:#f0f8ff;
- font-size:14px;
- margin-top:9px;
- line-height:1.4;
-}
-
-/* GLO 365 BRAND */
-
-.brand{
- position:absolute;
- z-index:2;
- right:10px;
- top:25px;
- width:105px;
- text-align:center;
- color:#ffdf80;
-}
-
-.brand-crown{
- font-size:35px;
- line-height:1;
- filter:drop-shadow(0 3px 4px #0005);
-}
-
-.brand-name{
- font-size:19px;
- font-weight:1000;
- color:#fff;
- text-shadow:0 2px 5px #0005;
- margin-top:5px;
-}
-
-.brand-stars{
- color:#ffdc70;
- font-size:16px;
- margin-top:5px;
- letter-spacing:3px;
-}
-
-/* WALLET CARD */
+/* WALLET */
 
 .balance-box{
  position:relative;
  z-index:3;
- margin-top:18px;
- padding:16px 13px;
- min-height:130px;
- border-radius:21px;
- border:2px solid #d4edff;
- background:linear-gradient(135deg,#ffffff,#eaf5ff);
- box-shadow:
- 0 6px 18px #001e5b35,
- inset 0 1px 4px white;
+ margin-top:15px;
+ padding:17px 15px;
+ min-height:132px;
+ border-radius:25px;
+ border:1px solid #e1edf6;
+ background:linear-gradient(135deg,#ffffff,#edf5fb);
+ box-shadow:0 5px 16px #315b7b15,inset 0 1px 4px white;
  display:flex;
  align-items:center;
- gap:12px;
+ gap:13px;
 }
-
 .wallet-icon{
  width:75px;
  height:75px;
  flex-shrink:0;
- border-radius:16px;
+ border-radius:18px;
  display:flex;
  align-items:center;
  justify-content:center;
- background:linear-gradient(145deg,#e5f6ff,#cce9ff);
- font-size:45px;
+ background:linear-gradient(145deg,#e5f4ff,#d1e8f7);
+ font-size:42px;
 }
-
 .balance-divider{
- width:2px;
- height:75px;
- background:#b7d8f3;
+ width:3px;
+ height:80px;
+ background:#b8d1e3;
+ border-radius:5px;
  flex-shrink:0;
 }
-
-.balance-info{
- flex:1;
- min-width:0;
-}
-
+.balance-info{flex:1;min-width:0}
 .balance-label{
- font-size:12px;
- color:#61778e;
+ font-size:13px;
+ color:#687887;
  font-weight:900;
  line-height:1.4;
 }
-
 .balance-value{
- font-size:clamp(23px,6vw,36px);
+ font-size:clamp(25px,7vw,37px);
  font-weight:1000;
- color:#0752ad;
- margin-top:7px;
+ color:#26394b;
+ margin-top:8px;
  overflow-wrap:anywhere;
  letter-spacing:-1px;
 }
-
 .refresh-balance{
  margin-top:9px;
  display:inline-flex;
  align-items:center;
- gap:5px;
- padding:7px 11px;
+ gap:7px;
+ padding:8px 14px;
  border-radius:25px;
- border:1px solid #a9d4f6;
- background:#eaf6ff;
- color:#0875c9;
- font-size:11px;
+ border:1px solid #c7d9e7;
+ background:#f6fbff;
+ color:#315b78;
+ font-size:13px;
  font-weight:900;
  cursor:pointer;
 }
-
-.refresh-balance:disabled{
- opacity:.6;
-}
-
+.refresh-balance:disabled{opacity:.6}
 .refresh-balance.loading span{
  display:inline-block;
  animation:spin .8s linear infinite;
 }
+@keyframes spin{to{transform:rotate(360deg)}}
 
-@keyframes spin{
- to{transform:rotate(360deg)}
-}
-
-/* DEPOSIT WITHDRAW */
+/* DEPOSIT / WITHDRAW */
 
 .profile-buttons{
  position:relative;
  z-index:3;
  display:flex;
- gap:12px;
+ gap:13px;
  margin-top:17px;
 }
-
 .action-btn{
  flex:1;
  min-width:0;
- min-height:62px;
+ min-height:66px;
  border-radius:35px;
  display:flex;
  align-items:center;
  justify-content:center;
  gap:9px;
  text-decoration:none;
- color:white;
- font-size:17px;
- font-weight:900;
- border:2px solid #ffffff70;
- box-shadow:0 5px 12px #001c5360;
- transition:transform .2s;
+ color:#fff;
+ font-size:18px;
+ font-weight:1000;
+ letter-spacing:.2px;
+ border:3px solid #ffffffb5;
+ box-shadow:0 6px 14px #183b5b35;
+ transition:transform .2s,filter .2s;
+ text-shadow:0 1px 2px #0002;
 }
-
-.action-btn:active{
- transform:scale(.97);
-}
-
+.action-btn:active{transform:scale(.97)}
 .deposit-btn{
- background:linear-gradient(135deg,#00df91,#008d72);
- border-color:#4affd3;
+ background:linear-gradient(135deg,#00d99a,#008f70);
+ border-color:#8af4d1;
 }
-
 .withdraw-btn{
- background:linear-gradient(135deg,#c51cff,#5015d8);
- border-color:#e19aff;
+ background:linear-gradient(135deg,#c41cff,#6815d7);
+ border-color:#e5a0ff;
 }
-
-.action-icon{
- font-size:26px;
-}
+.action-icon{font-size:27px;font-weight:1000}
 
 /* MEMBER CENTER */
 
@@ -357,35 +295,30 @@ button{font:inherit}
  gap:10px;
  margin:27px 3px 15px;
 }
-
 .heading-line{
- width:5px;
- height:25px;
+ width:6px;
+ height:27px;
  background:#087bd5;
  border-radius:10px;
 }
-
 .member-heading h3{
  margin:0;
  color:#183653;
  font-size:21px;
  font-weight:900;
 }
-
 .member-panel{
- padding:15px 8px;
- background:#ffffffd9;
+ padding:17px 8px;
+ background:#ffffffdf;
  border:1px solid #dceafb;
  border-radius:23px;
  box-shadow:0 4px 15px #175a9010;
 }
-
 .member-menu{
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
  gap:22px 5px;
 }
-
 .member-item{
  min-width:0;
  text-decoration:none;
@@ -397,7 +330,6 @@ button{font:inherit}
  gap:7px;
  cursor:pointer;
 }
-
 .member-icon{
  width:68px;
  height:68px;
@@ -410,7 +342,6 @@ button{font:inherit}
  font-size:32px;
  box-shadow:0 3px 8px #a77b2710;
 }
-
 .member-item strong{
  font-size:11px;
  line-height:1.35;
@@ -418,7 +349,7 @@ button{font:inherit}
  overflow-wrap:anywhere;
 }
 
-/* BOTTOM NAVIGATION */
+/* BOTTOM NAV */
 
 .bottom-nav{
  position:fixed;
@@ -433,7 +364,6 @@ button{font:inherit}
  z-index:20;
  box-shadow:0 -3px 12px #164e7510;
 }
-
 .nav-item{
  text-decoration:none;
  color:#8295a6;
@@ -444,16 +374,8 @@ button{font:inherit}
  gap:4px;
  font-size:12px;
 }
-
-.nav-item span{
- font-size:24px;
-}
-
-.nav-item.active{
- color:#0875c9;
- font-weight:900;
-}
-
+.nav-item span{font-size:24px}
+.nav-item.active{color:#0875c9;font-weight:900}
 .nav-profile-img{
  width:31px;
  height:31px;
@@ -479,12 +401,7 @@ button{font:inherit}
  visibility:hidden;
  transition:.25s;
 }
-
-.modal-overlay.show{
- opacity:1;
- visibility:visible;
-}
-
+.modal-overlay.show{opacity:1;visibility:visible}
 .logout-modal{
  width:100%;
  max-width:340px;
@@ -494,30 +411,15 @@ button{font:inherit}
  text-align:center;
  box-shadow:0 18px 55px #0004;
 }
-
-.logout-icon{
- font-size:35px;
- margin-bottom:12px;
-}
-
-.logout-modal h3{
- margin:0;
- color:#243c50;
- font-size:20px;
-}
-
+.logout-icon{font-size:35px;margin-bottom:12px}
+.logout-modal h3{margin:0;color:#243c50;font-size:20px}
 .logout-modal p{
  margin:10px 0 21px;
  color:#8393a0;
  font-size:12px;
  line-height:1.7;
 }
-
-.logout-actions{
- display:flex;
- gap:10px;
-}
-
+.logout-actions{display:flex;gap:10px}
 .modal-btn{
  flex:1;
  border:0;
@@ -527,16 +429,8 @@ button{font:inherit}
  font-weight:900;
  cursor:pointer;
 }
-
-.cancel-btn{
- color:#587084;
- background:#edf3f8;
-}
-
-.confirm-logout{
- color:white;
- background:linear-gradient(135deg,#ef6871,#d83c50);
-}
+.cancel-btn{color:#587084;background:#edf3f8}
+.confirm-logout{color:white;background:linear-gradient(135deg,#ef6871,#d83c50)}
 
 /* TOAST */
 
@@ -559,103 +453,44 @@ button{font:inherit}
  max-width:90%;
  text-align:center;
 }
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
-.toast.show{
- opacity:1;
- visibility:visible;
- transform:translate(-50%,0);
-}
-
-/* MOBILE RESPONSIVE */
+/* MOBILE */
 
 @media(max-width:420px){
-
  .container{padding:10px}
-
- .profile-card{
-  padding:15px 11px 13px;
-  border-radius:21px;
+ .profile-card{padding:15px 11px 14px;border-radius:25px}
+ .profile-top{
+  grid-template-columns:91px minmax(0,1fr);
+  gap:11px;
+  min-height:160px;
  }
-
- .profile-main{
-  gap:9px;
-  min-height:130px;
- }
-
- .avatar-wrap{
-  width:82px;
-  height:82px;
- }
-
+ .avatar-wrap{width:91px;height:91px}
  .profile-name{font-size:21px}
-
- .user-id{font-size:10px}
-
- .bio{font-size:12px}
-
- .brand{
-  right:5px;
-  top:12px;
-  width:75px;
- }
-
- .brand-crown{font-size:26px}
- .brand-name{font-size:15px}
-
- .balance-box{
-  gap:8px;
-  padding:12px 8px;
-  min-height:112px;
- }
-
- .wallet-icon{
-  width:49px;
-  height:55px;
-  font-size:32px;
- }
-
- .balance-divider{height:65px}
-
+ .member-badge{font-size:13px;padding:7px 13px;min-width:100px}
+ .full-name{font-size:13px;margin-top:8px}
+ .join-date{font-size:11px;margin-top:9px}
+ .user-id{font-size:9px}
+ .balance-box{gap:9px;padding:13px 9px;min-height:112px}
+ .wallet-icon{width:53px;height:57px;font-size:31px}
+ .balance-divider{height:67px}
  .balance-label{font-size:10px}
-
- .balance-value{
-  font-size:clamp(20px,6vw,27px);
- }
-
- .action-btn{
-  min-height:52px;
-  font-size:14px;
-  gap:5px;
- }
-
- .action-icon{font-size:21px}
-
- .member-icon{
-  width:57px;
-  height:57px;
-  font-size:27px;
- }
-
+ .balance-value{font-size:clamp(22px,6.5vw,29px)}
+ .refresh-balance{font-size:11px;padding:7px 11px}
+ .action-btn{min-height:58px;font-size:15px;gap:5px}
+ .action-icon{font-size:23px}
+ .member-icon{width:57px;height:57px;font-size:27px}
  .member-item strong{font-size:9px}
-
  .member-menu{gap:19px 3px}
 }
-
 @media(max-width:340px){
-
- .brand{display:none}
-
- .profile-name{font-size:20px}
-
- .member-icon{
-  width:49px;
-  height:49px;
-  font-size:23px;
- }
-
+ .profile-top{grid-template-columns:75px minmax(0,1fr);gap:8px}
+ .avatar-wrap{width:75px;height:75px}
+ .profile-name{font-size:19px}
+ .member-badge{font-size:11px}
+ .action-btn{font-size:13px}
+ .member-icon{width:49px;height:49px;font-size:23px}
  .member-item strong{font-size:8px}
-
- .action-btn{font-size:12px}
 }
 </style>
 </head>
@@ -664,11 +499,9 @@ button{font:inherit}
 
 <main class="container">
 
-<!-- PROFILE CARD -->
-
 <section class="profile-card">
 
- <div class="profile-main">
+ <div class="profile-top">
 
   <div class="avatar-wrap">
    <div class="avatar" id="avatar">👤</div>
@@ -677,81 +510,59 @@ button{font:inherit}
 
   <div class="profile-details">
 
-   <div class="profile-name" id="profileName">
-    Loading...
+   <div class="member-badge">
+    <span>✦</span> MEMBER
    </div>
 
-   <div class="user-id" id="userId">
-    User ID: --
+   <div class="username-row">
+    <div class="profile-name" id="profileName">Loading...</div>
+    <button class="copy-btn" type="button"
+     onclick="copyUsername()" aria-label="Copy username">▣</button>
    </div>
 
-   <div id="accountStatus"></div>
+   <div class="full-name" id="fullName">--</div>
 
-   <div class="bio" id="profileBio">
-    Welcome to GLO 365
+   <div class="join-date">
+    Joined: <strong id="joinDate">--</strong>
    </div>
 
-  </div>
+   <div class="user-id" id="userId">User ID: --</div>
 
-  <div class="brand">
-   <div class="brand-crown">👑</div>
-   <div class="brand-name">GLO 365</div>
-   <div class="brand-stars">★ ★ ★</div>
   </div>
 
  </div>
-
- <!-- WALLET BALANCE -->
 
  <div class="balance-box">
 
   <div class="wallet-icon">👛</div>
-
   <div class="balance-divider"></div>
 
   <div class="balance-info">
+   <div class="balance-label">WALLET BALANCE (THB)</div>
 
-   <div class="balance-label">
-    WALLET BALANCE (THB)
-   </div>
+   <div class="balance-value" id="walletBalance">฿ 0.00</div>
 
-   <div class="balance-value" id="walletBalance">
-    ฿ 0.00
-   </div>
-
-   <button
-    class="refresh-balance"
-    id="refreshBalanceBtn"
-    type="button"
-    onclick="refreshBalance()">
-
+   <button class="refresh-balance" id="refreshBalanceBtn"
+    type="button" onclick="refreshBalance()">
     <span>↻</span> Refresh
-
    </button>
-
   </div>
 
  </div>
 
- <!-- DEPOSIT / WITHDRAW -->
-
  <div class="profile-buttons">
 
   <a class="action-btn deposit-btn" href="deposit.html">
-   <span class="action-icon">✚</span>
-   Deposit
+   <span class="action-icon">✚</span> Deposit
   </a>
 
   <a class="action-btn withdraw-btn" href="withdraw.html">
-   <span class="action-icon">⇧</span>
-   Withdraw
+   <span class="action-icon">⇧</span> Withdraw
   </a>
 
  </div>
 
 </section>
-
-<!-- MEMBER CENTER -->
 
 <div class="member-heading">
  <span class="heading-line"></span>
@@ -759,7 +570,6 @@ button{font:inherit}
 </div>
 
 <section class="member-panel">
-
  <div class="member-menu">
 
   <a class="member-item" href="rewards.html">
@@ -834,432 +644,228 @@ button{font:inherit}
   </div>
 
  </div>
-
 </section>
-
 </main>
 
-<!-- BOTTOM NAVIGATION -->
-
 <nav class="bottom-nav">
-
- <a class="nav-item" href="home.html">
-  <span>🏠</span>
-  Home
- </a>
-
- <a class="nav-item" href="mybets.html">
-  <span>🎯</span>
-  My Bets
- </a>
-
- <a class="nav-item" href="results.html">
-  <span>🏆</span>
-  Results
- </a>
-
+ <a class="nav-item" href="home.html"><span>🏠</span>Home</a>
+ <a class="nav-item" href="mybets.html"><span>🎯</span>My Bets</a>
+ <a class="nav-item" href="results.html"><span>🏆</span>Results</a>
  <a class="nav-item active" href="profile.html">
-  <img class="nav-profile-img"
-   id="navProfileAvatar"
-   alt="Profile">
+  <img class="nav-profile-img" id="navProfileAvatar" alt="Profile">
   Profile
  </a>
-
 </nav>
 
-<!-- LOGOUT MODAL -->
-
 <div class="modal-overlay" id="logoutModal">
-
  <div class="logout-modal">
-
   <div class="logout-icon">🚪</div>
-
   <h3>Logout Account?</h3>
-
-  <p>
-   Are you sure you want to logout from your GLO 365 account?
-   You will need to login again to access your account.
-  </p>
-
+  <p>Are you sure you want to logout from your GLO 365 account? You will need to login again to access your account.</p>
   <div class="logout-actions">
-
-   <button class="modal-btn cancel-btn"
-    type="button"
-    onclick="closeLogoutModal()">
-    Cancel
-   </button>
-
-   <button class="modal-btn confirm-logout"
-    id="confirmLogoutBtn"
-    type="button"
-    onclick="confirmLogout()">
-    Logout
-   </button>
-
+   <button class="modal-btn cancel-btn" type="button" onclick="closeLogoutModal()">Cancel</button>
+   <button class="modal-btn confirm-logout" id="confirmLogoutBtn" type="button" onclick="confirmLogout()">Logout</button>
   </div>
-
  </div>
-
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
-
 "use strict";
 
-/* EXISTING BACKEND CONNECTION */
+const API_BASE="https://glo365-api.glo365thailand.workers.dev/api";
+const TOKEN_KEY="glo365_token";
+let token=sessionStorage.getItem(TOKEN_KEY)||"";
+let currentUser=null;
+let currentProfile={};
+let isLoggingOut=false;
+let isRefreshingBalance=false;
 
-const API_BASE =
- "https://glo365-api.glo365thailand.workers.dev/api";
-
-const TOKEN_KEY = "glo365_token";
-
-let token = sessionStorage.getItem(TOKEN_KEY) || "";
-
-let currentUser = null;
-let currentProfile = {};
-
-let isLoggingOut = false;
-let isRefreshingBalance = false;
-
-const DEFAULT_AVATAR =
- "data:image/svg+xml;charset=UTF-8," +
+const DEFAULT_AVATAR=
+ "data:image/svg+xml;charset=UTF-8,"+
  encodeURIComponent(`
- <svg xmlns="http://www.w3.org/2000/svg"
- viewBox="0 0 120 120">
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
  <circle cx="60" cy="60" r="60" fill="#dceeff"/>
- <path d="M10 120 Q14 80 60 80 Q106 80 110 120Z"
- fill="#1878ce"/>
- <ellipse cx="60" cy="52" rx="26" ry="31"
- fill="#e9b58f"/>
- <path d="M34 48 Q28 13 59 12 Q91 12 86 49
- L79 35 Q60 26 42 37Z" fill="#172d4c"/>
+ <path d="M10 120 Q14 80 60 80 Q106 80 110 120Z" fill="#1878ce"/>
+ <ellipse cx="60" cy="52" rx="26" ry="31" fill="#e9b58f"/>
+ <path d="M34 48 Q28 13 59 12 Q91 12 86 49 L79 35 Q60 26 42 37Z" fill="#172d4c"/>
  <circle cx="49" cy="55" r="3" fill="#25364a"/>
  <circle cx="71" cy="55" r="3" fill="#25364a"/>
- </svg>
- `);
-
-/* TOAST */
+ </svg>`);
 
 function toast(message){
-
- const el = document.getElementById("toast");
-
- el.textContent = message;
+ const el=document.getElementById("toast");
+ el.textContent=message;
  el.classList.add("show");
-
  clearTimeout(toast.timer);
-
- toast.timer = setTimeout(()=>{
-  el.classList.remove("show");
- },2800);
-
+ toast.timer=setTimeout(()=>el.classList.remove("show"),2800);
 }
 
-/* API REQUEST */
-
 async function api(path,options={}){
+ const headers={...(options.headers||{})};
+ if(token)headers.Authorization="Bearer "+token;
+ if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
 
- const headers = {
-  ...(options.headers || {})
- };
-
- if(token){
-  headers.Authorization = "Bearer " + token;
- }
-
- if(options.body && !headers["Content-Type"]){
-  headers["Content-Type"] = "application/json";
- }
-
- const response = await fetch(API_BASE + path,{
-  ...options,
-  headers,
-  credentials:"omit",
-  cache:"no-store"
+ const response=await fetch(API_BASE+path,{
+  ...options,headers,credentials:"omit",cache:"no-store"
  });
 
  let data={};
+ try{data=await response.json()}
+ catch{throw new Error("Invalid server response.")}
 
- try{
-  data=await response.json();
- }catch{
-  throw new Error("Invalid server response.");
+ if(response.status===401)throw new Error("Session expired. Please login again.");
+ if(!response.ok||data.success===false){
+  throw new Error(data.message||data.error||"Request failed ("+response.status+")");
  }
-
- if(response.status===401){
-  throw new Error("Session expired. Please login again.");
- }
-
- if(!response.ok || data.success===false){
-  throw new Error(
-   data.message ||
-   data.error ||
-   "Request failed ("+response.status+")"
-  );
- }
-
  return data;
-
 }
 
-/* PROFILE AVATAR */
-
 function setAvatar(source){
-
- const imageSource=source || DEFAULT_AVATAR;
-
+ const imageSource=source||DEFAULT_AVATAR;
  const main=document.getElementById("avatar");
-
  main.replaceChildren();
 
  const img=document.createElement("img");
-
  img.alt="Profile picture";
  img.src=imageSource;
-
  img.onerror=()=>{
   img.onerror=null;
   img.src=DEFAULT_AVATAR;
  };
-
  main.appendChild(img);
 
  const nav=document.getElementById("navProfileAvatar");
-
  nav.src=imageSource;
-
  nav.onerror=()=>{
   nav.onerror=null;
   nav.src=DEFAULT_AVATAR;
  };
-
 }
 
-/* PROFILE DATA */
-
-function extractUser(data){
-
- return data.user ||
-        data.profile ||
-        data.account ||
-        data;
-
+function formatJoinDate(value){
+ if(!value)return "--";
+ const date=new Date(value);
+ if(!Number.isFinite(date.getTime()))return "--";
+ return new Intl.DateTimeFormat("en-CA",{
+  year:"numeric",month:"2-digit",day:"2-digit",
+  timeZone:"Asia/Dhaka"
+ }).format(date);
 }
 
 function renderProfile(){
+ if(!currentUser)return;
 
- if(!currentUser) return;
+ const username=currentUser.username||"GLO 365 Member";
+ const fullName=currentProfile.full_name||currentUser.full_name||"";
 
- const username=currentUser.username || "";
+ document.getElementById("profileName").textContent=username;
+ document.getElementById("fullName").textContent=fullName||"GLO 365 Member";
+ document.getElementById("userId").textContent="User ID: "+(currentUser.id||"--");
 
- const fullName=
-  currentProfile.full_name ||
-  currentUser.full_name ||
-  username;
+ const joined=currentProfile.created_at||currentUser.created_at;
+ document.getElementById("joinDate").textContent=formatJoinDate(joined);
 
- document.getElementById("profileName").textContent=
-  fullName || "GLO 365 User";
-
- document.getElementById("userId").textContent=
-  "User ID: " + (currentUser.id || "--");
-
- document.getElementById("profileBio").textContent=
-  currentProfile.bio || "Welcome to GLO 365";
-
- const status=String(
-  currentUser.status || "active"
- ).toLowerCase();
-
- const statusEl=
-  document.getElementById("accountStatus");
-
- statusEl.replaceChildren();
-
- const badge=document.createElement("span");
-
- if(status==="active"){
-
-  badge.className="verified";
-  badge.textContent="✓ Active Account";
-
- }else{
-
-  badge.className="verified unverified";
-  badge.textContent=status.toUpperCase();
-
- }
-
- statusEl.appendChild(badge);
-
- setAvatar(
-  currentProfile.avatar ||
-  currentUser.avatar ||
-  DEFAULT_AVATAR
- );
-
+ setAvatar(currentProfile.avatar||currentUser.avatar||DEFAULT_AVATAR);
 }
-
-/* PROFILE API */
 
 async function loadProfile(){
-
  const data=await api("/profile/me");
-
- currentProfile=data.profile || {};
-
+ currentProfile=data.profile||{};
  renderProfile();
-
 }
-
-/* WALLET API */
 
 async function loadBalance(){
-
  const data=await api("/wallet");
+ const wallet=data.wallet||data;
+ const balance=Number(wallet.balance??0);
 
- const wallet=data.wallet || data;
-
- const balance=Number(wallet.balance ?? 0);
-
- if(!Number.isFinite(balance)){
-  throw new Error("Invalid wallet balance received.");
- }
+ if(!Number.isFinite(balance))throw new Error("Invalid wallet balance received.");
 
  document.getElementById("walletBalance").textContent=
-  "฿ " + balance.toLocaleString("en-US",{
-   minimumFractionDigits:2,
-   maximumFractionDigits:2
+  "฿ "+balance.toLocaleString("en-US",{
+   minimumFractionDigits:2,maximumFractionDigits:2
   });
-
 }
 
-/* REFRESH BALANCE */
+window.copyUsername=async function(){
+ const value=currentUser?.username||"";
+ if(!value){toast("Username is not available.");return;}
+ try{
+  await navigator.clipboard.writeText(value);
+  toast("Username copied.");
+ }catch{
+  toast("Unable to copy username.");
+ }
+};
 
 window.refreshBalance=async function(){
-
- if(isRefreshingBalance) return;
+ if(isRefreshingBalance)return;
 
  const btn=document.getElementById("refreshBalanceBtn");
-
  isRefreshingBalance=true;
-
  btn.disabled=true;
  btn.classList.add("loading");
  btn.innerHTML="<span>↻</span> Loading";
 
  try{
-
   await loadBalance();
-
   toast("Wallet balance updated successfully.");
-
  }catch(error){
-
-  toast(error.message || "Unable to refresh balance.");
-
+  toast(error.message||"Unable to refresh balance.");
   if(/session|login|token|401/i.test(error.message)){
-
    sessionStorage.removeItem(TOKEN_KEY);
-
-   setTimeout(()=>{
-    location.replace("login.html");
-   },1000);
-
+   setTimeout(()=>location.replace("login.html"),1000);
   }
-
  }finally{
-
   isRefreshingBalance=false;
-
   btn.disabled=false;
   btn.classList.remove("loading");
   btn.innerHTML="<span>↻</span> Refresh";
-
  }
-
 };
 
-/* LOGOUT */
-
 window.logout=function(){
-
- if(isLoggingOut) return;
-
- document.getElementById("logoutModal")
- .classList.add("show");
-
+ if(isLoggingOut)return;
+ document.getElementById("logoutModal").classList.add("show");
 };
 
 window.closeLogoutModal=function(){
-
- if(isLoggingOut) return;
-
- document.getElementById("logoutModal")
- .classList.remove("show");
-
+ if(isLoggingOut)return;
+ document.getElementById("logoutModal").classList.remove("show");
 };
 
 window.confirmLogout=async function(){
-
- if(isLoggingOut) return;
+ if(isLoggingOut)return;
 
  isLoggingOut=true;
-
  const btn=document.getElementById("confirmLogoutBtn");
-
  btn.disabled=true;
  btn.textContent="Logging out...";
 
  try{
-
-  await api("/auth/logout",{
-   method:"POST"
-  });
-
+  await api("/auth/logout",{method:"POST"});
  }catch(error){
-
   console.warn("Logout request failed:",error);
-
  }finally{
-
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem("glo365_user");
   sessionStorage.removeItem("glo365_session");
   sessionStorage.removeItem("glo365_pending_deposit");
-
   location.replace("login.html");
-
  }
-
 };
 
-/* MODAL EVENTS */
-
-document.getElementById("logoutModal")
-.addEventListener("click",function(event){
-
- if(event.target===this){
-  closeLogoutModal();
- }
-
+document.getElementById("logoutModal").addEventListener("click",function(event){
+ if(event.target===this)closeLogoutModal();
 });
-
 document.addEventListener("keydown",function(event){
-
- if(event.key==="Escape"){
-  closeLogoutModal();
- }
-
+ if(event.key==="Escape")closeLogoutModal();
 });
-
-/* INITIALIZE */
 
 async function initialize(){
-
  setAvatar(DEFAULT_AVATAR);
 
  if(!token){
@@ -1268,59 +874,38 @@ async function initialize(){
  }
 
  try{
-
   const authData=await api("/auth/me");
+  currentUser=authData.user||authData.profile||authData.account||authData;
 
-  currentUser=extractUser(authData);
-
-  if(!currentUser || !currentUser.id){
+  if(!currentUser||!currentUser.id){
    throw new Error("Account information could not be loaded.");
   }
 
-  await Promise.all([
-   loadProfile(),
-   loadBalance()
-  ]);
+  await Promise.all([loadProfile(),loadBalance()]);
 
  }catch(error){
-
   console.error("Profile initialization error:",error);
 
   if(/401|403|unauthorized|token|authentication|session/i.test(error.message)){
-
    sessionStorage.removeItem(TOKEN_KEY);
    location.replace("login.html");
    return;
-
   }
 
-  document.getElementById("profileName").textContent=
-   "Unable to load";
-
-  document.getElementById("profileBio").textContent=
-   error.message;
-
-  toast(error.message || "Could not load your profile.");
-
+  document.getElementById("profileName").textContent="Unable to load";
+  document.getElementById("fullName").textContent=error.message;
+  toast(error.message||"Could not load your profile.");
  }
-
 }
 
-/* REFRESH WHEN RETURNING TO PAGE */
-
 window.addEventListener("pageshow",()=>{
-
- if(currentUser && !isLoggingOut){
-
+ if(currentUser&&!isLoggingOut){
   loadProfile().catch(console.error);
   loadBalance().catch(console.error);
-
  }
-
 });
 
 initialize();
-
 })();
 </script>
 
