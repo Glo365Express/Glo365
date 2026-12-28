@@ -4,12 +4,14 @@
  * Authentication & Authorization Middleware
  * Cloudflare Workers + D1
  *
+ * Primary Super Admin: Chawdree
  * Supports TEXT user IDs.
- * Uses referred_by_user_id from the live D1 schema.
  */
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
+const PRIMARY_ADMIN_USERNAME = "chawdree";
 
 function base64url(bytes) {
   let binary = "";
@@ -65,7 +67,6 @@ export function getBearerToken(request) {
 
 /**
  * Verify JWT signature and payload.
- * User IDs are strings, not integers.
  */
 export async function verifyJwt(token, secret) {
   try {
@@ -243,6 +244,9 @@ export function requireAdmin(auth) {
   return null;
 }
 
+/**
+ * Only Chawdree can use Primary Super Admin permissions.
+ */
 export function requirePrimaryAdmin(auth) {
   const denied = requireAuth(auth);
 
@@ -252,11 +256,13 @@ export function requirePrimaryAdmin(auth) {
 
   if (
     auth.user.role !== "admin" ||
-    String(auth.user.username).toLowerCase() !== "adminglo365"
+    String(auth.user.username || "")
+      .trim()
+      .toLowerCase() !== PRIMARY_ADMIN_USERNAME
   ) {
     return {
       success: false,
-      message: "Primary Admin permission required.",
+      message: "Primary Super Admin permission required.",
       status: 403
     };
   }
