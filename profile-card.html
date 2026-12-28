@@ -16,7 +16,7 @@ button{font:inherit}
 
 /* HEADER */
 .header{
- height:125px;
+ height:105px;
  background:
  radial-gradient(circle at 15% 25%,#403a34 0 17%,transparent 17.5%),
  radial-gradient(circle at 95% 80%,#403a34 0 10%,transparent 10.5%),
@@ -28,22 +28,22 @@ button{font:inherit}
  color:#fff;
 }
 .back{
- position:absolute;left:25px;top:25px;
+ position:absolute;left:17px;top:22px;
  color:white;text-decoration:none;
- font-size:65px;line-height:1;font-weight:300;
+ font-size:55px;line-height:1;font-weight:300;
 }
 .header h1{
- margin:0;font-size:clamp(29px,6vw,46px);font-weight:900;
+ margin:0;font-size:clamp(29px,6vw,43px);font-weight:900;
 }
 
-/* ACCOUNT CARD */
+/* PROFILE CARD */
 .account-card{
  position:relative;
  margin:0;
- padding:145px 30px 42px;
- min-height:570px;
+ padding:105px 25px 28px;
+ min-height:0;
  overflow:hidden;
- border-radius:35px 0 35px 35px;
+ border-radius:28px 0 28px 28px;
  background:linear-gradient(120deg,#edf4ff,#dce8fa 60%,#d3e1f4);
 }
 
@@ -58,228 +58,327 @@ button{font:inherit}
  pointer-events:none;
 }
 
-/* BRAND RIBBON */
+/* RED BRAND RIBBON */
 .brand-ribbon{
  position:absolute;
  top:0;right:0;
- width:47%;min-width:330px;height:98px;
+ width:52%;
+ height:75px;
  background:linear-gradient(180deg,#ff5b61,#d90014);
  color:#fff;
- display:flex;align-items:center;justify-content:center;
- gap:13px;border-radius:0 0 0 65px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ border-radius:0 0 0 48px;
  box-shadow:0 5px 12px #7c17252a;
  z-index:5;
 }
 .brand-check{
- width:42px;height:42px;
- border:4px solid #fff;border-radius:5px;
+ width:34px;height:34px;
+ border:3px solid #fff;border-radius:5px;
  display:flex;align-items:center;justify-content:center;
- font-size:31px;font-weight:900;line-height:1;
+ font-size:25px;font-weight:900;
 }
-.brand-text{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
-.brand-text b{font-size:clamp(28px,5vw,43px);font-weight:1000}
-.brand-text span{font-size:clamp(13px,2.4vw,21px);font-weight:900}
-.brand-arrow{font-size:58px;font-weight:300;line-height:1}
+.brand-text{
+ display:flex;align-items:baseline;gap:4px;white-space:nowrap;
+}
+.brand-text b{font-size:clamp(22px,4.5vw,34px);font-weight:1000}
+.brand-text span{font-size:clamp(10px,2vw,17px);font-weight:900}
+.brand-arrow{font-size:45px;font-weight:300;line-height:1}
 
-/* PROFILE */
+/* PROFILE INFORMATION */
 .profile-row{
- position:relative;z-index:2;
+ position:relative;
+ z-index:2;
  display:grid;
- grid-template-columns:minmax(170px,34%) 1fr;
- align-items:center;gap:28px;
+ grid-template-columns:minmax(125px,32%) 1fr;
+ align-items:center;
+ gap:20px;
 }
 .avatar-column{position:relative}
 .avatar-frame{
- width:min(100%,230px);
+ width:min(100%,190px);
  aspect-ratio:1;
  border-radius:50%;
- padding:10px;
+ padding:8px;
  background:#fff;
  box-shadow:0 5px 15px #344e7020;
  margin:auto;
- position:relative;
 }
 .avatar{
  width:100%;height:100%;
- border-radius:50%;overflow:hidden;
+ border-radius:50%;
+ overflow:hidden;
  background:#dce7f3;
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
 .photo-edit{
  position:absolute;
- right:3px;bottom:7px;
- width:43px;height:43px;
- display:flex;align-items:center;justify-content:center;
- border:3px solid white;border-radius:50%;
- background:#087bd5;color:#fff;
- text-decoration:none;font-size:21px;
+ right:0;
+ bottom:5px;
+ width:37px;height:37px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border:3px solid white;
+ border-radius:50%;
+ background:#087bd5;
+ color:#fff;
+ text-decoration:none;
+ font-size:19px;
  box-shadow:0 3px 9px #0003;
 }
 .profile-info{min-width:0}
 .member-badge{
- width:max-content;min-width:220px;
- margin:0 auto 27px;padding:13px 25px;
+ width:max-content;
+ min-width:180px;
+ margin:0 auto 18px;
+ padding:10px 20px;
  border-radius:50px;
  background:linear-gradient(135deg,#414141,#858585);
- color:#fff;box-shadow:0 3px 8px #0003;
- display:flex;align-items:center;justify-content:center;
- gap:13px;font-size:clamp(20px,3vw,30px);font-weight:900;
+ color:#fff;
+ box-shadow:0 3px 8px #0003;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ font-size:clamp(18px,2.8vw,25px);
+ font-weight:900;
 }
-.member-star{font-size:35px}
-.username-line{display:flex;align-items:center;gap:12px;min-width:0}
+.member-star{font-size:29px}
+.username-line{display:flex;align-items:center;gap:8px;min-width:0}
 .username{
- font-size:clamp(27px,4vw,43px);
- font-weight:1000;color:#050505;overflow-wrap:anywhere;
+ font-size:clamp(23px,3.8vw,36px);
+ font-weight:1000;
+ color:#050505;
+ overflow-wrap:anywhere;
 }
 .icon-btn{
  border:0;background:transparent;color:#080808;
- padding:2px;cursor:pointer;display:flex;
- align-items:center;justify-content:center;flex-shrink:0;
+ padding:2px;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;
+ flex-shrink:0;
 }
-.copy-icon{width:42px;height:48px}
+.copy-icon{width:35px;height:40px}
 .nickname-line{
- margin-top:32px;display:flex;align-items:center;
- gap:7px;color:#4a4e58;
- font-size:clamp(18px,3.2vw,30px);font-weight:800;
+ margin-top:19px;
+ display:flex;
+ align-items:center;
+ gap:5px;
+ color:#4a4e58;
+ font-size:clamp(14px,2.8vw,24px);
+ font-weight:800;
 }
 .nickname-label{white-space:nowrap}
 .nickname-value{overflow-wrap:anywhere}
-.edit-icon{width:34px;height:34px;flex-shrink:0}
+.edit-icon{width:27px;height:27px;flex-shrink:0}
 .joined{
- margin-top:34px;color:#50545e;
- font-size:clamp(18px,3.3vw,30px);font-weight:800;
+ margin-top:20px;
+ color:#50545e;
+ font-size:clamp(14px,2.8vw,24px);
+ font-weight:800;
 }
 
 /* BALANCE */
 .balance-row{
- position:relative;z-index:2;
- display:flex;align-items:center;justify-content:space-between;
- gap:15px;margin-top:55px;padding:0 25px;
+ position:relative;
+ z-index:2;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ margin-top:30px;
+ padding:0 18px;
 }
 .balance{
- font-size:clamp(42px,7vw,68px);
- font-weight:1000;color:#050505;
- letter-spacing:-2px;overflow-wrap:anywhere;
+ font-size:clamp(38px,6vw,57px);
+ font-weight:1000;
+ color:#050505;
+ letter-spacing:-2px;
+ overflow-wrap:anywhere;
 }
 .refresh{
- width:65px;height:65px;border:0;
- background:transparent;color:#777;cursor:pointer;flex-shrink:0;
+ width:53px;height:53px;
+ border:0;background:transparent;
+ color:#777;cursor:pointer;flex-shrink:0;
 }
 .refresh svg{width:100%;height:100%}
 .refresh.loading svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ACTION BUTTONS */
+/* DEPOSIT / WITHDRAW */
 .actions{
- position:relative;z-index:2;
- display:grid;grid-template-columns:1fr 1.08fr;
- gap:0;margin-top:50px;
+ position:relative;
+ z-index:2;
+ display:grid;
+ grid-template-columns:1fr 1.08fr;
+ gap:0;
+ margin-top:28px;
 }
 .action{
- min-height:105px;border-radius:65px;
- border:5px solid #fff;
- display:flex;align-items:center;justify-content:center;
- gap:15px;color:#fff;
- font-size:clamp(23px,4.5vw,43px);
- font-weight:1000;text-decoration:none;
+ min-height:76px;
+ border-radius:55px;
+ border:4px solid #fff;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ color:#fff;
+ font-size:clamp(17px,3.8vw,32px);
+ font-weight:1000;
+ text-decoration:none;
  text-shadow:0 1px 2px #0003;
  box-shadow:0 7px 10px #253f682e;
 }
 .deposit{background:linear-gradient(135deg,#00d33b,#008b20)}
 .withdraw{background:linear-gradient(135deg,#098bff,#0738c7)}
-.action svg{width:52px;height:52px;flex-shrink:0}
+.action svg{width:40px;height:40px;flex-shrink:0}
 
 /* TOAST */
 .toast{
- position:fixed;bottom:20px;left:50%;
+ position:fixed;
+ bottom:20px;
+ left:50%;
  transform:translate(-50%,20px);
- padding:13px 20px;background:#222;color:white;
- border-radius:10px;font-size:14px;
- opacity:0;visibility:hidden;transition:.2s;
- z-index:30;max-width:90%;text-align:center;
+ padding:13px 20px;
+ background:#222;
+ color:white;
+ border-radius:10px;
+ font-size:14px;
+ opacity:0;
+ visibility:hidden;
+ transition:.2s;
+ z-index:30;
+ max-width:90%;
+ text-align:center;
 }
-.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast.show{
+ opacity:1;
+ visibility:visible;
+ transform:translate(-50%,0);
+}
 
 /* NICKNAME MODAL */
 .edit-modal{
- position:fixed;inset:0;background:#0009;
- display:none;align-items:center;justify-content:center;
- padding:20px;z-index:50;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ z-index:50;
 }
 .edit-modal.show{display:flex}
 .edit-box{
- width:100%;max-width:360px;
- background:white;padding:24px;border-radius:18px;
+ width:100%;
+ max-width:360px;
+ background:white;
+ padding:24px;
+ border-radius:18px;
 }
 .edit-box h3{margin:0 0 15px}
 .edit-box input{
- width:100%;padding:13px;
- border:1px solid #ccd4df;border-radius:9px;font-size:16px;
+ width:100%;
+ padding:13px;
+ border:1px solid #ccd4df;
+ border-radius:9px;
+ font-size:16px;
 }
 .edit-buttons{display:flex;gap:10px;margin-top:18px}
 .edit-buttons button{
- flex:1;border:0;border-radius:9px;
- padding:12px;font-weight:800;cursor:pointer;
+ flex:1;
+ border:0;
+ border-radius:9px;
+ padding:12px;
+ font-weight:800;
+ cursor:pointer;
 }
 .cancel-edit{background:#e8edf3;color:#333}
 .save-edit{background:#087bd5;color:white}
 
 /* MOBILE */
 @media(max-width:560px){
- .header{height:105px}
- .back{left:15px;top:24px;font-size:52px}
+ .header{height:88px}
+ .back{left:12px;top:18px;font-size:48px}
+
  .account-card{
-  padding:110px 12px 30px;
-  min-height:530px;
-  border-radius:27px 0 27px 27px;
+  padding:91px 12px 22px;
+  border-radius:23px 0 23px 23px;
  }
+
  .brand-ribbon{
-  height:73px;min-width:0;width:55%;
-  gap:6px;border-radius:0 0 0 43px;
+  height:65px;
+  width:59%;
+  gap:5px;
+  border-radius:0 0 0 38px;
  }
  .brand-check{
-  width:29px;height:29px;border-width:3px;font-size:22px;
+  width:27px;height:27px;
+  border-width:3px;font-size:20px;
  }
- .brand-text{gap:3px}
- .brand-text b{font-size:clamp(19px,5vw,28px)}
- .brand-text span{font-size:clamp(9px,2.3vw,13px)}
- .brand-arrow{font-size:39px}
- .profile-row{grid-template-columns:36% 1fr;gap:12px}
- .avatar-frame{padding:7px}
- .photo-edit{width:34px;height:34px;font-size:16px}
+ .brand-text{gap:2px}
+ .brand-text b{font-size:clamp(18px,5vw,26px)}
+ .brand-text span{font-size:clamp(9px,2.2vw,12px)}
+ .brand-arrow{font-size:35px}
+
+ .profile-row{
+  grid-template-columns:34% 1fr;
+  gap:10px;
+ }
+ .avatar-frame{padding:6px}
+ .photo-edit{width:31px;height:31px;font-size:15px}
+
  .member-badge{
-  min-width:0;padding:8px 14px;
-  margin-bottom:18px;font-size:18px;gap:7px;
+  min-width:0;
+  padding:7px 13px;
+  margin-bottom:13px;
+  font-size:16px;
+  gap:6px;
  }
- .member-star{font-size:23px}
- .username-line{gap:5px}
- .username{font-size:clamp(20px,5.5vw,29px)}
- .copy-icon{width:30px;height:35px}
+ .member-star{font-size:21px}
+ .username-line{gap:4px}
+ .username{font-size:clamp(19px,5.2vw,27px)}
+ .copy-icon{width:27px;height:32px}
+
  .nickname-line{
-  margin-top:20px;gap:4px;
-  font-size:clamp(13px,3.5vw,19px);
+  margin-top:14px;
+  gap:3px;
+  font-size:clamp(12px,3.3vw,17px);
  }
- .edit-icon{width:25px;height:25px}
- .joined{margin-top:21px;font-size:clamp(13px,3.5vw,19px)}
- .balance-row{margin-top:45px;padding:0 12px}
- .balance{font-size:clamp(39px,10vw,53px)}
- .refresh{width:48px;height:48px}
- .actions{margin-top:42px}
+ .edit-icon{width:22px;height:22px}
+ .joined{
+  margin-top:14px;
+  font-size:clamp(12px,3.3vw,17px);
+ }
+
+ .balance-row{
+  margin-top:24px;
+  padding:0 8px;
+ }
+ .balance{font-size:clamp(34px,9vw,47px)}
+ .refresh{width:43px;height:43px}
+
+ .actions{margin-top:22px}
  .action{
-  min-height:75px;border-width:4px;gap:7px;
-  font-size:clamp(17px,4.8vw,25px);
+  min-height:62px;
+  border-width:3px;
+  gap:5px;
+  font-size:clamp(15px,4.2vw,21px);
  }
- .action svg{width:34px;height:34px}
+ .action svg{width:29px;height:29px}
 }
+
 @media(max-width:360px){
- .brand-ribbon{width:59%}
- .profile-row{grid-template-columns:33% 1fr;gap:9px}
- .member-badge{font-size:15px}
- .username{font-size:20px}
- .nickname-line{font-size:12px}
- .joined{font-size:12px}
- .action{font-size:16px;min-height:67px}
- .action svg{width:28px;height:28px}
+ .brand-ribbon{width:62%}
+ .profile-row{grid-template-columns:32% 1fr;gap:8px}
+ .member-badge{font-size:14px}
+ .username{font-size:19px}
+ .nickname-line{font-size:11px}
+ .joined{font-size:11px}
+ .action{font-size:14px;min-height:57px}
+ .action svg{width:25px;height:25px}
 }
 </style>
 </head>
@@ -294,28 +393,43 @@ button{font:inherit}
 
 <main class="account-card">
 
-<!-- EMBEDDED SVG ARTWORK -->
-<svg class="card-art" viewBox="0 0 900 650" preserveAspectRatio="none" aria-hidden="true">
+<!-- SVG CANVAS: 1536 x 1269 -->
+<svg class="card-art"
+ xmlns="http://www.w3.org/2000/svg"
+ width="1536"
+ height="1269"
+ viewBox="0 0 1536 1269"
+ preserveAspectRatio="none"
+ aria-hidden="true">
+
  <defs>
   <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
-   <stop offset="0" stop-color="#f2f7ff"/>
-   <stop offset=".58" stop-color="#dce8f8"/>
-   <stop offset="1" stop-color="#d2e1f3"/>
+   <stop offset="0%" stop-color="#f2f7ff"/>
+   <stop offset="58%" stop-color="#dce8f8"/>
+   <stop offset="100%" stop-color="#d2e1f3"/>
   </linearGradient>
-  <linearGradient id="medal" x1="0" y1="0" x2="1" y2="1">
-   <stop offset="0" stop-color="#fff"/>
-   <stop offset="1" stop-color="#9db5d0"/>
+  <linearGradient id="medalBg" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0%" stop-color="#ffffff"/>
+   <stop offset="100%" stop-color="#a8bdd4"/>
   </linearGradient>
  </defs>
- <rect width="900" height="650" fill="url(#cardBg)"/>
- <g opacity=".24" transform="translate(730 220)">
-  <path d="M0 -145 L40 -55 L135 -55 L60 8 L88 110 L0 55 L-88 110 L-60 8 L-135 -55 L-40 -55Z"
+
+ <rect width="1536" height="1269" fill="url(#cardBg)"/>
+
+ <!-- LARGE WATERMARK -->
+ <g opacity=".24" transform="translate(1245 430)">
+  <path d="M0 -145 L40 -55 L135 -55 L60 8 L88 110
+   L0 55 L-88 110 L-60 8 L-135 -55 L-40 -55Z"
    fill="#fff" stroke="#b6c8dc" stroke-width="12"/>
   <circle r="105" fill="none" stroke="#9fb4ce" stroke-width="17"/>
   <circle r="78" fill="none" stroke="#fff" stroke-width="12"/>
-  <path d="M-42 -5 L0 32 L45 -28" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-42 -5 L0 32 L45 -28"
+   fill="none" stroke="#fff" stroke-width="17"
+   stroke-linecap="round" stroke-linejoin="round"/>
  </g>
- <path d="M0 0H900V650H0Z" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="3"/>
+
+ <rect x="2" y="2" width="1532" height="1265"
+  fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width="4"/>
 </svg>
 
 <!-- BRAND RIBBON -->
@@ -383,8 +497,9 @@ button{font:inherit}
  </button>
 </div>
 
-<!-- DEPOSIT AND WITHDRAW -->
+<!-- DEPOSIT / WITHDRAW -->
 <div class="actions">
+
  <a class="action deposit" href="deposit.html">
   <svg viewBox="0 0 56 56" fill="none">
    <path d="M28 5V34M17 23L28 35L39 23" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -400,12 +515,12 @@ button{font:inherit}
   </svg>
   <span>Withdraw</span>
  </a>
-</div>
 
+</div>
 </main>
 </div>
 
-<!-- EDIT NICKNAME -->
+<!-- NICKNAME EDIT -->
 <div class="edit-modal" id="nicknameModal">
  <div class="edit-box">
   <h3>Edit Nickname</h3>
@@ -457,7 +572,10 @@ async function api(path,options={}){
  if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
 
  const response=await fetch(API_BASE+path,{
-  ...options,headers,credentials:"omit",cache:"no-store"
+  ...options,
+  headers,
+  credentials:"omit",
+  cache:"no-store"
  });
 
  let data={};
@@ -487,7 +605,9 @@ function formatDate(value){
  const date=new Date(value);
  if(!Number.isFinite(date.getTime()))return "--";
  return new Intl.DateTimeFormat("en-CA",{
-  year:"numeric",month:"2-digit",day:"2-digit",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit",
   timeZone:"Asia/Dhaka"
  }).format(date);
 }
@@ -517,17 +637,20 @@ async function loadBalance(){
  const data=await api("/wallet");
  const wallet=data.wallet||data;
  const balance=Number(wallet.balance??0);
+
  if(!Number.isFinite(balance))throw new Error("Invalid balance.");
 
  document.getElementById("walletBalance").textContent=
   "฿ "+balance.toLocaleString("en-US",{
-   minimumFractionDigits:2,maximumFractionDigits:2
+   minimumFractionDigits:2,
+   maximumFractionDigits:2
   });
 }
 
 window.copyUsername=async function(){
  const username=currentUser?.username||"";
  if(!username)return showToast("Username not available.");
+
  try{
   await navigator.clipboard.writeText(username);
   showToast("Username copied.");
@@ -539,9 +662,11 @@ window.copyUsername=async function(){
 window.refreshBalance=async function(){
  if(refreshing)return;
  refreshing=true;
+
  const btn=document.getElementById("refreshBtn");
  btn.classList.add("loading");
  btn.disabled=true;
+
  try{
   await loadBalance();
   showToast("Balance updated.");
@@ -589,7 +714,11 @@ window.saveNickname=async function(){
    })
   });
 
-  currentProfile=data.profile||{...currentProfile,full_name:name};
+  currentProfile=data.profile||{
+   ...currentProfile,
+   full_name:name
+  };
+
   document.getElementById("nickname").textContent=name;
   closeNicknameEditor();
   showToast("Nickname updated successfully.");
@@ -606,14 +735,21 @@ async function initialize(){
   location.replace("login.html");
   return;
  }
+
  try{
   const auth=await api("/auth/me");
   currentUser=auth.user||auth.profile||auth.account||auth;
-  if(!currentUser||!currentUser.id)throw new Error("Account information not found.");
+
+  if(!currentUser||!currentUser.id){
+   throw new Error("Account information not found.");
+  }
+
   await Promise.all([loadProfile(),loadBalance()]);
+
  }catch(error){
   console.error(error);
   showToast(error.message||"Unable to load account.");
+
   if(/session|login|token|401|authentication/i.test(error.message)){
    sessionStorage.removeItem(TOKEN_KEY);
    location.replace("login.html");
