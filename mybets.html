@@ -3,24 +3,43 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Bets - GLO 365</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#edf6ff">
+<title>My Bets - GLO THAI.Gov Lott.</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+
+:root{
+ --blue:#087bd5;
+ --dark:#0753a8;
+ --bg:#edf6ff;
+ --text:#183653;
+ --border:#dce8f2;
+}
+
 body{
- font-family:Arial,sans-serif;
+ font-family:Arial,Helvetica,sans-serif;
  background:linear-gradient(145deg,#edf6ff,#f7faff);
  color:#172b45;
+ padding-bottom:calc(82px + env(safe-area-inset-bottom));
 }
+
 .app{
+ width:100%;
  max-width:520px;
  min-height:100vh;
  margin:auto;
  background:#fff;
- padding-bottom:85px;
+ padding-bottom:15px;
  box-shadow:0 0 25px #163c5c0c;
 }
+
+/* HEADER */
 header{
  min-height:75px;
  display:flex;
@@ -29,22 +48,38 @@ header{
  background:#fff;
  border-bottom:1px solid #d8e9f5;
 }
-.header-ad{width:100%;text-align:center}
+
+.header-ad{
+ width:100%;
+ text-align:center;
+}
+
+/* HEADING */
 .heading{
  padding:17px 14px 10px;
  display:flex;
  justify-content:space-between;
  align-items:center;
 }
-.heading h2{font-size:20px;color:#17466d}
-.heading small{font-size:11px;color:#66849d}
 
+.heading h2{
+ font-size:20px;
+ color:#17466d;
+}
+
+.heading small{
+ font-size:11px;
+ color:#66849d;
+}
+
+/* SUMMARY */
 .summary{
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:9px;
  padding:5px 12px 14px;
 }
+
 .summary-card{
  background:linear-gradient(135deg,#eaf7ff,#d8efff);
  border:1px solid #c5e5fa;
@@ -52,24 +87,33 @@ header{
  padding:13px 7px;
  text-align:center;
 }
+
 .summary-card strong{
  display:block;
  font-size:20px;
  color:#087acb;
 }
+
 .summary-card small{
  display:block;
  color:#66849d;
  margin-top:5px;
  font-size:10px;
 }
+
+/* SECTION */
 .section-title{
  font-size:12px;
  font-weight:900;
  color:#17466d;
  padding:5px 13px 10px;
 }
-.bet-list{padding:0 10px}
+
+/* BET LIST */
+.bet-list{
+ padding:0 10px;
+}
+
 .bet-card{
  border:1px solid #b9dcf2;
  border-radius:13px;
@@ -78,6 +122,7 @@ header{
  background:linear-gradient(125deg,#fff,#f1f9ff);
  box-shadow:0 5px 12px #004b8c12;
 }
+
 .bet-header{
  background:linear-gradient(110deg,#e6f5ff,#f4faff);
  padding:10px;
@@ -87,16 +132,19 @@ header{
  gap:7px;
  border-bottom:1px solid #d4e8f6;
 }
+
 .game-name{
  font-size:13px;
  font-weight:900;
  color:#087acb;
 }
+
 .bet-id{
  font-size:10px;
  color:#7790a5;
  margin-top:4px;
 }
+
 .status{
  padding:5px 9px;
  border-radius:20px;
@@ -104,16 +152,37 @@ header{
  font-weight:900;
  white-space:nowrap;
 }
-.running{background:#dff1ff;color:#087acb}
-.win{background:#dcf8e6;color:#16813a}
-.loss{background:#ffe2e2;color:#c62828}
-.cancelled{background:#edf1f5;color:#667788}
-.bet-body{padding:10px}
+
+.running{
+ background:#dff1ff;
+ color:#087acb;
+}
+
+.win{
+ background:#dcf8e6;
+ color:#16813a;
+}
+
+.loss{
+ background:#ffe2e2;
+ color:#c62828;
+}
+
+.cancelled{
+ background:#edf1f5;
+ color:#667788;
+}
+
+.bet-body{
+ padding:10px;
+}
+
 .bet-date{
  font-size:10px;
  color:#7890a4;
  margin-bottom:9px;
 }
+
 .selection-box{
  background:#f5faff;
  border:1px solid #dceaf4;
@@ -124,6 +193,7 @@ header{
  color:#087acb;
  overflow-wrap:anywhere;
 }
+
 .amount-box{
  background:linear-gradient(120deg,#f0f8ff,#e8f5ff);
  border:1px solid #d5e9f7;
@@ -131,6 +201,7 @@ header{
  padding:8px 10px;
  margin-top:9px;
 }
+
 .amount-line{
  display:flex;
  justify-content:space-between;
@@ -140,6 +211,7 @@ header{
  padding:4px 0;
  color:#668095;
 }
+
 .amount-line.final{
  border-top:1px solid #d2e4f1;
  margin-top:4px;
@@ -148,6 +220,7 @@ header{
  font-size:13px;
  font-weight:900;
 }
+
 .result-note{
  margin-top:9px;
  padding:9px;
@@ -155,21 +228,41 @@ header{
  font-size:11px;
  font-weight:900;
 }
-.result-note.win{background:#e1f8e8;color:#16813a}
-.result-note.loss{background:#ffe5e5;color:#c62828}
+
+.result-note.win{
+ background:#e1f8e8;
+ color:#16813a;
+}
+
+.result-note.loss{
+ background:#ffe5e5;
+ color:#c62828;
+}
+
+/* EMPTY */
 .empty{
  text-align:center;
  padding:38px 15px;
  color:#8ba0b2;
 }
-.empty-icon{font-size:40px;margin-bottom:10px}
+
+.empty-icon{
+ font-size:40px;
+ margin-bottom:10px;
+}
+
 .empty strong{
  display:block;
  color:#31536e;
  font-size:15px;
  margin-bottom:7px;
 }
-.empty p{font-size:11px;line-height:1.7}
+
+.empty p{
+ font-size:11px;
+ line-height:1.7;
+}
+
 .play-btn{
  margin-top:13px;
  padding:10px 23px;
@@ -180,6 +273,8 @@ header{
  font-weight:bold;
  cursor:pointer;
 }
+
+/* MESSAGE */
 .message{
  display:none;
  margin:10px 12px;
@@ -189,55 +284,242 @@ header{
  line-height:1.6;
  white-space:pre-line;
 }
-.message.show{display:block}
+
+.message.show{
+ display:block;
+}
+
 .message.error{
  background:#fff0f0;
  color:#a32635;
  border:1px solid #f0b8b8;
 }
+
 .message.info{
  display:block;
  background:#eff8ff;
  color:#167fc4;
  border:1px solid #cbdfee;
 }
-nav{
+
+/* =================================
+   SAME PREMIUM BOTTOM NAVIGATION
+================================= */
+
+.bottom-nav{
  position:fixed;
  bottom:0;
  left:50%;
  transform:translateX(-50%);
  width:100%;
  max-width:520px;
- background:#fffffff7;
- border-top:1px solid #dceaf4;
- display:flex;
- justify-content:space-around;
- padding:10px 4px 15px;
- z-index:10;
+ height:calc(62px + env(safe-area-inset-bottom));
+ padding:0 2px env(safe-area-inset-bottom);
+ display:grid;
+ grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;
+ align-items:center;
+ background:linear-gradient(180deg,#ffffff 0%,#f3f9ff 100%);
+ border-top:1px solid #dceafa;
+ box-shadow:0 -4px 15px #0753a817;
+ z-index:100;
 }
-nav button{
- border:0;
- background:none;
- color:#7b8d9d;
- font-size:11px;
+
+/* NAV ITEMS */
+.nav-item{
+ min-width:0;
+ height:100%;
+ text-decoration:none;
+ color:#7b8da0;
  display:flex;
  flex-direction:column;
  align-items:center;
- gap:5px;
- flex:1;
- cursor:pointer;
+ justify-content:center;
+ gap:2px;
+ font-size:10px;
+ font-weight:700;
+ position:relative;
+ transition:.2s;
+ -webkit-tap-highlight-color:transparent;
 }
-nav button strong{font-size:22px}
-nav button.active{color:#087acb}
+
+.nav-emoji{
+ font-size:22px;
+ line-height:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:27px;
+}
+
+.nav-item.active{
+ color:#0875c9;
+ font-weight:900;
+}
+
+.nav-item.active::after{
+ content:"";
+ position:absolute;
+ bottom:3px;
+ width:6px;
+ height:6px;
+ background:#087bd5;
+ border-radius:50%;
+ box-shadow:0 0 8px #087bd5;
+}
+
+.nav-item:active{
+ transform:scale(.94);
+}
+
+/* PROFILE IMAGE */
+.nav-profile-image{
+ width:27px;
+ height:27px;
+ border-radius:50%;
+ object-fit:cover;
+ border:2px solid #a8c9e7;
+ background:#e7f3ff;
+ display:block;
+}
+
+.nav-item.active .nav-profile-image{
+ border:2px solid #087bd5;
+ box-shadow:0 0 0 2px #d8ecff;
+}
+
+/* CENTER GLO LOGO */
+.nav-brand{
+ appearance:none;
+ -webkit-appearance:none;
+ border:0;
+ padding:0;
+ margin:0;
+ outline:none;
+ cursor:default;
+ width:62px;
+ height:62px;
+ position:relative;
+ top:-9px;
+ justify-self:center;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ background:radial-gradient(
+  circle at 35% 25%,
+  #248fff 0%,
+  #0864ce 45%,
+  #043a91 100%
+ );
+ border:3px solid #f8d77d;
+ box-shadow:
+ 0 0 0 2px #ffffff,
+ 0 4px 12px #064c9c45,
+ inset 0 2px 5px #ffffff50,
+ inset 0 -4px 8px #002c7845;
+ z-index:3;
+ -webkit-tap-highlight-color:transparent;
+}
+
+.nav-brand::before{
+ content:"";
+ position:absolute;
+ inset:3px;
+ border:1px solid #ffffff70;
+ border-radius:50%;
+ pointer-events:none;
+}
+
+.brand-content{
+ width:100%;
+ height:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ color:white;
+ text-align:center;
+ line-height:1;
+ position:relative;
+ z-index:1;
+}
+
+.brand-star{
+ color:#ffdf72;
+ font-size:11px;
+ margin-bottom:2px;
+ text-shadow:0 0 5px #ffe9a5;
+}
+
+.brand-top{
+ font-size:20px;
+ font-weight:1000;
+ letter-spacing:1px;
+ color:#fff;
+ line-height:1;
+ text-shadow:0 2px 3px #00377875;
+}
+
+.brand-name{
+ display:block;
+ margin-top:4px;
+ color:#fff4c8;
+ font-size:5px;
+ font-weight:1000;
+ letter-spacing:0;
+ white-space:nowrap;
+ line-height:1;
+ text-shadow:0 1px 3px #002b69;
+}
+
+.brand-accent{
+ width:22px;
+ height:2px;
+ margin-top:3px;
+ border-radius:5px;
+ background:linear-gradient(90deg,transparent,#ffe39a,transparent);
+}
+
+/* SMALL SCREEN */
+@media(max-width:360px){
+
+ .nav-item{
+  font-size:9px;
+ }
+
+ .nav-brand{
+  width:57px;
+  height:57px;
+ }
+
+ .brand-top{
+  font-size:18px;
+ }
+
+ .brand-name{
+  font-size:4.8px;
+ }
+
+ .nav-profile-image{
+  width:25px;
+  height:25px;
+ }
+}
+
 @media(prefers-reduced-motion:reduce){
- *{animation:none!important;transition:none!important}
+ *{
+  animation:none!important;
+  transition:none!important;
+ }
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
+<!-- HEADER -->
 <header>
  <div class="header-ad">
   <script>
@@ -253,23 +535,30 @@ nav button.active{color:#087acb}
  </div>
 </header>
 
+<!-- HEADING -->
 <div class="heading">
  <h2>My Bets</h2>
  <small id="betCount">Loading...</small>
 </div>
 
+<!-- SUMMARY -->
 <section class="summary">
+
  <div class="summary-card">
   <strong id="runningCount">0</strong>
   <small>Running Bets</small>
  </div>
+
  <div class="summary-card">
   <strong id="runningAmount">0.00</strong>
   <small>Total Running GLO</small>
  </div>
+
 </section>
 
-<div class="section-title">My Bet History · Last 72 Hours</div>
+<div class="section-title">
+ My Bet History · Last 72 Hours
+</div>
 
 <div id="pageMessage" class="message info">
  Connecting to GLO 365 server...
@@ -277,22 +566,88 @@ nav button.active{color:#087acb}
 
 <section class="bet-list" id="betList"></section>
 
-<nav>
- <button onclick="location.href='home.html'">
-  <strong>🏠</strong>Home
- </button>
- <button class="active" onclick="location.href='mybets.html'">
-  <strong>🎯</strong>My Bets
- </button>
- <button onclick="location.href='results.html'">
-  <strong>🏆</strong>Results
- </button>
- <button onclick="location.href='profile.html'">
-  <strong>♙</strong>Profile
- </button>
-</nav>
-
 </div>
+
+<!-- =================================
+     PREMIUM BOTTOM NAVIGATION
+================================= -->
+
+<nav class="bottom-nav">
+
+ <!-- HOME -->
+ <a class="nav-item"
+    href="home.html"
+    data-page="home.html">
+
+  <span class="nav-emoji">🏨</span>
+  <span>Home</span>
+
+ </a>
+
+ <!-- MY BETS -->
+ <a class="nav-item active"
+    href="mybets.html"
+    data-page="mybets.html">
+
+  <span class="nav-emoji">🎯</span>
+  <span>My Bets</span>
+
+ </a>
+
+ <!-- GLO LOGO - NO NAVIGATION -->
+ <button class="nav-brand"
+         type="button"
+         aria-label="GLO THAI.Gov Lott">
+
+  <span class="brand-content">
+
+   <span class="brand-star">✦</span>
+
+   <span class="brand-top">GLO</span>
+
+   <span class="brand-name">THAI.Gov Lott.</span>
+
+   <span class="brand-accent"></span>
+
+  </span>
+
+ </button>
+
+ <!-- RESULTS -->
+ <a class="nav-item"
+    href="results.html"
+    data-page="results.html">
+
+  <span class="nav-emoji">🏆</span>
+  <span>Results</span>
+
+ </a>
+
+ <!-- PROFILE -->
+ <a class="nav-item"
+    href="profile.html"
+    data-page="profile.html">
+
+  <img
+   class="nav-profile-image"
+   id="navProfileImage"
+   src=""
+   alt="Profile"
+   style="display:none"
+   onerror="
+    this.style.display='none';
+    document.getElementById('navProfileFallback').style.display='flex';
+   ">
+
+  <span
+   id="navProfileFallback"
+   class="nav-emoji">👤</span>
+
+  <span>Profile</span>
+
+ </a>
+
+</nav>
 
 <script>
 "use strict";
@@ -305,19 +660,138 @@ let isLoading=false;
 
 const $=id=>document.getElementById(id);
 
-function getToken(){
+/* =================================
+   NAVIGATION ACTIVE STATE
+================================= */
+
+(function(){
+
+ const currentPage=
+  location.pathname.split("/").pop().toLowerCase();
+
+ document.querySelectorAll(".nav-item[data-page]").forEach(item=>{
+
+  item.classList.toggle(
+   "active",
+   item.dataset.page.toLowerCase()===currentPage
+  );
+
+ });
+
+})();
+
+/* =================================
+   PROFILE IMAGE
+================================= */
+
+const navImage=$("navProfileImage");
+const navFallback=$("navProfileFallback");
+
+function setProfileImage(url){
+
+ if(!url||typeof url!=="string")return;
+
+ url=url.trim();
+
+ if(
+  !url||
+  url==="null"||
+  url==="undefined"
+ )return;
+
+ navImage.style.display="block";
+ navFallback.style.display="none";
+ navImage.src=url;
+}
+
+function getProfileImage(user){
+
+ if(!user||typeof user!=="object")return "";
+
+ return (
+  user.avatar_url||
+  user.profile_image||
+  user.profileImage||
+  user.avatar||
+  user.photo_url||
+  user.photo||
+  user.image||
+  user.picture||
+  user.user?.avatar_url||
+  user.user?.profile_image||
+  user.user?.avatar||
+  user.user?.photo_url||
+  ""
+ );
+}
+
+function loadStoredProfileImage(){
+
  try{
+
+  const raw=sessionStorage.getItem("glo365_user");
+
+  if(raw){
+
+   const user=JSON.parse(raw);
+   const image=getProfileImage(user);
+
+   if(image){
+    setProfileImage(image);
+    return;
+   }
+
+  }
+
+  const session=sessionStorage.getItem("glo365_session");
+
+  if(session){
+
+   const user=JSON.parse(session);
+   const image=getProfileImage(user);
+
+   if(image){
+    setProfileImage(image);
+   }
+
+  }
+
+ }catch(error){
+
+  console.warn("Profile image:",error);
+
+ }
+
+}
+
+loadStoredProfileImage();
+
+/* =================================
+   API
+================================= */
+
+function getToken(){
+
+ try{
+
   return sessionStorage.getItem("glo365_token")||
          sessionStorage.getItem("token")||
          "";
+
  }catch(_){
+
   return "";
+
  }
+
 }
 
 async function apiRequest(path){
 
- const headers={Accept:"application/json"};
+ const headers={
+  Accept:"application/json"
+ };
+
  const token=getToken();
 
  if(token){
@@ -332,111 +806,190 @@ async function apiRequest(path){
  });
 
  const raw=await response.text();
+
  let data={};
 
  try{
+
   data=raw?JSON.parse(raw):{};
+
  }catch(_){
+
   throw new Error("Server returned an invalid response.");
+
  }
 
  if(!response.ok||data.success===false){
+
   const error=new Error(
    data.message||
    (response.status===401
     ?"Please log in again."
     :"Request failed ("+response.status+").")
   );
+
   error.status=response.status;
+
   throw error;
+
  }
 
  return data;
+
 }
+
+/* =================================
+   MESSAGE
+================================= */
 
 function showMessage(message,type="info"){
+
  const box=$("pageMessage");
+
  box.textContent=message;
  box.className="message show "+type;
+
 }
+
+/* =================================
+   ELEMENT HELPER
+================================= */
 
 function makeElement(tag,cls,text){
+
  const el=document.createElement(tag);
+
  if(cls)el.className=cls;
- if(text!==undefined)el.textContent=String(text);
+
+ if(text!==undefined){
+  el.textContent=String(text);
+ }
+
  return el;
+
 }
 
+/* =================================
+   FORMAT
+================================= */
+
 function formatPoints(value){
+
  const n=Number(value);
+
  return (Number.isFinite(n)?n:0).toFixed(2);
+
 }
 
 function normalStatus(value){
+
  const s=String(value||"pending").toLowerCase();
 
  if(["win","won"].includes(s))return "win";
+
  if(["loss","lose","lost"].includes(s))return "loss";
+
  if(["cancelled","canceled","void"].includes(s))return "cancelled";
 
  return "running";
+
 }
 
 function gameLabel(game){
+
  const g=String(game||"").toLowerCase();
 
  if(g.includes("6up")||g.includes("6 up"))return "6 UP";
+
  if(g.includes("3up")||g.includes("3 up"))return "3 UP";
+
  if(g.includes("2d"))return "2D";
+
  if(g.includes("single"))return "SINGLE";
 
  return String(game||"BET").toUpperCase();
+
 }
 
 function getTimestamp(bet){
+
  const value=bet.created_at||bet.createdAt||bet.date;
+
  if(!value)return null;
 
  const time=new Date(value).getTime();
+
  return Number.isFinite(time)?time:null;
+
 }
 
 function within72Hours(bet){
+
  const time=getTimestamp(bet);
- return time!==null&&time<=Date.now()&&Date.now()-time<=HISTORY_MS;
+
+ return time!==null&&
+        time<=Date.now()&&
+        Date.now()-time<=HISTORY_MS;
+
 }
 
 function dateLabel(value){
+
  if(!value)return "Date unavailable";
+
  const date=new Date(value);
+
  return Number.isNaN(date.getTime())
   ?String(value)
   :date.toLocaleString("en-GB");
+
 }
 
+/* =================================
+   AMOUNT
+================================= */
+
 function appendAmount(parent,label,value,final=false){
+
  const line=makeElement(
   "div",
   "amount-line"+(final?" final":"")
  );
+
  line.append(
   makeElement("span","",label),
   makeElement("span","","G "+formatPoints(value))
  );
+
  parent.appendChild(line);
+
 }
+
+/* =================================
+   BET CARD
+================================= */
 
 function cardFor(bet,index){
 
  const status=normalStatus(bet.status);
+
  const card=makeElement("article","bet-card");
 
  const header=makeElement("div","bet-header");
+
  const left=document.createElement("div");
 
  left.append(
-  makeElement("div","game-name",gameLabel(bet.game||bet.game_name)),
-  makeElement("div","bet-id","Bet ID: "+(bet.id??index+1))
+  makeElement(
+   "div",
+   "game-name",
+   gameLabel(bet.game||bet.game_name)
+  ),
+  makeElement(
+   "div",
+   "bet-id",
+   "Bet ID: "+(bet.id??index+1)
+  )
  );
 
  const labels={
@@ -466,15 +1019,18 @@ function cardFor(bet,index){
  if(rows.length){
 
   rows.forEach(row=>{
+
    const line=makeElement("div","selection-box");
 
    line.textContent=
     "Number: "+(row.number??"—")+
-    "  |  Straight: "+formatPoints(row.straight)+
-    "  |  Rumble: "+formatPoints(row.rumble);
+    " | Straight: "+formatPoints(row.straight)+
+    " | Rumble: "+formatPoints(row.rumble);
 
    line.style.marginBottom="6px";
+
    body.appendChild(line);
+
   });
 
  }else{
@@ -493,7 +1049,9 @@ function cardFor(bet,index){
   bet.total_amount??bet.amount??0
  );
 
- const discount=Number(bet.discount_amount??0);
+ const discount=Number(
+  bet.discount_amount??0
+ );
 
  const payable=Number(
   bet.payable_amount??bet.amount??total
@@ -508,6 +1066,7 @@ function cardFor(bet,index){
  body.appendChild(amountBox);
 
  if(status==="win"||status==="loss"){
+
   body.appendChild(
    makeElement(
     "div",
@@ -517,23 +1076,34 @@ function cardFor(bet,index){
      :"Sorry! Your bet LOST."
    )
   );
+
  }
 
  card.append(header,body);
+
  return card;
+
 }
+
+/* =================================
+   RENDER BETS
+================================= */
 
 function render(){
 
  const list=$("betList");
+
  list.replaceChildren();
 
  const running=bets.filter(
   bet=>normalStatus(bet.status)==="running"
  );
 
- $("runningCount").textContent=running.length.toLocaleString();
- $("betCount").textContent=bets.length.toLocaleString()+" Bets";
+ $("runningCount").textContent=
+  running.length.toLocaleString();
+
+ $("betCount").textContent=
+  bets.length.toLocaleString()+" Bets";
 
  $("runningAmount").textContent=formatPoints(
   running.reduce(
@@ -558,40 +1128,77 @@ function render(){
    )
   );
 
-  const button=makeElement("button","play-btn","PLACE A BET");
-  button.onclick=()=>location.href="single.html";
+  const button=makeElement(
+   "button",
+   "play-btn",
+   "PLACE A BET"
+  );
+
+  button.onclick=()=>{
+   location.href="single.html";
+  };
 
   empty.appendChild(button);
+
   list.appendChild(empty);
+
   return;
+
  }
 
  [...bets]
-  .sort((a,b)=>(getTimestamp(b)||0)-(getTimestamp(a)||0))
+  .sort(
+   (a,b)=>(getTimestamp(b)||0)-(getTimestamp(a)||0)
+  )
   .forEach((bet,index)=>{
+
    list.appendChild(cardFor(bet,index));
+
   });
+
 }
+
+/* =================================
+   LOAD BET HISTORY
+================================= */
 
 async function loadAllBets(){
 
- // Current Worker history endpoint.
- const response=await apiRequest("/betting?limit=100&offset=0");
+ const response=await apiRequest(
+  "/betting?limit=100&offset=0"
+ );
 
  const allBets=(response.bets||[]).map(bet=>({
+
   ...bet,
+
   game:bet.game||bet.game_name,
+
   date:bet.created_at,
+
   rows:Array.isArray(bet.rows)?bet.rows:[],
-  total_amount:Number(bet.total_amount??bet.amount??0),
-  discount_amount:Number(bet.discount_amount??0),
-  payable_amount:Number(bet.payable_amount??bet.amount??0)
+
+  total_amount:Number(
+   bet.total_amount??bet.amount??0
+  ),
+
+  discount_amount:Number(
+   bet.discount_amount??0
+  ),
+
+  payable_amount:Number(
+   bet.payable_amount??bet.amount??0
+  )
+
  }));
 
- // The page displays the status stored by the Worker.
- // It does not independently calculate WIN or LOSS.
  bets=allBets.filter(within72Hours);
+
 }
+
+/* =================================
+   INITIALIZE
+================================= */
 
 async function initialize(){
 
@@ -600,12 +1207,22 @@ async function initialize(){
   const me=await apiRequest("/auth/me");
 
   if(!me.user){
+
    throw new Error("Could not identify your account.");
+
+  }
+
+  /* LOAD REAL PROFILE IMAGE */
+  const profileImage=getProfileImage(me.user);
+
+  if(profileImage){
+   setProfileImage(profileImage);
   }
 
   await loadAllBets();
 
   $("pageMessage").className="message";
+
   render();
 
  }catch(error){
@@ -620,9 +1237,11 @@ async function initialize(){
    );
 
    setTimeout(()=>{
+
     location.replace(
      "login.html?next="+encodeURIComponent("mybets.html")
     );
+
    },700);
 
   }else{
@@ -633,27 +1252,48 @@ async function initialize(){
    );
 
    $("betCount").textContent="Unavailable";
+
   }
+
  }
+
 }
 
+/* =================================
+   SAFE INITIALIZE
+================================= */
+
 async function safeInitialize(){
+
  if(isLoading)return;
 
  isLoading=true;
 
  try{
+
   await initialize();
+
  }finally{
+
   isLoading=false;
+
  }
+
 }
 
-window.addEventListener("focus",safeInitialize);
-window.addEventListener("pageshow",safeInitialize);
-
+/* INITIAL LOAD */
 safeInitialize();
 
+/* PAGE RESTORE */
+window.addEventListener("pageshow",event=>{
+
+ if(event.persisted){
+  safeInitialize();
+ }
+
+});
+
 </script>
+
 </body>
 </html>
