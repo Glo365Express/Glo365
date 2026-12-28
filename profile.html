@@ -21,7 +21,7 @@
 
 body{
  margin:0;
- padding:0 0 calc(105px + env(safe-area-inset-bottom));
+ padding:0 0 calc(85px + env(safe-area-inset-bottom));
  background:var(--bg);
  color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
@@ -115,20 +115,20 @@ body{
  overflow-wrap:anywhere;
 }
 
-/* PREMIUM BOTTOM NAVIGATION */
+/* SLIM BOTTOM NAVIGATION */
 .bottom-nav{
  position:fixed;
  bottom:0;
  left:0;
  right:0;
- height:calc(80px + env(safe-area-inset-bottom));
+ height:calc(64px + env(safe-area-inset-bottom));
  padding:0 5px env(safe-area-inset-bottom);
  display:grid;
- grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;
+ grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;
  align-items:center;
- background:linear-gradient(180deg,#ffffff 0%,#f5faff 100%);
+ background:linear-gradient(180deg,#ffffff 0%,#f3f9ff 100%);
  border-top:1px solid #dceafa;
- box-shadow:0 -5px 22px #0753a81c;
+ box-shadow:0 -4px 15px #0753a817;
  z-index:100;
 }
 
@@ -142,30 +142,21 @@ body{
  flex-direction:column;
  align-items:center;
  justify-content:center;
- gap:5px;
- font-size:11px;
+ gap:2px;
+ font-size:10px;
  font-weight:700;
  position:relative;
- transition:color .2s,transform .2s;
+ transition:.2s;
  -webkit-tap-highlight-color:transparent;
 }
 
-.nav-icon{
- width:28px;
- height:28px;
+.nav-emoji{
+ font-size:23px;
+ line-height:1;
  display:flex;
  align-items:center;
  justify-content:center;
-}
-
-.nav-icon svg{
- width:26px;
- height:26px;
- fill:none;
- stroke:currentColor;
- stroke-width:2;
- stroke-linecap:round;
- stroke-linejoin:round;
+ min-height:29px;
 }
 
 .nav-item.active{
@@ -176,16 +167,32 @@ body{
 .nav-item.active::after{
  content:"";
  position:absolute;
- bottom:7px;
- width:7px;
- height:7px;
+ bottom:3px;
+ width:6px;
+ height:6px;
  background:#087bd5;
  border-radius:50%;
- box-shadow:0 0 9px #087bd5;
+ box-shadow:0 0 8px #087bd5;
 }
 
 .nav-item:active{
  transform:scale(.94);
+}
+
+/* PROFILE PICTURE */
+.nav-profile-image{
+ width:28px;
+ height:28px;
+ border-radius:50%;
+ object-fit:cover;
+ border:2px solid #a8c9e7;
+ background:#e7f3ff;
+ display:block;
+}
+
+.nav-item.active .nav-profile-image{
+ border:2px solid #087bd5;
+ box-shadow:0 0 0 2px #d8ecff;
 }
 
 /* CENTER GLO LOGO */
@@ -197,34 +204,36 @@ body{
  margin:0;
  outline:none;
  cursor:default;
- width:88px;
- height:88px;
+ width:64px;
+ height:64px;
  position:relative;
- top:-19px;
+ top:-10px;
  justify-self:center;
  display:flex;
  align-items:center;
  justify-content:center;
  border-radius:50%;
- background:
-  radial-gradient(circle at 35% 25%,#248fff 0%,#0864ce 42%,#043a91 100%);
- border:4px solid #f8d77d;
+ background:radial-gradient(
+  circle at 35% 25%,
+  #248fff 0%,
+  #0864ce 45%,
+  #043a91 100%
+ );
+ border:3px solid #f8d77d;
  box-shadow:
- 0 0 0 3px #ffffff,
- 0 5px 16px #064c9c55,
- 0 0 15px #0b91ff35,
- inset 0 2px 8px #ffffff55,
- inset 0 -5px 10px #002c7845;
+ 0 0 0 2px #ffffff,
+ 0 4px 12px #064c9c45,
+ inset 0 2px 5px #ffffff50,
+ inset 0 -4px 8px #002c7845;
  z-index:3;
  -webkit-tap-highlight-color:transparent;
 }
 
-/* GOLD INNER RING */
 .nav-brand::before{
  content:"";
  position:absolute;
- inset:4px;
- border:1px solid #ffffff65;
+ inset:3px;
+ border:1px solid #ffffff70;
  border-radius:50%;
  pointer-events:none;
 }
@@ -237,7 +246,7 @@ body{
  flex-direction:column;
  align-items:center;
  justify-content:center;
- color:#ffffff;
+ color:white;
  text-align:center;
  line-height:1;
  position:relative;
@@ -246,38 +255,37 @@ body{
 
 .brand-star{
  color:#ffdf72;
- font-size:15px;
- margin-bottom:3px;
- text-shadow:0 0 7px #ffe9a5;
+ font-size:11px;
+ margin-bottom:2px;
+ text-shadow:0 0 5px #ffe9a5;
 }
 
 .brand-top{
- font-size:29px;
+ font-size:21px;
  font-weight:1000;
- letter-spacing:1.5px;
+ letter-spacing:1px;
  color:#ffffff;
  line-height:1;
  text-shadow:0 2px 3px #00377875;
 }
 
+/* SMALL BRAND NAME */
 .brand-name{
  display:block;
- margin-top:6px;
- padding:3px 4px;
+ margin-top:4px;
  color:#fff4c8;
- font-size:9.5px;
+ font-size:5.5px;
  font-weight:1000;
- letter-spacing:.15px;
+ letter-spacing:0;
  white-space:nowrap;
  line-height:1;
  text-shadow:0 1px 3px #002b69;
 }
 
-/* GOLD BOTTOM ACCENT */
 .brand-accent{
- width:32px;
+ width:22px;
  height:2px;
- margin-top:5px;
+ margin-top:3px;
  border-radius:5px;
  background:linear-gradient(90deg,transparent,#ffe39a,transparent);
 }
@@ -286,7 +294,7 @@ body{
 .toast{
  position:fixed;
  left:50%;
- bottom:calc(105px + env(safe-area-inset-bottom));
+ bottom:calc(80px + env(safe-area-inset-bottom));
  transform:translate(-50%,20px);
  background:#173d5d;
  color:white;
@@ -331,38 +339,42 @@ body{
  }
 
  .bottom-nav{
-  height:calc(77px + env(safe-area-inset-bottom));
+  height:calc(62px + env(safe-area-inset-bottom));
   padding-left:2px;
   padding-right:2px;
  }
 
  .nav-item{
   font-size:10px;
-  gap:4px;
+  gap:2px;
  }
 
- .nav-icon,
- .nav-icon svg{
-  width:24px;
-  height:24px;
+ .nav-emoji{
+  font-size:22px;
+  min-height:27px;
  }
 
  .nav-brand{
-  width:85px;
-  height:85px;
-  top:-18px;
+  width:62px;
+  height:62px;
+  top:-9px;
  }
 
  .brand-top{
-  font-size:29px;
+  font-size:20px;
  }
 
  .brand-name{
-  font-size:9.5px;
+  font-size:5px;
+ }
+
+ .nav-profile-image{
+  width:27px;
+  height:27px;
  }
 
  body{
-  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  padding-bottom:calc(82px + env(safe-area-inset-bottom));
  }
 }
 
@@ -374,16 +386,21 @@ body{
  }
 
  .nav-brand{
-  width:77px;
-  height:77px;
+  width:57px;
+  height:57px;
  }
 
  .brand-top{
-  font-size:26px;
+  font-size:18px;
  }
 
  .brand-name{
-  font-size:8.5px;
+  font-size:4.8px;
+ }
+
+ .nav-profile-image{
+  width:25px;
+  height:25px;
  }
 }
 </style>
@@ -487,34 +504,22 @@ body{
 
 </main>
 
-<!-- PREMIUM BOTTOM NAVIGATION -->
+<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
 
  <!-- HOME -->
  <a class="nav-item" href="home.html">
-  <span class="nav-icon">
-   <svg viewBox="0 0 24 24">
-    <path d="M3 10.5 12 3l9 7.5"/>
-    <path d="M5 9v12h14V9"/>
-    <path d="M9 21v-7h6v7"/>
-   </svg>
-  </span>
-  Home
+  <span class="nav-emoji">🏨</span>
+  <span>Home</span>
  </a>
 
  <!-- MY BETS -->
  <a class="nav-item" href="mybets.html">
-  <span class="nav-icon">
-   <svg viewBox="0 0 24 24">
-    <path d="M4 5h16v14H4z"/>
-    <path d="M8 9h8M8 13h5"/>
-    <path d="m14 17 2 2 4-5"/>
-   </svg>
-  </span>
-  My Bets
+  <span class="nav-emoji">🎯</span>
+  <span>My Bets</span>
  </a>
 
- <!-- CENTER LOGO: NO PAGE NAVIGATION -->
+ <!-- CENTER GLO LOGO: NO NAVIGATION -->
  <button class="nav-brand" type="button"
   aria-label="GLO THAI.Gov Lott">
   <span class="brand-content">
@@ -527,25 +532,25 @@ body{
 
  <!-- RESULTS -->
  <a class="nav-item" href="results.html">
-  <span class="nav-icon">
-   <svg viewBox="0 0 24 24">
-    <path d="M4 20V12h4v8"/>
-    <path d="M10 20V5h4v15"/>
-    <path d="M16 20V9h4v11"/>
-   </svg>
-  </span>
-  Results
+  <span class="nav-emoji">🏆</span>
+  <span>Results</span>
  </a>
 
- <!-- PROFILE -->
+ <!-- PROFILE WITH USER IMAGE -->
  <a class="nav-item active" href="profile.html">
-  <span class="nav-icon">
-   <svg viewBox="0 0 24 24">
-    <circle cx="12" cy="8" r="4"/>
-    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
-   </svg>
-  </span>
-  Profile
+
+  <img
+   class="nav-profile-image"
+   id="navProfileImage"
+   src=""
+   alt="Profile"
+   onerror="this.style.display='none';document.getElementById('navProfileFallback').style.display='flex'">
+
+  <span id="navProfileFallback"
+   class="nav-emoji"
+   style="display:none">👤</span>
+
+  <span>Profile</span>
  </a>
 
 </nav>
@@ -608,11 +613,141 @@ window.logout=async function(){
 
 };
 
-/* AUTO MATCH PROFILE CARD HEIGHT */
+/* PROFILE CARD FRAME */
 const profileFrame=document.getElementById("profileCardFrame");
+const navImage=document.getElementById("navProfileImage");
+const navFallback=document.getElementById("navProfileFallback");
 
 let resizeObserver=null;
 
+/* SET PROFILE IMAGE */
+function setProfileImage(url){
+
+ if(!url || typeof url!=="string")return;
+
+ const cleanUrl=url.trim();
+
+ if(
+  !cleanUrl ||
+  cleanUrl==="null" ||
+  cleanUrl==="undefined"
+ )return;
+
+ navImage.style.display="block";
+ navFallback.style.display="none";
+ navImage.src=cleanUrl;
+}
+
+/* GET STORED PROFILE IMAGE */
+function getStoredProfileImage(){
+
+ const keys=[
+  "glo365_user",
+  "glo365_session"
+ ];
+
+ for(const key of keys){
+
+  try{
+
+   const raw=sessionStorage.getItem(key);
+
+   if(!raw)continue;
+
+   const user=JSON.parse(raw);
+
+   if(typeof user==="string")continue;
+
+   const image=
+    user.avatar_url ||
+    user.profile_image ||
+    user.profileImage ||
+    user.avatar ||
+    user.photo_url ||
+    user.photo ||
+    user.image ||
+    user.picture ||
+    user.user?.avatar_url ||
+    user.user?.profile_image ||
+    user.user?.avatar ||
+    user.user?.photo_url;
+
+   if(image)return image;
+
+  }catch(error){
+
+   console.warn("Profile image data:",error);
+
+  }
+
+ }
+
+ return "";
+}
+
+/* LOAD PROFILE IMAGE */
+function loadProfileImage(){
+
+ /* FIRST: SESSION DATA */
+ const storedImage=getStoredProfileImage();
+
+ if(storedImage){
+  setProfileImage(storedImage);
+ }
+
+ /* SECOND: PROFILE CARD IFRAME */
+ try{
+
+  const doc=profileFrame.contentDocument;
+
+  if(!doc)return;
+
+  const selectors=[
+   "#profileImage",
+   "#profileAvatar",
+   ".profile-avatar img",
+   ".avatar img",
+   ".profile-photo img",
+   "img[alt*='profile' i]",
+   "img[alt*='avatar' i]",
+   "img"
+  ];
+
+  for(const selector of selectors){
+
+   const images=doc.querySelectorAll(selector);
+
+   for(const image of images){
+
+    const url=
+     image.currentSrc ||
+     image.src ||
+     image.getAttribute("src");
+
+    if(
+     url &&
+     !url.startsWith("data:image/svg") &&
+     image.naturalWidth!==0
+    ){
+
+     setProfileImage(url);
+     return;
+
+    }
+
+   }
+
+  }
+
+ }catch(error){
+
+  console.warn("Profile image loading:",error);
+
+ }
+
+}
+
+/* RESIZE PROFILE FRAME */
 function resizeProfileFrame(){
 
  try{
@@ -638,16 +773,29 @@ function resizeProfileFrame(){
   console.warn("Profile frame resize failed:",error);
 
  }
+
 }
 
 /* PROFILE CARD LOAD */
 profileFrame.addEventListener("load",()=>{
 
  resizeProfileFrame();
+ loadProfileImage();
 
- setTimeout(resizeProfileFrame,200);
- setTimeout(resizeProfileFrame,700);
- setTimeout(resizeProfileFrame,1500);
+ setTimeout(()=>{
+  resizeProfileFrame();
+  loadProfileImage();
+ },200);
+
+ setTimeout(()=>{
+  resizeProfileFrame();
+  loadProfileImage();
+ },700);
+
+ setTimeout(()=>{
+  resizeProfileFrame();
+  loadProfileImage();
+ },1500);
 
  try{
 
@@ -656,7 +804,10 @@ profileFrame.addEventListener("load",()=>{
   if(doc && "ResizeObserver" in window){
 
    resizeObserver=new ResizeObserver(()=>{
+
     resizeProfileFrame();
+    loadProfileImage();
+
    });
 
    resizeObserver.observe(doc.documentElement);
@@ -684,6 +835,9 @@ window.addEventListener("resize",()=>{
 profileFrame.addEventListener("error",()=>{
  showToast("Unable to load profile-card.html");
 });
+
+/* INITIAL PROFILE IMAGE */
+loadProfileImage();
 
 })();
 </script>
