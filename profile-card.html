@@ -4,19 +4,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#302d2b">
+<meta name="theme-color" content="#292929">
 <title>My Account - GLO THAI.Gov Lott.</title>
 
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;font-family:Arial,Helvetica,sans-serif}
-body{background:#fff;color:#111}
+
+:root{
+ --text:#172536;
+ --muted:#50545e;
+ --blue:#087bd5;
+}
+
+body{
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:#fff;
+ color:var(--text);
+}
+
 button{font:inherit}
-.page{width:100%;max-width:900px;margin:auto;overflow:hidden}
+
+.page{
+ width:100%;
+ max-width:900px;
+ margin:auto;
+ overflow:hidden;
+}
 
 /* HEADER */
+
 .header{
- height:105px;
+ height:90px;
  background:
  radial-gradient(circle at 15% 25%,#403a34 0 17%,transparent 17.5%),
  radial-gradient(circle at 95% 80%,#403a34 0 10%,transparent 10.5%),
@@ -27,114 +46,152 @@ button{font:inherit}
  position:relative;
  color:#fff;
 }
+
 .back{
- position:absolute;left:17px;top:22px;
- color:white;text-decoration:none;
- font-size:55px;line-height:1;font-weight:300;
-}
-.header h1{
- margin:0;font-size:clamp(29px,6vw,43px);font-weight:900;
+ position:absolute;
+ left:18px;
+ top:13px;
+ color:white;
+ text-decoration:none;
+ font-size:55px;
+ line-height:1;
+ font-weight:300;
 }
 
-/* PROFILE CARD */
+.header h1{
+ margin:0;
+ font-size:clamp(25px,5vw,39px);
+ font-weight:900;
+}
+
+/* ACCOUNT CARD */
+
 .account-card{
  position:relative;
  margin:0;
- padding:105px 25px 28px;
+ padding:76px 18px 18px;
  min-height:0;
  overflow:hidden;
- border-radius:28px 0 28px 28px;
- background:linear-gradient(120deg,#edf4ff,#dce8fa 60%,#d3e1f4);
+ border-radius:23px 0 23px 23px;
+ background:
+ radial-gradient(circle at 85% 35%,#ffffff80 0 1%,transparent 32%),
+ linear-gradient(120deg,#edf4ff,#dce8fa 60%,#d3e1f4);
 }
 
-/* SVG BACKGROUND */
-.card-art{
+/* WATERMARK SVG */
+
+.watermark{
  position:absolute;
- inset:0;
- width:100%;
- height:100%;
- display:block;
- z-index:0;
+ right:-15px;
+ top:65px;
+ width:240px;
+ height:240px;
+ opacity:.13;
  pointer-events:none;
 }
 
-/* RED BRAND RIBBON */
+.watermark svg{
+ width:100%;
+ height:100%;
+}
+
+/* BRAND RIBBON */
+
 .brand-ribbon{
  position:absolute;
- top:0;right:0;
+ top:0;
+ right:0;
  width:52%;
- height:75px;
+ min-width:260px;
+ height:57px;
  background:linear-gradient(180deg,#ff5b61,#d90014);
  color:#fff;
  display:flex;
  align-items:center;
  justify-content:center;
- gap:10px;
- border-radius:0 0 0 48px;
- box-shadow:0 5px 12px #7c17252a;
+ gap:9px;
+ border-radius:0 0 0 35px;
+ box-shadow:0 4px 10px #7c17252a;
  z-index:5;
 }
-.brand-check{
- width:34px;height:34px;
- border:3px solid #fff;border-radius:5px;
- display:flex;align-items:center;justify-content:center;
- font-size:25px;font-weight:900;
-}
-.brand-text{
- display:flex;align-items:baseline;gap:4px;white-space:nowrap;
-}
-.brand-text b{font-size:clamp(22px,4.5vw,34px);font-weight:1000}
-.brand-text span{font-size:clamp(10px,2vw,17px);font-weight:900}
-.brand-arrow{font-size:45px;font-weight:300;line-height:1}
 
-/* PROFILE INFORMATION */
+.brand-check{
+ width:27px;
+ height:27px;
+ border:3px solid #fff;
+ border-radius:4px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:19px;
+ font-weight:900;
+}
+
+.brand-text{
+ display:flex;
+ align-items:baseline;
+ gap:4px;
+ white-space:nowrap;
+}
+
+.brand-text b{
+ font-size:25px;
+ font-weight:1000;
+}
+
+.brand-text span{
+ font-size:12px;
+ font-weight:900;
+}
+
+.brand-arrow{
+ font-size:38px;
+ font-weight:300;
+ line-height:1;
+}
+
+/* PROFILE */
+
 .profile-row{
  position:relative;
  z-index:2;
  display:grid;
- grid-template-columns:minmax(125px,32%) 1fr;
+ grid-template-columns:minmax(105px,29%) 1fr;
  align-items:center;
- gap:20px;
+ gap:13px;
 }
-.avatar-column{position:relative}
+
 .avatar-frame{
- width:min(100%,190px);
+ width:min(100%,155px);
  aspect-ratio:1;
  border-radius:50%;
- padding:8px;
+ padding:6px;
  background:#fff;
  box-shadow:0 5px 15px #344e7020;
  margin:auto;
 }
+
 .avatar{
- width:100%;height:100%;
+ width:100%;
+ height:100%;
  border-radius:50%;
  overflow:hidden;
  background:#dce7f3;
 }
-.avatar img{width:100%;height:100%;object-fit:cover}
-.photo-edit{
- position:absolute;
- right:0;
- bottom:5px;
- width:37px;height:37px;
- display:flex;
- align-items:center;
- justify-content:center;
- border:3px solid white;
- border-radius:50%;
- background:#087bd5;
- color:#fff;
- text-decoration:none;
- font-size:19px;
- box-shadow:0 3px 9px #0003;
+
+.avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
 }
+
 .profile-info{min-width:0}
+
 .member-badge{
  width:max-content;
- min-width:180px;
- margin:0 auto 18px;
- padding:10px 20px;
+ min-width:155px;
+ margin:0 auto 11px;
+ padding:7px 16px;
  border-radius:50px;
  background:linear-gradient(135deg,#414141,#858585);
  color:#fff;
@@ -142,45 +199,75 @@ button{font:inherit}
  display:flex;
  align-items:center;
  justify-content:center;
- gap:10px;
- font-size:clamp(18px,2.8vw,25px);
+ gap:9px;
+ font-size:20px;
  font-weight:900;
 }
-.member-star{font-size:29px}
-.username-line{display:flex;align-items:center;gap:8px;min-width:0}
+
+.member-star{font-size:23px}
+
+.username-line{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ min-width:0;
+}
+
 .username{
- font-size:clamp(23px,3.8vw,36px);
+ font-size:clamp(21px,3.5vw,32px);
  font-weight:1000;
  color:#050505;
  overflow-wrap:anywhere;
 }
+
 .icon-btn{
- border:0;background:transparent;color:#080808;
- padding:2px;cursor:pointer;
- display:flex;align-items:center;justify-content:center;
+ border:0;
+ background:transparent;
+ color:#080808;
+ padding:2px;
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center;
  flex-shrink:0;
 }
-.copy-icon{width:35px;height:40px}
+
+.copy-icon{
+ width:30px;
+ height:35px;
+}
+
 .nickname-line{
- margin-top:19px;
+ margin-top:12px;
  display:flex;
  align-items:center;
  gap:5px;
  color:#4a4e58;
- font-size:clamp(14px,2.8vw,24px);
+ font-size:clamp(13px,2.5vw,21px);
  font-weight:800;
 }
+
 .nickname-label{white-space:nowrap}
-.nickname-value{overflow-wrap:anywhere}
-.edit-icon{width:27px;height:27px;flex-shrink:0}
+
+.nickname-value{
+ overflow-wrap:anywhere;
+}
+
+.edit-icon{
+ width:25px;
+ height:25px;
+ flex-shrink:0;
+}
+
 .joined{
- margin-top:20px;
+ margin-top:12px;
  color:#50545e;
- font-size:clamp(14px,2.8vw,24px);
+ font-size:clamp(13px,2.5vw,21px);
  font-weight:800;
 }
 
 /* BALANCE */
+
 .balance-row{
  position:relative;
  z-index:2;
@@ -188,57 +275,87 @@ button{font:inherit}
  align-items:center;
  justify-content:space-between;
  gap:15px;
- margin-top:30px;
- padding:0 18px;
+ margin-top:20px;
+ padding:0 12px;
 }
+
 .balance{
- font-size:clamp(38px,6vw,57px);
+ font-size:clamp(35px,5.5vw,49px);
  font-weight:1000;
  color:#050505;
  letter-spacing:-2px;
  overflow-wrap:anywhere;
 }
-.refresh{
- width:53px;height:53px;
- border:0;background:transparent;
- color:#777;cursor:pointer;flex-shrink:0;
-}
-.refresh svg{width:100%;height:100%}
-.refresh.loading svg{animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 
-/* DEPOSIT / WITHDRAW */
+.refresh{
+ width:45px;
+ height:45px;
+ border:0;
+ background:transparent;
+ color:#777;
+ cursor:pointer;
+ flex-shrink:0;
+}
+
+.refresh svg{
+ width:100%;
+ height:100%;
+}
+
+.refresh.loading svg{
+ animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+ to{transform:rotate(360deg)}
+}
+
+/* ACTION BUTTONS */
+
 .actions{
  position:relative;
  z-index:2;
  display:grid;
  grid-template-columns:1fr 1.08fr;
  gap:0;
- margin-top:28px;
+ margin-top:19px;
 }
+
 .action{
- min-height:76px;
- border-radius:55px;
- border:4px solid #fff;
+ min-height:59px;
+ border-radius:50px;
+ border:3px solid #fff;
  display:flex;
  align-items:center;
  justify-content:center;
- gap:10px;
+ gap:8px;
  color:#fff;
- font-size:clamp(17px,3.8vw,32px);
+ font-size:clamp(16px,3.3vw,27px);
  font-weight:1000;
  text-decoration:none;
  text-shadow:0 1px 2px #0003;
- box-shadow:0 7px 10px #253f682e;
+ box-shadow:0 6px 10px #253f682e;
 }
-.deposit{background:linear-gradient(135deg,#00d33b,#008b20)}
-.withdraw{background:linear-gradient(135deg,#098bff,#0738c7)}
-.action svg{width:40px;height:40px;flex-shrink:0}
+
+.deposit{
+ background:linear-gradient(135deg,#00d33b,#008b20);
+}
+
+.withdraw{
+ background:linear-gradient(135deg,#098bff,#0738c7);
+}
+
+.action svg{
+ width:30px;
+ height:30px;
+ flex-shrink:0;
+}
 
 /* TOAST */
+
 .toast{
  position:fixed;
- bottom:20px;
+ bottom:25px;
  left:50%;
  transform:translate(-50%,20px);
  padding:13px 20px;
@@ -253,13 +370,15 @@ button{font:inherit}
  max-width:90%;
  text-align:center;
 }
+
 .toast.show{
  opacity:1;
  visibility:visible;
  transform:translate(-50%,0);
 }
 
-/* NICKNAME MODAL */
+/* NICKNAME EDIT */
+
 .edit-modal{
  position:fixed;
  inset:0;
@@ -270,7 +389,9 @@ button{font:inherit}
  padding:20px;
  z-index:50;
 }
+
 .edit-modal.show{display:flex}
+
 .edit-box{
  width:100%;
  max-width:360px;
@@ -278,7 +399,9 @@ button{font:inherit}
  padding:24px;
  border-radius:18px;
 }
+
 .edit-box h3{margin:0 0 15px}
+
 .edit-box input{
  width:100%;
  padding:13px;
@@ -286,7 +409,13 @@ button{font:inherit}
  border-radius:9px;
  font-size:16px;
 }
-.edit-buttons{display:flex;gap:10px;margin-top:18px}
+
+.edit-buttons{
+ display:flex;
+ gap:10px;
+ margin-top:18px;
+}
+
 .edit-buttons button{
  flex:1;
  border:0;
@@ -295,95 +424,168 @@ button{font:inherit}
  font-weight:800;
  cursor:pointer;
 }
-.cancel-edit{background:#e8edf3;color:#333}
-.save-edit{background:#087bd5;color:white}
+
+.cancel-edit{
+ background:#e8edf3;
+ color:#333;
+}
+
+.save-edit{
+ background:#087bd5;
+ color:white;
+}
 
 /* MOBILE */
+
 @media(max-width:560px){
- .header{height:88px}
- .back{left:12px;top:18px;font-size:48px}
+
+ .header{height:78px}
+
+ .back{
+  left:12px;
+  top:12px;
+  font-size:47px;
+ }
 
  .account-card{
-  padding:91px 12px 22px;
-  border-radius:23px 0 23px 23px;
+  padding:72px 10px 17px;
+  border-radius:20px 0 20px 20px;
  }
 
  .brand-ribbon{
-  height:65px;
+  height:52px;
   width:59%;
-  gap:5px;
-  border-radius:0 0 0 38px;
+  min-width:0;
+  gap:4px;
+  border-radius:0 0 0 30px;
  }
+
  .brand-check{
-  width:27px;height:27px;
-  border-width:3px;font-size:20px;
+  width:24px;
+  height:24px;
+  font-size:17px;
  }
- .brand-text{gap:2px}
- .brand-text b{font-size:clamp(18px,5vw,26px)}
- .brand-text span{font-size:clamp(9px,2.2vw,12px)}
- .brand-arrow{font-size:35px}
+
+ .brand-text{gap:3px}
+
+ .brand-text b{font-size:20px}
+
+ .brand-text span{font-size:9px}
+
+ .brand-arrow{font-size:30px}
 
  .profile-row{
-  grid-template-columns:34% 1fr;
-  gap:10px;
+  grid-template-columns:31% 1fr;
+  gap:8px;
  }
- .avatar-frame{padding:6px}
- .photo-edit{width:31px;height:31px;font-size:15px}
+
+ .avatar-frame{padding:5px}
 
  .member-badge{
   min-width:0;
-  padding:7px 13px;
-  margin-bottom:13px;
-  font-size:16px;
+  padding:6px 11px;
+  margin-bottom:9px;
+  font-size:14px;
   gap:6px;
  }
- .member-star{font-size:21px}
+
+ .member-star{font-size:19px}
+
  .username-line{gap:4px}
- .username{font-size:clamp(19px,5.2vw,27px)}
- .copy-icon{width:27px;height:32px}
+
+ .username{
+  font-size:clamp(18px,4.8vw,24px);
+ }
+
+ .copy-icon{
+  width:24px;
+  height:29px;
+ }
 
  .nickname-line{
-  margin-top:14px;
-  gap:3px;
-  font-size:clamp(12px,3.3vw,17px);
+  margin-top:10px;
+  gap:4px;
+  font-size:clamp(11px,3vw,15px);
  }
- .edit-icon{width:22px;height:22px}
+
+ .edit-icon{
+  width:19px;
+  height:19px;
+ }
+
  .joined{
-  margin-top:14px;
-  font-size:clamp(12px,3.3vw,17px);
+  margin-top:10px;
+  font-size:clamp(11px,3vw,15px);
  }
 
  .balance-row{
-  margin-top:24px;
-  padding:0 8px;
+  margin-top:17px;
+  padding:0 7px;
  }
- .balance{font-size:clamp(34px,9vw,47px)}
- .refresh{width:43px;height:43px}
 
- .actions{margin-top:22px}
- .action{
-  min-height:62px;
-  border-width:3px;
-  gap:5px;
-  font-size:clamp(15px,4.2vw,21px);
+ .balance{
+  font-size:clamp(32px,8vw,42px);
  }
- .action svg{width:29px;height:29px}
+
+ .refresh{
+  width:37px;
+  height:37px;
+ }
+
+ .actions{margin-top:16px}
+
+ .action{
+  min-height:53px;
+  border-width:3px;
+  gap:4px;
+  font-size:clamp(14px,3.8vw,19px);
+ }
+
+ .action svg{
+  width:25px;
+  height:25px;
+ }
+
+ .watermark{
+  width:190px;
+  height:190px;
+  right:-35px;
+  top:85px;
+ }
 }
 
 @media(max-width:360px){
+
  .brand-ribbon{width:62%}
- .profile-row{grid-template-columns:32% 1fr;gap:8px}
- .member-badge{font-size:14px}
- .username{font-size:19px}
+
+ .profile-row{
+  grid-template-columns:29% 1fr;
+  gap:7px;
+ }
+
+ .member-badge{font-size:12px}
+
+ .username{font-size:18px}
+
  .nickname-line{font-size:11px}
+
  .joined{font-size:11px}
- .action{font-size:14px;min-height:57px}
- .action svg{width:25px;height:25px}
+
+ .action{
+  font-size:13px;
+  min-height:48px;
+ }
+
+ .action svg{
+  width:22px;
+  height:22px;
+ }
 }
 </style>
 </head>
 
 <body>
+
 <div class="page">
 
 <header class="header">
@@ -393,63 +595,52 @@ button{font:inherit}
 
 <main class="account-card">
 
-<!-- SVG CANVAS: 1536 x 1269 -->
-<svg class="card-art"
- xmlns="http://www.w3.org/2000/svg"
- width="1536"
- height="1269"
- viewBox="0 0 1536 1269"
- preserveAspectRatio="none"
- aria-hidden="true">
-
- <defs>
-  <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
-   <stop offset="0%" stop-color="#f2f7ff"/>
-   <stop offset="58%" stop-color="#dce8f8"/>
-   <stop offset="100%" stop-color="#d2e1f3"/>
-  </linearGradient>
-  <linearGradient id="medalBg" x1="0" y1="0" x2="1" y2="1">
-   <stop offset="0%" stop-color="#ffffff"/>
-   <stop offset="100%" stop-color="#a8bdd4"/>
-  </linearGradient>
- </defs>
-
- <rect width="1536" height="1269" fill="url(#cardBg)"/>
-
- <!-- LARGE WATERMARK -->
- <g opacity=".24" transform="translate(1245 430)">
-  <path d="M0 -145 L40 -55 L135 -55 L60 8 L88 110
-   L0 55 L-88 110 L-60 8 L-135 -55 L-40 -55Z"
-   fill="#fff" stroke="#b6c8dc" stroke-width="12"/>
-  <circle r="105" fill="none" stroke="#9fb4ce" stroke-width="17"/>
-  <circle r="78" fill="none" stroke="#fff" stroke-width="12"/>
-  <path d="M-42 -5 L0 32 L45 -28"
-   fill="none" stroke="#fff" stroke-width="17"
-   stroke-linecap="round" stroke-linejoin="round"/>
- </g>
-
- <rect x="2" y="2" width="1532" height="1265"
-  fill="none" stroke="#ffffff" stroke-opacity=".3" stroke-width="4"/>
-</svg>
-
 <!-- BRAND RIBBON -->
+
 <div class="brand-ribbon">
+
  <div class="brand-check">✓</div>
+
  <div class="brand-text">
   <b>GLO</b>
   <span>THAI.Gov Lott.</span>
  </div>
+
  <div class="brand-arrow">›</div>
+
+</div>
+
+<!-- EMBEDDED SVG WATERMARK -->
+
+<div class="watermark">
+ <svg viewBox="0 0 300 300" fill="none"
+  xmlns="http://www.w3.org/2000/svg">
+
+  <path d="M150 5 L184 91 L276 91 L202 148
+   L230 244 L150 188 L70 244 L98 148
+   L24 91 L116 91 Z"
+   fill="#ffffff" stroke="#8da6c4" stroke-width="12"/>
+
+  <circle cx="150" cy="150" r="85"
+   stroke="#8da6c4" stroke-width="14"/>
+
+  <circle cx="150" cy="150" r="65"
+   stroke="#ffffff" stroke-width="12"/>
+
+  <path d="M110 145 L150 180 L192 125"
+   stroke="#ffffff" stroke-width="15"
+   stroke-linecap="round"
+   stroke-linejoin="round"/>
+
+ </svg>
 </div>
 
 <!-- PROFILE -->
+
 <section class="profile-row">
 
- <div class="avatar-column">
-  <div class="avatar-frame">
-   <div class="avatar" id="avatar">👤</div>
-  </div>
-  <a class="photo-edit" href="profile-photo.html" title="Change profile photo">✎</a>
+ <div class="avatar-frame">
+  <div class="avatar" id="avatar">👤</div>
  </div>
 
  <div class="profile-info">
@@ -460,23 +651,52 @@ button{font:inherit}
   </div>
 
   <div class="username-line">
-   <div class="username" id="profileName">Loading...</div>
-   <button class="icon-btn" type="button" onclick="copyUsername()" aria-label="Copy username">
-    <svg class="copy-icon" viewBox="0 0 48 48" fill="none">
-     <rect x="15" y="5" width="27" height="34" rx="4" stroke="currentColor" stroke-width="4"/>
-     <path d="M8 13V40Q8 44 12 44H35" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+
+   <div class="username" id="profileName">
+    Loading...
+   </div>
+
+   <button class="icon-btn"
+    type="button"
+    onclick="copyUsername()"
+    aria-label="Copy username">
+
+    <svg class="copy-icon" viewBox="0 0 48 48"
+     fill="none">
+
+     <rect x="15" y="5" width="27" height="34"
+      rx="4" stroke="currentColor" stroke-width="4"/>
+
+     <path d="M8 13V40Q8 44 12 44H35"
+      stroke="currentColor" stroke-width="4"
+      stroke-linecap="round"/>
+
     </svg>
+
    </button>
+
   </div>
 
   <div class="nickname-line">
+
    <span class="nickname-label">Nickname:</span>
+
    <span class="nickname-value" id="nickname">--</span>
-   <button class="icon-btn" type="button" onclick="openNicknameEditor()" aria-label="Edit nickname">
-    <svg class="edit-icon" viewBox="0 0 40 40" fill="currentColor">
+
+   <button class="icon-btn"
+    type="button"
+    onclick="openNicknameEditor()"
+    aria-label="Edit nickname">
+
+    <svg class="edit-icon" viewBox="0 0 40 40"
+     fill="currentColor">
+
      <path d="M28.8 3.5a4 4 0 0 1 5.7 0l2 2a4 4 0 0 1 0 5.7L13 34.7 3 37l2.3-10z"/>
+
     </svg>
+
    </button>
+
   </div>
 
   <div class="joined">
@@ -484,92 +704,193 @@ button{font:inherit}
   </div>
 
  </div>
+
 </section>
 
 <!-- BALANCE -->
+
 <div class="balance-row">
- <div class="balance" id="walletBalance">฿ 0.00</div>
- <button class="refresh" id="refreshBtn" type="button" onclick="refreshBalance()" aria-label="Refresh balance">
+
+ <div class="balance" id="walletBalance">
+  ฿ 0.00
+ </div>
+
+ <button class="refresh"
+  id="refreshBtn"
+  type="button"
+  onclick="refreshBalance()"
+  aria-label="Refresh balance">
+
   <svg viewBox="0 0 64 64" fill="none">
-   <path d="M51 25A21 21 0 1 0 53 39" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-   <path d="M39 11L54 25L58 7" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+   <path d="M51 25A21 21 0 1 0 53 39"
+    stroke="currentColor"
+    stroke-width="7"
+    stroke-linecap="round"/>
+
+   <path d="M39 11L54 25L58 7"
+    stroke="currentColor"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+
   </svg>
+
  </button>
+
 </div>
 
-<!-- DEPOSIT / WITHDRAW -->
+<!-- DEPOSIT AND WITHDRAW -->
+
 <div class="actions">
 
  <a class="action deposit" href="deposit.html">
+
   <svg viewBox="0 0 56 56" fill="none">
-   <path d="M28 5V34M17 23L28 35L39 23" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M8 34V45Q8 50 13 50H43Q48 50 48 45V34" stroke="white" stroke-width="6" stroke-linecap="round"/>
+
+   <path d="M28 5V34M17 23L28 35L39 23"
+    stroke="white" stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+
+   <path d="M8 34V45Q8 50 13 50H43Q48 50 48 45V34"
+    stroke="white" stroke-width="6"
+    stroke-linecap="round"/>
+
   </svg>
+
   <span>Deposit</span>
+
  </a>
 
  <a class="action withdraw" href="withdraw.html">
+
   <svg viewBox="0 0 56 56" fill="none">
-   <path d="M28 35V6M17 17L28 5L39 17" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M8 34V45Q8 50 13 50H43Q48 50 48 45V34" stroke="white" stroke-width="6" stroke-linecap="round"/>
+
+   <path d="M28 35V6M17 17L28 5L39 17"
+    stroke="white" stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+
+   <path d="M8 34V45Q8 50 13 50H43Q48 50 48 45V34"
+    stroke="white" stroke-width="6"
+    stroke-linecap="round"/>
+
   </svg>
+
   <span>Withdraw</span>
+
  </a>
 
 </div>
+
 </main>
 </div>
 
-<!-- NICKNAME EDIT -->
+<!-- EDIT NICKNAME MODAL -->
+
 <div class="edit-modal" id="nicknameModal">
+
  <div class="edit-box">
+
   <h3>Edit Nickname</h3>
-  <input id="nicknameInput" maxlength="100" placeholder="Enter your nickname">
+
+  <input
+   id="nicknameInput"
+   maxlength="100"
+   placeholder="Enter your nickname">
+
   <div class="edit-buttons">
-   <button class="cancel-edit" type="button" onclick="closeNicknameEditor()">Cancel</button>
-   <button class="save-edit" id="saveNicknameBtn" type="button" onclick="saveNickname()">Save</button>
+
+   <button class="cancel-edit"
+    type="button"
+    onclick="closeNicknameEditor()">
+    Cancel
+   </button>
+
+   <button class="save-edit"
+    id="saveNicknameBtn"
+    type="button"
+    onclick="saveNickname()">
+    Save
+   </button>
+
   </div>
+
  </div>
+
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
+
 "use strict";
 
-const API_BASE="https://glo365-api.glo365thailand.workers.dev/api";
+const API_BASE=
+ "https://glo365-api.glo365thailand.workers.dev/api";
+
 const TOKEN_KEY="glo365_token";
 
 let token=sessionStorage.getItem(TOKEN_KEY)||"";
 let currentUser=null;
 let currentProfile={};
 let refreshing=false;
+let savingNickname=false;
 
 const DEFAULT_AVATAR=
  "data:image/svg+xml;charset=UTF-8,"+
  encodeURIComponent(`
- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+ <svg xmlns="http://www.w3.org/2000/svg"
+ viewBox="0 0 120 120">
+
  <circle cx="60" cy="60" r="60" fill="#dceeff"/>
- <path d="M10 120 Q14 80 60 80 Q106 80 110 120Z" fill="#1878ce"/>
- <ellipse cx="60" cy="52" rx="26" ry="31" fill="#e9b58f"/>
- <path d="M34 48 Q28 13 59 12 Q91 12 86 49 L79 35 Q60 26 42 37Z" fill="#172d4c"/>
+
+ <path d="M10 120 Q14 80 60 80 Q106 80 110 120Z"
+ fill="#1878ce"/>
+
+ <ellipse cx="60" cy="52" rx="26" ry="31"
+ fill="#e9b58f"/>
+
+ <path d="M34 48 Q28 13 59 12 Q91 12 86 49
+ L79 35 Q60 26 42 37Z" fill="#172d4c"/>
+
  <circle cx="49" cy="55" r="3" fill="#25364a"/>
  <circle cx="71" cy="55" r="3" fill="#25364a"/>
+
  </svg>`);
 
+/* TOAST */
+
 function showToast(message){
+
  const el=document.getElementById("toast");
+
  el.textContent=message;
  el.classList.add("show");
+
  clearTimeout(showToast.timer);
- showToast.timer=setTimeout(()=>el.classList.remove("show"),2500);
+
+ showToast.timer=setTimeout(()=>{
+  el.classList.remove("show");
+ },2500);
+
 }
 
+/* API */
+
 async function api(path,options={}){
+
  const headers={...(options.headers||{})};
- if(token)headers.Authorization="Bearer "+token;
- if(options.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
+
+ if(token){
+  headers.Authorization="Bearer "+token;
+ }
+
+ if(options.body&&!headers["Content-Type"]){
+  headers["Content-Type"]="application/json";
+ }
 
  const response=await fetch(API_BASE+path,{
   ...options,
@@ -579,132 +900,244 @@ async function api(path,options={}){
  });
 
  let data={};
- try{data=await response.json()}
- catch{throw new Error("Invalid server response.")}
 
- if(response.status===401)throw new Error("Session expired. Please login again.");
- if(!response.ok||data.success===false){
-  throw new Error(data.message||data.error||"Request failed.");
+ try{
+  data=await response.json();
+ }catch{
+  throw new Error("Invalid server response.");
  }
+
+ if(response.status===401){
+  sessionStorage.removeItem(TOKEN_KEY);
+  location.replace("login.html");
+  throw new Error("Session expired.");
+ }
+
+ if(!response.ok||data.success===false){
+  throw new Error(
+   data.message||
+   data.error||
+   "Request failed."
+  );
+ }
+
  return data;
+
 }
 
+/* AVATAR */
+
 function setAvatar(source){
+
+ const main=document.getElementById("avatar");
+
  const img=document.createElement("img");
+
  img.alt="Profile picture";
  img.src=source||DEFAULT_AVATAR;
+
  img.onerror=()=>{
   img.onerror=null;
   img.src=DEFAULT_AVATAR;
  };
- document.getElementById("avatar").replaceChildren(img);
+
+ main.replaceChildren(img);
+
 }
 
+/* DATE */
+
 function formatDate(value){
+
  if(!value)return "--";
+
  const date=new Date(value);
- if(!Number.isFinite(date.getTime()))return "--";
+
+ if(!Number.isFinite(date.getTime())){
+  return "--";
+ }
+
  return new Intl.DateTimeFormat("en-CA",{
   year:"numeric",
   month:"2-digit",
   day:"2-digit",
   timeZone:"Asia/Dhaka"
  }).format(date);
+
 }
 
+/* RENDER PROFILE */
+
 function renderProfile(){
+
  if(!currentUser)return;
 
  document.getElementById("profileName").textContent=
   currentUser.username||"Member";
 
  document.getElementById("nickname").textContent=
-  currentProfile.full_name||currentUser.full_name||"";
+  currentProfile.full_name||
+  currentUser.full_name||
+  "--";
 
  document.getElementById("joinDate").textContent=
-  formatDate(currentProfile.created_at||currentUser.created_at);
+  formatDate(
+   currentProfile.created_at||
+   currentUser.created_at
+  );
 
- setAvatar(currentProfile.avatar||currentUser.avatar||DEFAULT_AVATAR);
+ setAvatar(
+  currentProfile.avatar||
+  currentUser.avatar||
+  DEFAULT_AVATAR
+ );
+
 }
+
+/* LOAD PROFILE */
 
 async function loadProfile(){
+
  const data=await api("/profile/me");
+
  currentProfile=data.profile||{};
+
  renderProfile();
+
 }
 
+/* LOAD BALANCE */
+
 async function loadBalance(){
+
  const data=await api("/wallet");
+
  const wallet=data.wallet||data;
+
  const balance=Number(wallet.balance??0);
 
- if(!Number.isFinite(balance))throw new Error("Invalid balance.");
+ if(!Number.isFinite(balance)){
+  throw new Error("Invalid balance.");
+ }
 
  document.getElementById("walletBalance").textContent=
   "฿ "+balance.toLocaleString("en-US",{
    minimumFractionDigits:2,
    maximumFractionDigits:2
   });
+
 }
 
+/* COPY USERNAME */
+
 window.copyUsername=async function(){
+
  const username=currentUser?.username||"";
- if(!username)return showToast("Username not available.");
+
+ if(!username){
+  showToast("Username not available.");
+  return;
+ }
 
  try{
+
   await navigator.clipboard.writeText(username);
+
   showToast("Username copied.");
+
  }catch{
+
   showToast("Unable to copy username.");
+
  }
+
 };
 
+/* REFRESH BALANCE */
+
 window.refreshBalance=async function(){
+
  if(refreshing)return;
+
  refreshing=true;
 
  const btn=document.getElementById("refreshBtn");
+
  btn.classList.add("loading");
  btn.disabled=true;
 
  try{
+
   await loadBalance();
+
   showToast("Balance updated.");
+
  }catch(error){
-  showToast(error.message);
-  if(/session|login|token|401/i.test(error.message)){
-   sessionStorage.removeItem(TOKEN_KEY);
-   location.replace("login.html");
-  }
+
+  showToast(error.message||"Unable to refresh balance.");
+
  }finally{
+
   refreshing=false;
+
   btn.classList.remove("loading");
   btn.disabled=false;
+
  }
+
 };
 
+/* NICKNAME EDITOR */
+
 window.openNicknameEditor=function(){
+
  document.getElementById("nicknameInput").value=
-  currentProfile.full_name||currentUser?.full_name||"";
- document.getElementById("nicknameModal").classList.add("show");
+  currentProfile.full_name||
+  currentUser?.full_name||
+  "";
+
+ document.getElementById("nicknameModal")
+ .classList.add("show");
+
 };
 
 window.closeNicknameEditor=function(){
- document.getElementById("nicknameModal").classList.remove("show");
+
+ if(savingNickname)return;
+
+ document.getElementById("nicknameModal")
+ .classList.remove("show");
+
 };
 
+/* SAVE NICKNAME */
+
 window.saveNickname=async function(){
+
+ if(savingNickname)return;
+
  const input=document.getElementById("nicknameInput");
  const button=document.getElementById("saveNicknameBtn");
+
  const name=input.value.trim();
 
- if(!name)return showToast("Please enter a nickname.");
- if(name.length>100)return showToast("Nickname is too long.");
+ if(!name){
+  showToast("Please enter a nickname.");
+  return;
+ }
+
+ if(name.length>100){
+  showToast("Nickname is too long.");
+  return;
+ }
+
+ savingNickname=true;
 
  button.disabled=true;
  button.textContent="Saving...";
 
  try{
+
   const data=await api("/profile",{
    method:"PUT",
    body:JSON.stringify({
@@ -720,45 +1153,87 @@ window.saveNickname=async function(){
   };
 
   document.getElementById("nickname").textContent=name;
+
   closeNicknameEditor();
+
   showToast("Nickname updated successfully.");
+
  }catch(error){
+
   showToast(error.message||"Unable to update nickname.");
+
  }finally{
+
+  savingNickname=false;
+
   button.disabled=false;
   button.textContent="Save";
+
  }
+
 };
 
+/* INITIALIZE */
+
 async function initialize(){
+
  if(!token){
   location.replace("login.html");
   return;
  }
 
  try{
+
   const auth=await api("/auth/me");
-  currentUser=auth.user||auth.profile||auth.account||auth;
+
+  currentUser=
+   auth.user||
+   auth.profile||
+   auth.account||
+   auth;
 
   if(!currentUser||!currentUser.id){
    throw new Error("Account information not found.");
   }
 
-  await Promise.all([loadProfile(),loadBalance()]);
+  await Promise.all([
+   loadProfile(),
+   loadBalance()
+  ]);
 
  }catch(error){
-  console.error(error);
+
+  console.error("Account loading error:",error);
+
   showToast(error.message||"Unable to load account.");
 
-  if(/session|login|token|401|authentication/i.test(error.message)){
-   sessionStorage.removeItem(TOKEN_KEY);
-   location.replace("login.html");
-  }
  }
+
 }
 
+/* MODAL EVENTS */
+
+document.getElementById("nicknameModal")
+.addEventListener("click",function(event){
+
+ if(event.target===this){
+  closeNicknameEditor();
+ }
+
+});
+
+document.addEventListener("keydown",function(event){
+
+ if(event.key==="Escape"){
+  closeNicknameEditor();
+ }
+
+});
+
 initialize();
+
 })();
 </script>
+
 </body>
 </html>
