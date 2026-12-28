@@ -7,11 +7,7 @@
 <title>GLO 365 - Deposit Records</title>
 
 <style>
-*{
- box-sizing:border-box;
- margin:0;
- padding:0
-}
+*{box-sizing:border-box;margin:0;padding:0}
 
 body{
  font-family:Arial,sans-serif;
@@ -28,8 +24,6 @@ body{
  padding-bottom:25px;
  box-shadow:0 0 25px #163c5c0b
 }
-
-/* HEADER */
 
 .header{
  position:sticky;
@@ -60,9 +54,7 @@ body{
  transition:.2s
 }
 
-.back-btn:active{
- transform:scale(.92)
-}
+.back-btn:active{transform:scale(.92)}
 
 .back-btn svg{
  width:21px;
@@ -74,10 +66,7 @@ body{
  stroke-linejoin:round
 }
 
-.header-title{
- flex:1;
- min-width:0
-}
+.header-title{flex:1;min-width:0}
 
 .header-title h1{
  font-size:17px;
@@ -92,11 +81,7 @@ body{
  color:#e2f3ff
 }
 
-/* PAGE INTRO */
-
-.page-heading{
- padding:22px 15px 15px
-}
+.page-heading{padding:22px 15px 15px}
 
 .page-heading h2{
  color:#167fc4;
@@ -109,8 +94,6 @@ body{
  font-size:11px;
  margin-top:6px
 }
-
-/* SUMMARY */
 
 .summary{
  display:grid;
@@ -142,23 +125,11 @@ body{
  font-size:10px
 }
 
-.summary-card.approved strong{
- color:#16884b
-}
+.summary-card.approved strong{color:#16884b}
+.summary-card.pending strong{color:#c28a20}
+.summary-card.rejected strong{color:#d34c5e}
 
-.summary-card.pending strong{
- color:#c28a20
-}
-
-.summary-card.rejected strong{
- color:#d34c5e
-}
-
-/* SEARCH */
-
-.search{
- padding:0 12px 13px
-}
+.search{padding:0 12px 13px}
 
 .search input{
  width:100%;
@@ -177,11 +148,7 @@ body{
  box-shadow:0 0 0 3px #2196e817
 }
 
-/* FILTERS */
-
-.filters{
- padding:0 12px 15px
-}
+.filters{padding:0 12px 15px}
 
 .filter-row{
  display:flex;
@@ -210,11 +177,7 @@ body{
  box-shadow:0 3px 8px #2196e830
 }
 
-/* HISTORY LIST */
-
-.history-list{
- padding:0 12px
-}
+.history-list{padding:0 12px}
 
 .request-card{
  margin-bottom:12px;
@@ -293,9 +256,7 @@ body{
  color:#718096
 }
 
-.request-body{
- padding:13px
-}
+.request-body{padding:13px}
 
 .amount{
  font-size:23px;
@@ -378,8 +339,6 @@ body{
  overflow-wrap:anywhere
 }
 
-/* EMPTY */
-
 .empty{
  text-align:center;
  padding:45px 15px;
@@ -403,16 +362,12 @@ body{
  line-height:1.7
 }
 
-/* LOADING */
-
 .loading{
  text-align:center;
  padding:40px 15px;
  color:#8195a8;
  font-size:13px
 }
-
-/* ERROR */
 
 .error-box{
  margin:15px 12px;
@@ -437,8 +392,6 @@ body{
  cursor:pointer
 }
 
-/* BOTTOM */
-
 .footer-note{
  margin:18px 14px;
  padding:13px;
@@ -450,9 +403,7 @@ body{
  line-height:1.8
 }
 
-.footer-note strong{
- color:#167fc4
-}
+.footer-note strong{color:#167fc4}
 
 @media(max-width:360px){
  .summary-card strong{font-size:16px}
@@ -466,8 +417,6 @@ body{
 <body>
 
 <div class="app">
-
-<!-- HEADER -->
 
 <header class="header">
 
@@ -485,14 +434,10 @@ body{
 
 </header>
 
-<!-- PAGE HEADING -->
-
 <section class="page-heading">
  <h2>Deposit History</h2>
  <p>View all your deposit requests and transaction records.</p>
 </section>
-
-<!-- SUMMARY -->
 
 <section class="summary">
 
@@ -514,15 +459,11 @@ body{
 </section>
 
 <section class="summary" style="padding-top:0">
-
  <div class="summary-card rejected" style="grid-column:span 3">
   <strong id="rejectedCount">0</strong>
   <small>Rejected Requests</small>
  </div>
-
 </section>
-
-<!-- SEARCH -->
 
 <div class="search">
  <input
@@ -532,29 +473,19 @@ body{
  >
 </div>
 
-<!-- FILTERS -->
-
 <section class="filters">
-
  <div class="filter-row">
-
   <button class="filter-btn active" data-status="all">All</button>
   <button class="filter-btn" data-status="pending">Pending</button>
   <button class="filter-btn" data-status="approved">Approved</button>
   <button class="filter-btn" data-status="rejected">Rejected</button>
   <button class="filter-btn" data-status="cancelled">Cancelled</button>
-
  </div>
-
 </section>
-
-<!-- RECORDS -->
 
 <section class="history-list" id="requestList">
  <div class="loading">Loading your deposit records...</div>
 </section>
-
-<!-- NOTICE -->
 
 <div class="footer-note">
  <strong>IMPORTANT NOTICE</strong>
@@ -567,33 +498,30 @@ body{
 <script>
 "use strict";
 
-/* SERVER CONFIGURATION */
+/* CURRENT CLOUDFLARE WORKERS API */
 
-const API_BASE_URL="https://glo365.onrender.com/api";
-const TOKEN_KEY="glo365_token";
+const API_BASE_URL =
+ "https://glo365-api.glo365thailand.workers.dev/api";
 
-let requests=[];
-let methods=[];
-let statusFilter="all";
-let searchQuery="";
-let loading=false;
+const TOKEN_KEY = "glo365_token";
 
-/* BACK BUTTON */
+let requests = [];
+let statusFilter = "all";
+let searchQuery = "";
+let loading = false;
 
 function goBack(){
- if(window.history.length>1){
+ if(window.history.length > 1){
   window.history.back();
  }else{
-  window.location.href="profile.html";
+  window.location.href = "profile.html";
  }
 }
 
-/* ELEMENT CREATOR */
-
 function el(tag,cls,text){
- const node=document.createElement(tag);
- if(cls)node.className=cls;
- if(text!==undefined)node.textContent=text;
+ const node = document.createElement(tag);
+ if(cls) node.className = cls;
+ if(text !== undefined) node.textContent = text;
  return node;
 }
 
@@ -601,51 +529,75 @@ function el(tag,cls,text){
 
 async function api(path){
 
- const authToken=sessionStorage.getItem(TOKEN_KEY)||"";
+ const token = sessionStorage.getItem(TOKEN_KEY);
 
- const headers={};
-
- if(authToken){
-  headers.Authorization="Bearer "+authToken;
- }
-
- const response=await fetch(API_BASE_URL+path,{
-  method:"GET",
-  headers,
-  credentials:"include",
-  cache:"no-store"
- });
-
- let data={};
-
- try{
-  data=await response.json();
- }catch(e){}
-
- if(response.status===401||response.status===403){
-
-  sessionStorage.removeItem(TOKEN_KEY);
-  sessionStorage.removeItem("glo365_user");
-  sessionStorage.removeItem("glo365_session");
-
-  location.replace("index.html");
-
+ if(!token){
+  location.replace("login.html");
   throw new Error("Your session has expired. Please login again.");
  }
 
- if(!response.ok||data.success===false){
+ const controller = new AbortController();
 
-  throw new Error(
-   data.message||data.error||"Server request failed."
-  );
+ const timer = setTimeout(()=>{
+  controller.abort();
+ },30000);
+
+ try{
+
+  const response = await fetch(API_BASE_URL + path,{
+   method:"GET",
+   headers:{
+    "Authorization":"Bearer " + token,
+    "Accept":"application/json"
+   },
+   cache:"no-store",
+   signal:controller.signal
+  });
+
+  let data = {};
+
+  try{
+   data = await response.json();
+  }catch(e){}
+
+  if(response.status === 401 || response.status === 403){
+
+   sessionStorage.removeItem(TOKEN_KEY);
+   sessionStorage.removeItem("glo365_user");
+   sessionStorage.removeItem("glo365_session");
+
+   location.replace("login.html");
+
+   throw new Error("Your session has expired. Please login again.");
+  }
+
+  if(!response.ok || data.success === false){
+
+   throw new Error(
+    data.message ||
+    data.error ||
+    "Server request failed (" + response.status + ")."
+   );
+  }
+
+  return data;
+
+ }catch(error){
+
+  if(error.name === "AbortError"){
+   throw new Error("Connection timed out. Please try again.");
+  }
+
+  throw error;
+
+ }finally{
+  clearTimeout(timer);
  }
-
- return data;
 }
 
-/* LOGO PRESETS */
+/* LOGO */
 
-const PRESETS={
+const PRESETS = {
  bKash:{short:"bK",color:"#d51b72"},
  Nagad:{short:"N",color:"#f58220"},
  Rocket:{short:"R",color:"#8b45a8"},
@@ -658,10 +610,8 @@ const PRESETS={
 
 function getLogoInfo(method){
 
- const preset=PRESETS[method]||null;
-
- return preset||{
-  short:String(method||"PM").slice(0,2).toUpperCase(),
+ return PRESETS[method] || {
+  short:String(method || "PM").slice(0,2).toUpperCase(),
   color:"#287eae"
  };
 }
@@ -670,31 +620,31 @@ function getLogoInfo(method){
 
 function maskAccount(value){
 
- const s=String(value||"");
+ const s = String(value || "");
 
- if(!s)return "Not provided";
+ if(!s) return "Not provided";
 
- return s.length<=4?s:"••••••"+s.slice(-4);
+ return s.length <= 4 ? s : "••••••" + s.slice(-4);
 }
 
 /* DATE */
 
 function formatDate(value){
 
- if(!value)return "Date unavailable";
+ if(!value) return "Date unavailable";
 
- const d=new Date(value);
+ const d = new Date(value);
 
  return Number.isNaN(d.getTime())
-  ?String(value)
-  :d.toLocaleString("en-GB");
+  ? String(value)
+  : d.toLocaleString("en-GB");
 }
 
 /* STATUS */
 
 function getStatus(request){
 
- const status=String(request.status||"pending").toLowerCase();
+ const status = String(request.status || "pending").toLowerCase();
 
  if(["approved","success","completed"].includes(status)){
   return "approved";
@@ -715,15 +665,15 @@ function getStatus(request){
 
 function renderSummary(){
 
- document.getElementById("allCount").textContent=requests.length;
+ document.getElementById("allCount").textContent = requests.length;
 
- document.getElementById("approvedCount").textContent=
+ document.getElementById("approvedCount").textContent =
   requests.filter(r=>getStatus(r)==="approved").length;
 
- document.getElementById("pendingCount").textContent=
+ document.getElementById("pendingCount").textContent =
   requests.filter(r=>getStatus(r)==="pending").length;
 
- document.getElementById("rejectedCount").textContent=
+ document.getElementById("rejectedCount").textContent =
   requests.filter(r=>getStatus(r)==="rejected").length;
 }
 
@@ -733,10 +683,11 @@ function filteredRequests(){
 
  return requests.filter(r=>{
 
-  const statusMatch=
-   statusFilter==="all"||getStatus(r)===statusFilter;
+  const statusMatch =
+   statusFilter === "all" ||
+   getStatus(r) === statusFilter;
 
-  const searchText=[
+  const searchText = [
    r.id,
    r.method,
    r.currency,
@@ -745,71 +696,67 @@ function filteredRequests(){
    r.status
   ].join(" ").toLowerCase();
 
-  const searchMatch=searchText.includes(searchQuery);
-
-  return statusMatch&&searchMatch;
-
+  return statusMatch && searchText.includes(searchQuery);
  });
 }
 
-/* CREATE RECORD CARD */
+/* CARD */
 
 function createCard(r){
 
- const card=el("article","request-card");
+ const card = el("article","request-card");
 
- const status=getStatus(r);
+ const status = getStatus(r);
 
- const header=el("div","request-header");
+ const header = el("div","request-header");
 
- const methodInfo=el("div","method-info");
+ const methodInfo = el("div","method-info");
 
- const logo=el("div","method-logo");
+ const logo = el("div","method-logo");
 
- const methodName=String(r.method||"Payment Method");
+ const methodName = String(r.method || "Payment Method");
 
- const logoInfo=getLogoInfo(methodName);
+ const logoInfo = getLogoInfo(methodName);
 
- logo.textContent=logoInfo.short;
- logo.style.background=logoInfo.color;
+ logo.textContent = logoInfo.short;
+ logo.style.background = logoInfo.color;
 
- const nameWrap=document.createElement("div");
+ const nameWrap = document.createElement("div");
 
  nameWrap.append(
   el("div","method-name",methodName),
-  el("div","request-id","Request ID: "+String(r.id||"—"))
+  el("div","request-id","Request ID: " + String(r.id || "—"))
  );
 
  methodInfo.append(logo,nameWrap);
 
- const statusLabel=el(
+ const statusLabel = el(
   "span",
-  "status "+status,
+  "status " + status,
   status.toUpperCase()
  );
 
  header.append(methodInfo,statusLabel);
 
- const body=el("div","request-body");
+ const body = el("div","request-body");
 
- const amount=el("div","amount");
+ const amount = el("div","amount");
 
- amount.textContent=
-  Number(r.amount||0).toFixed(2)+" ";
+ amount.textContent = Number(r.amount || 0).toFixed(2) + " ";
 
  amount.appendChild(
-  el("small","",String(r.currency||"BDT"))
+  el("small","",String(r.currency || "THB"))
  );
 
- const details=el("div","details");
+ const details = el("div","details");
 
  function addDetail(label,value){
 
-  const row=el("div","detail-row");
+  const row = el("div","detail-row");
 
   row.append(
    el("span","",label),
-   el("span","",String(value||"—"))
+   el("span","",String(value ?? "—"))
   );
 
   details.appendChild(row);
@@ -827,60 +774,45 @@ function createCard(r){
   maskAccount(r.payment_account)
  );
 
- addDetail(
-  "Transaction ID",
-  r.transaction_id
- );
+ addDetail("Transaction ID",r.transaction_id);
 
- addDetail(
-  "Request Date",
-  formatDate(r.created_at)
- );
+ addDetail("Request Date",formatDate(r.created_at));
 
- addDetail(
-  "Status",
-  status.toUpperCase()
- );
+ addDetail("Status",status.toUpperCase());
 
  body.append(amount,details);
 
- /* APPROVED CREDIT */
+ if(status === "approved"){
 
- if(status==="approved"){
+  const credited = Number(r.credited_points) || 0;
 
-  const credited=Number(r.credited_points)||0;
+  if(credited > 0){
 
-  if(credited>0){
+   const credit = el("div","credited");
 
-   const credit=el("div","credited");
-
-   credit.textContent=
-    "✓ Approved Successfully — Credited Points: "+
+   credit.textContent =
+    "✓ Approved Successfully — Credited Points: " +
     credited.toFixed(2);
 
    body.appendChild(credit);
   }
  }
 
- /* REJECTION REASON */
+ if(status === "rejected" && r.rejection_reason){
 
- if(status==="rejected"&&r.rejection_reason){
+  const rejection = el("div","rejection");
 
-  const rejection=el("div","rejection");
-
-  rejection.textContent=
-   "Rejection Reason: "+r.rejection_reason;
+  rejection.textContent =
+   "Rejection Reason: " + r.rejection_reason;
 
   body.appendChild(rejection);
  }
 
- /* ADMIN REMARK */
-
  if(r.admin_remark){
 
-  const note=el("div","admin-note");
+  const note = el("div","admin-note");
 
-  note.textContent="Admin Remark: "+r.admin_remark;
+  note.textContent = "Admin Remark: " + r.admin_remark;
 
   body.appendChild(note);
  }
@@ -894,11 +826,11 @@ function createCard(r){
 
 function showEmpty(){
 
- const list=document.getElementById("requestList");
+ const list = document.getElementById("requestList");
 
  list.replaceChildren();
 
- const empty=el("div","empty");
+ const empty = el("div","empty");
 
  empty.append(
   el("div","empty-icon","📋"),
@@ -915,16 +847,14 @@ function render(){
 
  renderSummary();
 
- const list=document.getElementById("requestList");
+ const list = document.getElementById("requestList");
 
  list.replaceChildren();
 
- const filtered=filteredRequests();
+ const filtered = filteredRequests();
 
  if(!filtered.length){
-
   showEmpty();
-
   return;
  }
 
@@ -933,45 +863,36 @@ function render(){
  });
 }
 
-/* LOAD SERVER DATA */
+/* LOAD HISTORY */
 
 async function loadHistory(){
 
- if(loading)return;
+ if(loading) return;
 
- loading=true;
+ loading = true;
 
- const list=document.getElementById("requestList");
+ const list = document.getElementById("requestList");
 
- list.innerHTML=
+ list.innerHTML =
   '<div class="loading">Loading your deposit records...</div>';
 
  try{
 
-  const results=await Promise.all([
+  /*
+   * CURRENT BACKEND ROUTE:
+   * GET /api/deposit/requests
+   */
 
-   api("/public/payment-methods"),
+  const historyData = await api("/deposit/requests?limit=100&offset=0");
 
-   api("/deposits/me")
-
-  ]);
-
-  const methodData=results[0];
-
-  const historyData=results[1];
-
-  methods=Array.isArray(methodData.methods)
-   ?methodData.methods
-   :[];
-
-  requests=Array.isArray(historyData.requests)
-   ?historyData.requests.slice()
-   :[];
+  requests = Array.isArray(historyData.requests)
+   ? historyData.requests.slice()
+   : [];
 
   requests.sort((a,b)=>{
 
-   return new Date(b.created_at||0)-
-          new Date(a.created_at||0);
+   return new Date(b.created_at || 0) -
+          new Date(a.created_at || 0);
 
   });
 
@@ -983,16 +904,17 @@ async function loadHistory(){
 
   list.replaceChildren();
 
-  const box=el("div","error-box");
+  const box = el("div","error-box");
 
   box.append(
    el("strong","","Could Not Load Deposit Records"),
-   el("p","",error.message||"Please try again.")
+   el("p","",error.message || "Please try again.")
   );
 
-  const retry=el("button","retry-btn","TRY AGAIN");
+  const retry = el("button","retry-btn","TRY AGAIN");
 
-  retry.onclick=loadHistory;
+  retry.type = "button";
+  retry.onclick = loadHistory;
 
   box.appendChild(retry);
 
@@ -1000,7 +922,7 @@ async function loadHistory(){
 
  }finally{
 
-  loading=false;
+  loading = false;
  }
 }
 
@@ -1016,12 +938,10 @@ document.querySelectorAll("[data-status]").forEach(button=>{
 
   button.classList.add("active");
 
-  statusFilter=button.dataset.status;
+  statusFilter = button.dataset.status;
 
   render();
-
  });
-
 });
 
 /* SEARCH */
@@ -1029,20 +949,18 @@ document.querySelectorAll("[data-status]").forEach(button=>{
 document.getElementById("searchInput")
 .addEventListener("input",function(){
 
- searchQuery=this.value.trim().toLowerCase();
+ searchQuery = this.value.trim().toLowerCase();
 
  render();
-
 });
 
 /* REFRESH */
 
-window.addEventListener("pageshow",()=>{
+window.addEventListener("pageshow",event=>{
 
- if(!loading){
+ if(event.persisted && !loading){
   loadHistory();
  }
-
 });
 
 window.addEventListener("focus",()=>{
@@ -1050,7 +968,6 @@ window.addEventListener("focus",()=>{
  if(!loading){
   loadHistory();
  }
-
 });
 
 /* INITIALIZE */
@@ -1059,7 +976,7 @@ window.addEventListener("focus",()=>{
 
  if(!sessionStorage.getItem(TOKEN_KEY)){
 
-  location.replace("index.html");
+  location.replace("login.html");
 
   return;
  }
