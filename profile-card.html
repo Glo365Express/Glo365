@@ -72,7 +72,7 @@ button{font:inherit}
  linear-gradient(120deg,#edf4ff,#dce8fa 60%,#d3e1f4);
 }
 
-/* SVG WATERMARK */
+/* WATERMARK SVG */
 
 .watermark{
  position:absolute;
@@ -459,11 +459,8 @@ button{font:inherit}
  }
 
  .brand-text{gap:2px}
-
  .brand-text b{font-size:18px}
-
  .brand-text span{font-size:8px}
-
  .brand-arrow{font-size:26px}
 
  .profile-row{
@@ -556,11 +553,8 @@ button{font:inherit}
  }
 
  .member-badge{font-size:11px}
-
  .username{font-size:17px}
-
  .nickname-line{font-size:10px}
-
  .joined{font-size:10px}
 
  .action{
@@ -581,22 +575,20 @@ button{font:inherit}
 <div class="page">
 
 <header class="header">
- <a class="back" href="profile.html" aria-label="Back">‹</a>
+ <a class="back" href="profile.html" target="_top" aria-label="Back">‹</a>
  <h1>My Account</h1>
 </header>
 
 <main class="account-card">
 
-<!-- BRAND RIBBON -->
+<!-- BRAND -->
 
 <div class="brand-ribbon">
  <div class="brand-check">✓</div>
-
  <div class="brand-text">
   <b>GLO</b>
   <span>THAI.Gov Lott.</span>
  </div>
-
  <div class="brand-arrow">›</div>
 </div>
 
@@ -641,28 +633,20 @@ button{font:inherit}
   </div>
 
   <div class="username-line">
-
-   <div class="username" id="profileName">
-    Loading...
-   </div>
+   <div class="username" id="profileName">Loading...</div>
 
    <button class="icon-btn" type="button"
     onclick="copyUsername()" aria-label="Copy username">
 
-    <svg class="copy-icon" viewBox="0 0 48 48"
-     fill="none">
-
+    <svg class="copy-icon" viewBox="0 0 48 48" fill="none">
      <rect x="15" y="5" width="27" height="34"
       rx="4" stroke="currentColor" stroke-width="4"/>
-
      <path d="M8 13V40Q8 44 12 44H35"
       stroke="currentColor" stroke-width="4"
       stroke-linecap="round"/>
-
     </svg>
 
    </button>
-
   </div>
 
   <div class="nickname-line">
@@ -672,11 +656,8 @@ button{font:inherit}
    <button class="icon-btn" type="button"
     onclick="openNicknameEditor()" aria-label="Edit nickname">
 
-    <svg class="edit-icon" viewBox="0 0 40 40"
-     fill="currentColor">
-
+    <svg class="edit-icon" viewBox="0 0 40 40" fill="currentColor">
      <path d="M28.8 3.5a4 4 0 0 1 5.7 0l2 2a4 4 0 0 1 0 5.7L13 34.7 3 37l2.3-10z"/>
-
     </svg>
 
    </button>
@@ -715,11 +696,13 @@ button{font:inherit}
 
 </div>
 
-<!-- DEPOSIT AND WITHDRAW -->
+<!-- DEPOSIT / WITHDRAW -->
 
 <div class="actions">
 
- <a class="action deposit" href="deposit.html">
+ <a class="action deposit"
+    href="deposit.html"
+    target="_top">
 
   <svg viewBox="0 0 56 56" fill="none">
    <path d="M28 5V34M17 23L28 35L39 23"
@@ -736,7 +719,9 @@ button{font:inherit}
 
  </a>
 
- <a class="action withdraw" href="withdraw.html">
+ <a class="action withdraw"
+    href="withdraw.html"
+    target="_top">
 
   <svg viewBox="0 0 56 56" fill="none">
    <path d="M28 35V6M17 17L28 5L39 17"
@@ -773,14 +758,10 @@ button{font:inherit}
   <div class="edit-buttons">
 
    <button class="cancel-edit" type="button"
-    onclick="closeNicknameEditor()">
-    Cancel
-   </button>
+    onclick="closeNicknameEditor()">Cancel</button>
 
    <button class="save-edit" id="saveNicknameBtn"
-    type="button" onclick="saveNickname()">
-    Save
-   </button>
+    type="button" onclick="saveNickname()">Save</button>
 
   </div>
 
@@ -822,27 +803,17 @@ const DEFAULT_AVATAR=
  <circle cx="71" cy="55" r="3" fill="#25364a"/>
  </svg>`);
 
-/* TOAST */
-
 function showToast(message){
-
  const el=document.getElementById("toast");
-
  el.textContent=message;
  el.classList.add("show");
-
  clearTimeout(showToast.timer);
-
  showToast.timer=setTimeout(()=>{
   el.classList.remove("show");
  },2500);
-
 }
 
-/* API */
-
 async function api(path,options={}){
-
  const headers={...(options.headers||{})};
 
  if(token){
@@ -881,13 +852,9 @@ async function api(path,options={}){
  }
 
  return data;
-
 }
 
-/* AVATAR */
-
 function setAvatar(source){
-
  const main=document.getElementById("avatar");
  const img=document.createElement("img");
 
@@ -900,13 +867,9 @@ function setAvatar(source){
  };
 
  main.replaceChildren(img);
-
 }
 
-/* DATE */
-
 function formatDate(value){
-
  if(!value)return "--";
 
  const date=new Date(value);
@@ -919,13 +882,9 @@ function formatDate(value){
   day:"2-digit",
   timeZone:"Asia/Dhaka"
  }).format(date);
-
 }
 
-/* PROFILE */
-
 function renderProfile(){
-
  if(!currentUser)return;
 
  document.getElementById("profileName").textContent=
@@ -947,25 +906,16 @@ function renderProfile(){
   currentUser.avatar||
   DEFAULT_AVATAR
  );
-
 }
 
 async function loadProfile(){
-
  const data=await api("/profile/me");
-
  currentProfile=data.profile||{};
-
  renderProfile();
-
 }
 
-/* WALLET */
-
 async function loadBalance(){
-
  const data=await api("/wallet");
-
  const wallet=data.wallet||data;
  const balance=Number(wallet.balance??0);
 
@@ -978,13 +928,9 @@ async function loadBalance(){
    minimumFractionDigits:2,
    maximumFractionDigits:2
   });
-
 }
 
-/* COPY USERNAME */
-
 window.copyUsername=async function(){
-
  const username=currentUser?.username||"";
 
  if(!username){
@@ -998,19 +944,14 @@ window.copyUsername=async function(){
  }catch{
   showToast("Unable to copy username.");
  }
-
 };
 
-/* REFRESH BALANCE */
-
 window.refreshBalance=async function(){
-
  if(refreshing)return;
 
  refreshing=true;
 
  const btn=document.getElementById("refreshBtn");
-
  btn.classList.add("loading");
  btn.disabled=true;
 
@@ -1024,13 +965,9 @@ window.refreshBalance=async function(){
   btn.classList.remove("loading");
   btn.disabled=false;
  }
-
 };
 
-/* NICKNAME EDITOR */
-
 window.openNicknameEditor=function(){
-
  document.getElementById("nicknameInput").value=
   currentProfile.full_name||
   currentUser?.full_name||
@@ -1038,22 +975,16 @@ window.openNicknameEditor=function(){
 
  document.getElementById("nicknameModal")
  .classList.add("show");
-
 };
 
 window.closeNicknameEditor=function(){
-
  if(savingNickname)return;
 
  document.getElementById("nicknameModal")
  .classList.remove("show");
-
 };
 
-/* SAVE NICKNAME */
-
 window.saveNickname=async function(){
-
  if(savingNickname)return;
 
  const input=document.getElementById("nicknameInput");
@@ -1075,7 +1006,6 @@ window.saveNickname=async function(){
  button.textContent="Saving...";
 
  try{
-
   const data=await api("/profile",{
    method:"PUT",
    body:JSON.stringify({
@@ -1098,49 +1028,34 @@ window.saveNickname=async function(){
   showToast("Nickname updated successfully.");
 
  }catch(error){
-
   showToast(error.message||"Unable to update nickname.");
-
  }finally{
-
   savingNickname=false;
   button.disabled=false;
   button.textContent="Save";
-
  }
-
 };
-
-/* MODAL EVENTS */
 
 document.getElementById("nicknameModal")
 .addEventListener("click",function(event){
-
  if(event.target===this){
   closeNicknameEditor();
  }
-
 });
 
 document.addEventListener("keydown",function(event){
-
  if(event.key==="Escape"){
   closeNicknameEditor();
  }
-
 });
 
-/* INITIALIZE */
-
 async function initialize(){
-
  if(!token){
   location.replace("login.html");
   return;
  }
 
  try{
-
   const auth=await api("/auth/me");
 
   currentUser=
@@ -1159,13 +1074,9 @@ async function initialize(){
   ]);
 
  }catch(error){
-
   console.error("Account loading error:",error);
-
   showToast(error.message||"Unable to load account.");
-
  }
-
 }
 
 initialize();
