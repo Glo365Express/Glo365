@@ -1198,28 +1198,29 @@ header::after{
 .quick-live{background:linear-gradient(145deg,#e92745,#a90031)}
 .quick-petition{background:linear-gradient(145deg,#11a77a,#08734f)}
 .quick-action-toggle{
- width:60px;height:60px;flex:0 0 60px;position:relative;
+ width:68px;height:68px;flex:0 0 68px;position:relative;
  border:3px solid #f8d77d;border-radius:50%;
- background:radial-gradient(circle at 35% 25%,#248fff 0%,#0864ce 45%,#043a91 100%);
+ background:radial-gradient(circle at 35% 22%,#258fff 0%,#0756b8 48%,#031e58 100%);
  color:#fff;display:flex;align-items:center;justify-content:center;
  box-shadow:0 0 0 2px #fff,0 5px 18px #064c9c66,
- inset 0 2px 5px #ffffff50,inset 0 -4px 8px #002c7845;
+ inset 0 2px 5px #ffffff65,inset 0 -5px 9px #00204d80;
  cursor:pointer;padding:0;transition:transform .2s;
 }
 .quick-action-toggle::before{
- content:"";position:absolute;inset:3px;border:1px solid #ffffff70;
+ content:"";position:absolute;inset:3px;border:1px solid #ffe9a0;
  border-radius:50%;pointer-events:none;
 }
-.quick-action-toggle .brand-content{pointer-events:none}
-.quick-action-toggle .brand-star{font-size:9px;margin-bottom:1px}
-.quick-action-toggle .brand-top{font-size:8px;letter-spacing:.15px;white-space:nowrap}
-.quick-action-toggle .brand-name{font-size:7px;margin-top:2px;letter-spacing:.2px}
-.quick-action-toggle .brand-accent{width:20px;margin-top:2px}
+.quick-lottery-emblem{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:none;overflow:hidden;border-radius:50%}
+.quick-lottery-crown{font-size:19px;line-height:17px;filter:drop-shadow(0 2px 1px #572800)}
+.quick-lottery-balls{display:flex;gap:2px;align-items:center;justify-content:center;margin-top:-1px}
+.quick-lottery-ball{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff 0%,#fff 35%,#d9eaff 72%,#7196c5 100%);border:1px solid #f4d77a;color:#082d69;font-size:9px;font-weight:1000;box-shadow:0 1px 3px #001b4b}
+.quick-lottery-ribbon{margin-top:1px;padding:1px 5px 2px;border:1px solid #ffdf72;border-radius:5px;background:linear-gradient(180deg,#f03b31,#8e0714);color:#fff4c8;font-size:7px;font-weight:1000;line-height:9px;white-space:nowrap;text-shadow:0 1px 2px #510000;box-shadow:0 2px 3px #00143e}
+.quick-lottery-name{margin-top:2px;color:#fff6d6;font-size:5.5px;line-height:6px;font-weight:1000;letter-spacing:-.1px;text-shadow:0 1px 2px #001b4d;white-space:nowrap}
 .home-quick-actions.open .quick-action-toggle{transform:scale(1.04)}
 @media(max-width:380px){
  .home-quick-actions{right:10px;bottom:calc(76px + env(safe-area-inset-bottom))}
  .quick-action{width:50px;height:50px;border-radius:15px}
- .quick-action-toggle{width:56px;height:56px;flex-basis:56px}
+ .quick-action-toggle{width:62px;height:62px;flex-basis:62px}
 }
 
 /* LIVE MESSAGE */
@@ -2507,12 +2508,16 @@ header::after{
    <span class="quick-icon">📝</span><span class="quick-label">PETITION</span>
   </a>
  </div>
- <button class="quick-action-toggle" id="quickActionToggle" type="button" aria-label="Open GLO 365 quick actions" aria-expanded="false">
-  <span class="brand-content quick-brand-content">
-   <span class="brand-star">✦</span>
-   <span class="brand-top quick-brand-title">THAI.Gov</span>
-   <span class="brand-name quick-brand-subtitle">Lott.</span>
-   <span class="brand-accent"></span>
+ <button class="quick-action-toggle" id="quickActionToggle" type="button" aria-label="Open Help Support, Live Video and Petition" aria-expanded="false">
+  <span class="quick-lottery-emblem" aria-hidden="true">
+   <span class="quick-lottery-crown">👑</span>
+   <span class="quick-lottery-balls">
+    <span class="quick-lottery-ball">7</span>
+    <span class="quick-lottery-ball">3</span>
+    <span class="quick-lottery-ball">5</span>
+   </span>
+   <span class="quick-lottery-ribbon">ROYAL LOTTERY</span>
+   <span class="quick-lottery-name">THAI.Gov Lott.</span>
   </span>
  </button>
 </div>
