@@ -28,6 +28,9 @@ import { handleSupportRoutes } from "./routes/support.js";
 import { handleThreeUpRoutes } from "./routes/threeup.js";
 import { handleSixUpRoutes } from "./routes/sixup.js";
 
+// Notifications
+import { handleNotificationRoutes } from "./routes/notifications.js";
+
 import { authenticate } from "./middleware/auth.js";
 
 import {
@@ -407,6 +410,18 @@ async function handleApi(request, env, url) {
   ====================================== */
 
   let result = await handleAuthRoutes(
+    request,
+    env,
+    url
+  );
+
+  if (result !== null) return result;
+
+  /* ======================================
+     NOTIFICATIONS
+  ====================================== */
+
+  result = await handleNotificationRoutes(
     request,
     env,
     url
