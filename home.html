@@ -34,7 +34,7 @@ body{
  min-height:100vh;
  margin:auto;
  background:#fff;
- padding-bottom:90px;
+ padding-bottom:82px;
  overflow:hidden;
 }
 
@@ -765,54 +765,79 @@ header::after{
 
 /* BOTTOM NAV */
 
-nav{
+/* PREMIUM BOTTOM NAVIGATION - MATCHES PROFILE PAGE */
+.bottom-nav{
  position:fixed;
  bottom:0;
  left:50%;
  transform:translateX(-50%);
  width:100%;
  max-width:520px;
- background:#fff;
- border-top:1px solid #dcebf6;
- display:flex;
- justify-content:space-around;
- padding:11px 4px 16px;
- z-index:5;
- box-shadow:0 -3px 12px #00000008;
+ height:calc(62px + env(safe-area-inset-bottom));
+ padding:0 2px env(safe-area-inset-bottom);
+ display:grid;
+ grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;
+ align-items:center;
+ background:linear-gradient(180deg,#ffffff 0%,#f3f9ff 100%);
+ border-top:1px solid #dceafa;
+ box-shadow:0 -4px 15px #0753a817;
+ z-index:100;
 }
 
-nav button{
- flex:1;
- border:0;
- background:none;
- color:#8295a5;
- font-size:11px;
+.nav-item{
+ min-width:0;
+ height:100%;
+ text-decoration:none;
+ color:#7b8da0;
  display:flex;
  flex-direction:column;
  align-items:center;
- gap:5px;
- cursor:pointer;
+ justify-content:center;
+ gap:2px;
+ font-size:10px;
+ font-weight:700;
+ position:relative;
+ transition:.2s;
+ -webkit-tap-highlight-color:transparent;
 }
 
-nav button strong{font-size:23px}
-nav button.active{color:#087acb}
-
-.empty{
- text-align:center;
- color:#999;
- padding:22px;
- font-size:13px;
+.nav-emoji{
+ font-size:22px;
+ line-height:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:27px;
 }
+
+.nav-item.active{
+ color:#0875c9;
+ font-weight:900;
+}
+
+.nav-item.active::after{
+ content:"";
+ position:absolute;
+ bottom:3px;
+ width:6px;
+ height:6px;
+ background:#087bd5;
+ border-radius:50%;
+ box-shadow:0 0 8px #087bd5;
+}
+
+.nav-item:active{transform:scale(.94)}
 
 .nav-profile-avatar{
- width:25px;
- height:25px;
+ width:27px;
+ height:27px;
  border-radius:50%;
  overflow:hidden;
  display:grid;
  place-items:center;
- border:1.5px solid #1688df;
- font-size:19px;
+ border:2px solid #a8c9e7;
+ background:#e7f3ff;
+ font-size:17px;
  line-height:1;
 }
 
@@ -822,6 +847,110 @@ nav button.active{color:#087acb}
  object-fit:cover;
  display:block;
  border-radius:50%;
+}
+
+.nav-item.active .nav-profile-avatar{
+ border:2px solid #087bd5;
+ box-shadow:0 0 0 2px #d8ecff;
+}
+
+/* CENTER GLO LOGO - NON-CLICKABLE */
+.nav-brand{
+ appearance:none;
+ -webkit-appearance:none;
+ border:0;
+ padding:0;
+ margin:0;
+ outline:none;
+ cursor:default;
+ width:62px;
+ height:62px;
+ position:relative;
+ top:-9px;
+ justify-self:center;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ background:radial-gradient(circle at 35% 25%,#248fff 0%,#0864ce 45%,#043a91 100%);
+ border:3px solid #f8d77d;
+ box-shadow:0 0 0 2px #fff,0 4px 12px #064c9c45,inset 0 2px 5px #ffffff50,inset 0 -4px 8px #002c7845;
+ z-index:3;
+ -webkit-tap-highlight-color:transparent;
+}
+
+.nav-brand::before{
+ content:"";
+ position:absolute;
+ inset:3px;
+ border:1px solid #ffffff70;
+ border-radius:50%;
+ pointer-events:none;
+}
+
+.brand-content{
+ width:100%;
+ height:100%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ color:#fff;
+ text-align:center;
+ line-height:1;
+ position:relative;
+ z-index:1;
+}
+
+.brand-star{
+ color:#ffdf72;
+ font-size:11px;
+ margin-bottom:2px;
+ text-shadow:0 0 5px #ffe9a5;
+}
+
+.brand-top{
+ font-size:20px;
+ font-weight:1000;
+ letter-spacing:1px;
+ color:#fff;
+ line-height:1;
+ text-shadow:0 2px 3px #00377875;
+}
+
+.brand-name{
+ display:block;
+ margin-top:4px;
+ color:#fff4c8;
+ font-size:5px;
+ font-weight:1000;
+ letter-spacing:0;
+ white-space:nowrap;
+ line-height:1;
+ text-shadow:0 1px 3px #002b69;
+}
+
+.brand-accent{
+ width:22px;
+ height:2px;
+ margin-top:3px;
+ border-radius:5px;
+ background:linear-gradient(90deg,transparent,#ffe39a,transparent);
+}
+
+@media(max-width:360px){
+ .nav-item{font-size:9px}
+ .nav-brand{width:57px;height:57px}
+ .brand-top{font-size:18px}
+ .brand-name{font-size:4.8px}
+ .nav-profile-avatar{width:25px;height:25px}
+}
+
+.empty{
+ text-align:center;
+ color:#999;
+ padding:22px;
+ font-size:13px;
 }
 
 /* POINTS MODAL */
@@ -2274,19 +2403,37 @@ nav button.active{color:#087acb}
 
 </section>
 
-<nav>
- <button class="active" onclick="location.href='home.html'">
-  <strong>🏠</strong>Home
+<nav class="bottom-nav">
+
+ <a class="nav-item active" href="home.html" data-page="home.html">
+  <span class="nav-emoji">🏨</span>
+  <span>Home</span>
+ </a>
+
+ <a class="nav-item" href="mybets.html" data-page="mybets.html">
+  <span class="nav-emoji">🎯</span>
+  <span>My Bets</span>
+ </a>
+
+ <button class="nav-brand" type="button" aria-label="GLO THAI.Gov Lott">
+  <span class="brand-content">
+   <span class="brand-star">✦</span>
+   <span class="brand-top">GLO</span>
+   <span class="brand-name">THAI.Gov Lott.</span>
+   <span class="brand-accent"></span>
+  </span>
  </button>
- <button onclick="location.href='mybets.html'">
-  <strong>🎯</strong>My Bets
- </button>
- <button onclick="location.href='results.html'">
-  <strong>🏆</strong>Results
- </button>
- <button onclick="location.href='profile.html'">
-  <strong class="nav-profile-avatar" id="navProfileAvatar">♙</strong>Profile
- </button>
+
+ <a class="nav-item" href="results.html" data-page="results.html">
+  <span class="nav-emoji">🏆</span>
+  <span>Results</span>
+ </a>
+
+ <a class="nav-item" href="profile.html" data-page="profile.html">
+  <strong class="nav-profile-avatar" id="navProfileAvatar">♙</strong>
+  <span>Profile</span>
+ </a>
+
 </nav>
 
 </div>
