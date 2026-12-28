@@ -36,6 +36,145 @@ const isCardMethod = value => {
   ].some(word => text.includes(word));
 };
 
+const makeId = () => crypto.randomUUID();
+
+/*
+=====================================================
+  DEPOSIT REQUEST NOTIFICATIONS
+=====================================================
+  Notify:
+  1. Primary Super Admin
+  2. The customer's owning Sub-Admin, if applicable
+
+  Notification failures must never cancel a valid
+  deposit request.
+=====================================================
+*/
+
+async function notifyDepositRequest(env, {
+  requestId,
+  userId,
+  amount,
+  currency,
+  method
+}) {
+  try {
+    const customer = await env.DB.prepare(`
+      SELECT
+        id,
+        username,
+        subadmin_owner_id
+      FROM users
+      WHERE id = ?
+      LIMIT 1
+    `).bind(userId).first();
+
+    if (!customer) return;
+
+    const recipients = new Map();
+
+    // Primary Super Admin
+    const primaryAdmin = await env.DB.prepare(`
+      SELECT id
+      FROM users
+      WHERE role = 'admin'
+        AND LOWER(username) = 'adminglo365'
+      LIMIT 1
+    `).first();
+
+    if (primaryAdmin?.id) {
+      recipients.set(String(primaryAdmin.id), "admin");
+    }
+
+    // Customer's own Sub-Admin
+    if (customer.subadmin_owner_id) {
+      const subAdmin = await env.DB.prepare(`
+        SELECT id
+        FROM users
+        WHERE id = ?
+          AND role = 'subadmin'
+        LIMIT 1
+      `).bind(customer.subadmin_owner_id).first();
+
+      if (subAdmin?.id) {
+        recipients.set(String(subAdmin.id), "subadmin");
+      }
+    }
+
+    const customerName = String(
+      customer.username || "A customer"
+    ).slice(0, 80);
+
+    const safeAmount = Number(amount);
+    const displayAmount = Number.isFinite(safeAmount)
+      ? safeAmount.toLocaleString("en-US")
+      : String(amount);
+
+    const title = "New Deposit Request";
+
+    const message =
+      `${customerName} submitted a deposit request of ` +
+      `${displayAmount} ${currency || ""} via ${method || "payment method"}.`;
+
+    const data = {
+      request_id: String(requestId),
+      user_id: String(userId),
+      username: customerName,
+      amount: safeAmount,
+      currency: String(currency || ""),
+      method: String(method || ""),
+      event: "deposit_request"
+    };
+
+    for (const [recipientId, role] of recipients) {
+      try {
+        await env.DB.prepare(`
+          INSERT OR IGNORE INTO notifications (
+            id,
+            recipient_user_id,
+            created_by_user_id,
+            title,
+            message,
+            type,
+            data_json,
+            event_key,
+            created_at
+          )
+          VALUES (
+            ?, ?, NULL, ?, ?, 'deposit', ?, ?, CURRENT_TIMESTAMP
+          )
+        `).bind(
+          makeId(),
+          recipientId,
+          title,
+          message,
+          JSON.stringify({
+            ...data,
+            recipient_role: role
+          }),
+          `deposit-request:${requestId}:${recipientId}`
+        ).run();
+
+      } catch (error) {
+        console.error(
+          "Deposit notification recipient error:",
+          recipientId,
+          error
+        );
+      }
+    }
+
+  } catch (error) {
+    console.error("Deposit notification error:", error);
+  }
+}
+
+/*
+=====================================================
+  MAIN DEPOSIT ROUTES
+=====================================================
+*/
+
 export async function handleDepositRoutes(request, env, url) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
@@ -88,6 +227,7 @@ export async function handleDepositRoutes(request, env, url) {
         success: true,
         methods
       });
+
     } catch (error) {
       console.error("Deposit methods error:", error);
 
@@ -111,10 +251,18 @@ export async function handleDepositRoutes(request, env, url) {
 
     const paymentMethodId = Number(body.paymentMethodId);
     const amount = Number(body.amount);
-    const senderAccount = String(body.senderAccount || "").trim();
-    const transactionId = String(body.transactionId || "").trim();
+    const senderAccount = String(
+      body.senderAccount || ""
+    ).trim();
 
-    if (!Number.isSafeInteger(paymentMethodId) || paymentMethodId <= 0) {
+    const transactionId = String(
+      body.transactionId || ""
+    ).trim();
+
+    if (
+      !Number.isSafeInteger(paymentMethodId) ||
+      paymentMethodId <= 0
+    ) {
       return json({
         success: false,
         message: "Select a valid payment method."
@@ -133,23 +281,31 @@ export async function handleDepositRoutes(request, env, url) {
       }, 400);
     }
 
-    if (senderAccount.length < 3 || senderAccount.length > 100) {
+    if (
+      senderAccount.length < 3 ||
+      senderAccount.length > 100
+    ) {
       return json({
         success: false,
         message: "Enter a valid sender account."
       }, 400);
     }
 
-    if (transactionId.length < 4 || transactionId.length > 150) {
+    if (
+      transactionId.length < 4 ||
+      transactionId.length > 150
+    ) {
       return json({
         success: false,
         message: "Enter a valid transaction ID."
       }, 400);
     }
 
-    if (/card|visa|mastercard|amex|cvv|cvc|otp|pin/i.test(
-      senderAccount + " " + transactionId
-    )) {
+    if (
+      /card|visa|mastercard|amex|cvv|cvc|otp|pin/i.test(
+        senderAccount + " " + transactionId
+      )
+    ) {
       return json({
         success: false,
         message: "Card details, PIN, CVV and OTP are not accepted."
@@ -169,7 +325,8 @@ export async function handleDepositRoutes(request, env, url) {
           rate_amount,
           rate_points
         FROM payment_methods
-        WHERE id = ? AND active = 1
+        WHERE id = ?
+          AND active = 1
         LIMIT 1
       `).bind(paymentMethodId).first();
 
@@ -247,14 +404,28 @@ export async function handleDepositRoutes(request, env, url) {
         ratePoints
       ).run();
 
+      const requestId = insert.meta?.last_row_id || null;
+
       const suggestedPoints = Math.round(
         (amount / rateAmount) * ratePoints * 100
       ) / 100;
 
+      // Notify Super Admin and the owning Sub-Admin.
+      // Notification errors do not affect the deposit request.
+      if (requestId !== null) {
+        await notifyDepositRequest(env, {
+          requestId,
+          userId,
+          amount,
+          currency: paymentMethod.currency || "THB",
+          method: paymentMethod.name
+        });
+      }
+
       return json({
         success: true,
         message: "Deposit request submitted. Waiting for admin review.",
-        requestId: insert.meta?.last_row_id || null,
+        requestId,
         status: "pending",
         currency: paymentMethod.currency,
         suggestedPoints
@@ -263,7 +434,9 @@ export async function handleDepositRoutes(request, env, url) {
     } catch (error) {
       console.error("Deposit submit error:", error);
 
-      const message = String(error?.message || "").toLowerCase();
+      const message = String(
+        error?.message || ""
+      ).toLowerCase();
 
       if (
         message.includes("unique") ||
@@ -284,10 +457,17 @@ export async function handleDepositRoutes(request, env, url) {
 
   // GET /api/deposit/requests
   if (path === "/api/deposit/requests" && method === "GET") {
-    const limit = getLimit(url.searchParams.get("limit"), 20);
+    const limit = getLimit(
+      url.searchParams.get("limit"),
+      20
+    );
+
     const offset = Math.max(
       0,
-      Number.parseInt(url.searchParams.get("offset") || "0", 10) || 0
+      Number.parseInt(
+        url.searchParams.get("offset") || "0",
+        10
+      ) || 0
     );
 
     try {
@@ -309,7 +489,11 @@ export async function handleDepositRoutes(request, env, url) {
         WHERE user_id = ?
         ORDER BY id DESC
         LIMIT ? OFFSET ?
-      `).bind(userId, limit, offset).all();
+      `).bind(
+        userId,
+        limit,
+        offset
+      ).all();
 
       return json({
         success: true,
@@ -319,6 +503,7 @@ export async function handleDepositRoutes(request, env, url) {
           offset
         }
       });
+
     } catch (error) {
       console.error("Deposit history error:", error);
 
