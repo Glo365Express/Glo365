@@ -29,7 +29,7 @@ button{font:inherit}
 /* HEADER */
 
 .header{
- height:70px;
+ height:52px;
  background:
  radial-gradient(circle at 15% 25%,#403a34 0 17%,transparent 17.5%),
  radial-gradient(circle at 95% 80%,#403a34 0 10%,transparent 10.5%),
@@ -44,17 +44,17 @@ button{font:inherit}
 .back{
  position:absolute;
  left:15px;
- top:7px;
+ top:3px;
  color:white;
  text-decoration:none;
- font-size:48px;
+ font-size:40px;
  line-height:1;
  font-weight:300;
 }
 
 .header h1{
  margin:0;
- font-size:clamp(24px,5vw,36px);
+ font-size:clamp(22px,4.5vw,30px);
  font-weight:900;
 }
 
@@ -63,7 +63,7 @@ button{font:inherit}
 .account-card{
  position:relative;
  margin:0;
- padding:57px 13px 13px;
+ padding:46px 13px 13px;
  min-height:0;
  overflow:hidden;
  border-radius:19px 0 19px 19px;
@@ -97,27 +97,27 @@ button{font:inherit}
  right:0;
  width:55%;
  min-width:240px;
- height:43px;
+ height:33px;
  background:linear-gradient(180deg,#ff5b61,#d90014);
  color:#fff;
  display:flex;
  align-items:center;
  justify-content:center;
  gap:7px;
- border-radius:0 0 0 27px;
+ border-radius:0 0 0 22px;
  box-shadow:0 4px 10px #7c17252a;
  z-index:5;
 }
 
 .brand-check{
- width:23px;
- height:23px;
+ width:20px;
+ height:20px;
  border:2px solid #fff;
  border-radius:3px;
  display:flex;
  align-items:center;
  justify-content:center;
- font-size:17px;
+ font-size:14px;
  font-weight:900;
 }
 
@@ -129,17 +129,17 @@ button{font:inherit}
 }
 
 .brand-text b{
- font-size:21px;
+ font-size:19px;
  font-weight:1000;
 }
 
 .brand-text span{
- font-size:10px;
+ font-size:9px;
  font-weight:900;
 }
 
 .brand-arrow{
- font-size:30px;
+ font-size:25px;
  font-weight:300;
  line-height:1;
 }
@@ -431,37 +431,41 @@ button{font:inherit}
 
 @media(max-width:560px){
 
- .header{height:65px}
+ .header{height:48px}
 
  .back{
   left:10px;
-  top:8px;
-  font-size:43px;
+  top:3px;
+  font-size:37px;
+ }
+
+ .header h1{
+  font-size:25px;
  }
 
  .account-card{
-  padding:54px 9px 11px;
+  padding:43px 9px 11px;
   border-radius:17px 0 17px 17px;
  }
 
  .brand-ribbon{
-  height:39px;
+  height:30px;
   width:61%;
   min-width:0;
   gap:4px;
-  border-radius:0 0 0 24px;
+  border-radius:0 0 0 19px;
  }
 
  .brand-check{
-  width:21px;
-  height:21px;
-  font-size:15px;
+  width:18px;
+  height:18px;
+  font-size:13px;
  }
 
  .brand-text{gap:2px}
- .brand-text b{font-size:18px}
- .brand-text span{font-size:8px}
- .brand-arrow{font-size:26px}
+ .brand-text b{font-size:16px}
+ .brand-text span{font-size:7px}
+ .brand-arrow{font-size:22px}
 
  .profile-row{
   grid-template-columns:29% 1fr;
