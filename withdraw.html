@@ -26,7 +26,8 @@ header{
 .balance{
  background:linear-gradient(135deg,#fff,#eaf5fd);
  padding:10px 15px;border-radius:25px;font-size:17px;
- font-weight:900;color:var(--dark);box-shadow:0 4px 12px #063c6820
+ font-weight:900;color:var(--dark);
+ box-shadow:0 4px 12px #063c6820
 }
 
 .page-heading{padding:24px 18px 17px}
@@ -56,74 +57,87 @@ header{
 .field{margin-bottom:18px}
 .field label{display:block;font-size:13px;font-weight:bold;margin-bottom:9px;color:#425e73}
 .field input{
- width:100%;height:49px;padding:0 13px;border:1px solid var(--border);
- border-radius:11px;background:#f8fbfe;color:var(--text);
- outline:none;font-size:14px
+ width:100%;height:52px;padding:0 14px;
+ border:1px solid var(--border);border-radius:12px;
+ background:#f8fbfe;color:var(--text);outline:none;font-size:15px
 }
 .field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2196e818;background:white}
 
-/* Premium payment method selector */
+/* Premium method selector */
 .method-toggle{
- width:100%;padding:15px;border-radius:16px;
- border:1px solid #c9e2f5;
- background:linear-gradient(135deg,#ffffff,#edf7ff);
+ width:100%;padding:15px;border-radius:17px;
+ border:1px solid #c5e1f5;
+ background:linear-gradient(135deg,#ffffff 0%,#edf7ff 100%);
  color:var(--text);display:flex;align-items:center;
  justify-content:space-between;cursor:pointer;text-align:left;
- box-shadow:0 6px 18px #087acb12;
- transition:.2s
+ box-shadow:0 8px 22px #087acb18;
+ transition:.25s
 }
-.method-toggle:active{transform:scale(.99)}
-.method-toggle.open{border-color:#2196e8;box-shadow:0 5px 20px #2196e825}
-.method-toggle-left{display:flex;align-items:center;gap:12px}
+.method-toggle:active{transform:scale(.985)}
+.method-toggle.open{
+ border-color:#2196e8;
+ box-shadow:0 8px 24px #2196e830
+}
+.method-toggle-left{display:flex;align-items:center;gap:13px;min-width:0}
 .method-toggle-icon{
- width:46px;height:46px;border-radius:14px;
+ width:55px;height:55px;flex-shrink:0;border-radius:16px;
  display:grid;place-items:center;
- background:linear-gradient(135deg,#2196e8,#087acb);
- color:white;font-size:17px;font-weight:900;
- box-shadow:0 5px 12px #087acb35
+ background:linear-gradient(135deg,#2196e8,#075da8);
+ color:white;font-size:23px;font-weight:900;
+ box-shadow:0 7px 16px #087acb40;overflow:hidden;padding:9px
 }
-.method-toggle strong{font-size:14px;font-weight:900}
-.method-toggle small{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+.method-toggle-icon svg{width:100%;height:100%;display:block}
+.method-toggle strong{font-size:14px;font-weight:900;display:block}
+.method-toggle small{display:block;font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
 .toggle-arrow{
- width:30px;height:30px;border-radius:50%;
+ width:34px;height:34px;flex-shrink:0;border-radius:50%;
  background:#e3f2fd;display:grid;place-items:center;
  font-size:19px;color:var(--dark);transition:.2s
 }
 .method-toggle.open .toggle-arrow{transform:rotate(180deg)}
 
 .methods-panel{
- display:none;margin-top:12px;padding:12px;
- border:1px solid #d6eafa;border-radius:16px;
+ display:none;margin-top:13px;padding:12px;
+ border:1px solid #d6eafa;border-radius:17px;
  background:linear-gradient(145deg,#f8fcff,#edf7ff);
  box-shadow:inset 0 1px 4px #123c6008
 }
 .methods-panel.show{display:block}
-.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
 .method{
- min-height:76px;padding:11px 9px;
- border:1px solid #dfebf5;border-radius:14px;
- background:white;color:var(--text);
- display:flex;align-items:center;gap:10px;
- cursor:pointer;text-align:left;position:relative;
- box-shadow:0 3px 10px #123c6008;transition:.2s
+ min-height:92px;padding:12px 10px;
+ border:1px solid #dceaf5;border-radius:15px;
+ background:linear-gradient(145deg,#fff,#f9fcff);
+ color:var(--text);display:flex;align-items:center;
+ gap:11px;cursor:pointer;text-align:left;position:relative;
+ box-shadow:0 4px 12px #123c600b;transition:.22s
 }
-.method:active{transform:scale(.98)}
+.method:active{transform:scale(.97)}
 .method.active{
- border:2px solid var(--blue);
- background:linear-gradient(135deg,#eaf6ff,#fff);
- box-shadow:0 5px 14px #2196e825
+ border:2px solid #2196e8;
+ background:linear-gradient(135deg,#e8f5ff,#fff);
+ box-shadow:0 7px 18px #2196e830
 }
 .method-logo{
- width:40px;height:40px;flex-shrink:0;border-radius:12px;
- background:#f2f7fc;display:grid;place-items:center;
- overflow:hidden;font-size:12px;font-weight:900;color:var(--dark)
+ width:49px;height:49px;flex-shrink:0;border-radius:14px;
+ background:white;border:1px solid #e3edf5;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;padding:6px;
+ box-shadow:0 3px 9px #123c600b
 }
-.method-logo img{width:100%;height:100%;object-fit:contain;padding:5px}
-.method-name{font-size:12px;font-weight:800;line-height:1.3}
+.method-logo svg{width:100%;height:100%;display:block}
+.method-logo .fallback{
+ width:100%;height:100%;border-radius:10px;
+ background:linear-gradient(135deg,#123c60,#087acb);
+ color:white;display:flex;align-items:center;
+ justify-content:center;font-size:11px;font-weight:900
+}
+.method-name{font-size:12px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
 .method-check{
- position:absolute;right:7px;top:6px;
- width:18px;height:18px;border-radius:50%;
- background:var(--blue);color:white;font-size:12px;
+ position:absolute;right:7px;top:7px;
+ width:19px;height:19px;border-radius:50%;
+ background:#2196e8;color:white;font-size:12px;
  display:none;place-items:center
 }
 .method.active .method-check{display:grid}
@@ -131,11 +145,11 @@ header{
 
 .summary{
  background:#f4f9fd;border:1px solid var(--border);
- border-radius:13px;padding:14px;margin-bottom:16px
+ border-radius:14px;padding:14px;margin-bottom:16px
 }
 .summary-line{
  display:flex;justify-content:space-between;gap:8px;
- padding:7px 0;font-size:12px;color:var(--muted)
+ padding:8px 0;font-size:12px;color:var(--muted)
 }
 .summary-line strong{color:var(--text)}
 .summary-line.final{
@@ -145,10 +159,10 @@ header{
 .summary-line.final strong{color:var(--dark)}
 
 .submit-btn{
- width:100%;border:0;border-radius:12px;padding:16px;
+ width:100%;border:0;border-radius:13px;padding:17px;
  background:linear-gradient(100deg,#2196e8,#087acb);
  color:white;font-size:14px;font-weight:900;cursor:pointer;
- box-shadow:0 5px 16px #087acb25
+ box-shadow:0 6px 18px #087acb30
 }
 .submit-btn:disabled{opacity:.5;cursor:not-allowed}
 
@@ -159,7 +173,6 @@ header{
  color:var(--dark);font-size:13px;font-weight:800
 }
 .history-link span:last-child{font-size:20px}
-
 .notice{
  margin:16px 14px;padding:14px;border-radius:12px;
  background:#eaf5fd;border:1px solid var(--border);
@@ -182,8 +195,9 @@ header{
 @media(max-width:360px){
  .logo{font-size:23px}
  .wallet-amount{font-size:29px}
- .method{gap:7px;padding:9px 6px}
- .method-logo{width:34px;height:34px}
+ .method{gap:7px;padding:9px 7px;min-height:82px}
+ .method-logo{width:41px;height:41px}
+ .method-name{font-size:11px}
 }
 </style>
 </head>
@@ -193,7 +207,7 @@ header{
 
 <header>
  <div class="logo">GLO <span>365</span></div>
- <div class="balance">฿<span id="headerBalance">0</span></div>
+ <div class="balance">฿<span id="headerBalance">0.00</span></div>
 </header>
 
 <section class="page-heading">
@@ -207,14 +221,14 @@ header{
   <div class="wallet-symbol">💰</div>
  </div>
  <div class="wallet-amount">
-  <span id="walletBalance">0</span> <small>Points</small>
+  ฿<span id="walletBalance">0.00</span>
  </div>
  <div class="wallet-note">
-  Pending requests do not deduct points. Admin approval is required before points are deducted.
+  Pending requests do not deduct your balance. Admin approval is required before the balance is deducted.
  </div>
  <div class="available">
   Available Balance
-  <strong><span id="availableBalance">0</span> Points</strong>
+  <strong>฿<span id="availableBalance">0.00</span></strong>
  </div>
 </section>
 
@@ -229,7 +243,7 @@ header{
     <span class="method-toggle-icon" id="selectedIcon">＋</span>
     <span>
      <strong id="selectedMethodName">Choose a payment method</strong>
-     <small>Choose your preferred withdrawal method</small>
+     <small id="selectedMethodSub">Select where you want to receive your money</small>
     </span>
    </span>
    <span class="toggle-arrow">⌄</span>
@@ -239,43 +253,43 @@ header{
    <div class="methods">
 
     <button type="button" class="method" data-method="Google Pay">
-     <span class="method-logo"><img alt="Google Pay" src="https://cdn.simpleicons.org/googlepay/4285F4"></span>
+     <span class="method-logo"></span>
      <span class="method-name">Google Pay</span>
      <span class="method-check">✓</span>
     </button>
 
     <button type="button" class="method" data-method="PayPal">
-     <span class="method-logo"><img alt="PayPal" src="https://cdn.simpleicons.org/paypal/003087"></span>
+     <span class="method-logo"></span>
      <span class="method-name">PayPal</span>
      <span class="method-check">✓</span>
     </button>
 
     <button type="button" class="method" data-method="bKash">
-     <span class="method-logo" style="color:#d51c73">bK</span>
+     <span class="method-logo"></span>
      <span class="method-name">bKash</span>
      <span class="method-check">✓</span>
     </button>
 
     <button type="button" class="method" data-method="Nagad">
-     <span class="method-logo" style="color:#ef6c00">N</span>
+     <span class="method-logo"></span>
      <span class="method-name">Nagad</span>
      <span class="method-check">✓</span>
     </button>
 
     <button type="button" class="method" data-method="Binance">
-     <span class="method-logo"><img alt="Binance" src="https://cdn.simpleicons.org/binance/F0B90B"></span>
+     <span class="method-logo"></span>
      <span class="method-name">Binance</span>
      <span class="method-check">✓</span>
     </button>
 
     <button type="button" class="method" data-method="RedotPay">
-     <span class="method-logo" style="color:#d83b50">R</span>
+     <span class="method-logo"></span>
      <span class="method-name">RedotPay</span>
      <span class="method-check">✓</span>
     </button>
 
     <button type="button" class="method" data-method="Bank Transfer">
-     <span class="method-logo" style="color:#285b9d">BANK</span>
+     <span class="method-logo"></span>
      <span class="method-name">Bank Transfer</span>
      <span class="method-check">✓</span>
     </button>
@@ -292,23 +306,23 @@ header{
  </div>
 
  <div class="field">
-  <label>Withdrawal Amount (Points)</label>
+  <label>Withdrawal Amount (฿)</label>
   <input id="amount" type="number" min="1" step="1"
-   inputmode="numeric" placeholder="Enter whole Points">
+   inputmode="numeric" placeholder="Enter withdrawal amount">
  </div>
 
  <div class="summary">
   <div class="summary-line">
    <span>Request Amount</span>
-   <strong id="requestAmount">0</strong>
+   <strong id="requestAmount">฿0.00</strong>
   </div>
   <div class="summary-line">
    <span>Processing Fee</span>
-   <strong>0</strong>
+   <strong>฿0.00</strong>
   </div>
   <div class="summary-line final">
    <span>Total Request</span>
-   <strong id="totalAmount">0 Points</strong>
+   <strong id="totalAmount">฿0.00</strong>
   </div>
  </div>
 
@@ -337,100 +351,179 @@ header{
 
 const API_BASE_URL = "https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY = "glo365_token";
+const LOGO_PAGE = "diposit-logo.html";
 
 let currentUser = null;
 let wallet = 0;
 let available = 0;
 let selectedMethod = "";
 let busy = false;
+let paymentLogos = {};
+let toastTimer;
+
+const $ = id => document.getElementById(id);
 
 const methodDetails = {
- "Google Pay": {
+ "Google Pay":{
   code:"GPay",
   label:"Google Pay ID / UPI ID",
   placeholder:"Enter your Google Pay ID or UPI ID"
  },
- "PayPal": {
+ "PayPal":{
   code:"PP",
   label:"PayPal Email",
   placeholder:"Enter your PayPal email"
  },
- "bKash": {
+ "bKash":{
   code:"bK",
   label:"bKash Account Number",
   placeholder:"Enter your bKash number"
  },
- "Nagad": {
+ "Nagad":{
   code:"NG",
   label:"Nagad Account Number",
   placeholder:"Enter your Nagad number"
  },
- "Binance": {
+ "Binance":{
   code:"BNB",
   label:"Binance Pay ID",
   placeholder:"Enter your Binance Pay ID"
  },
- "RedotPay": {
+ "RedotPay":{
   code:"RP",
   label:"RedotPay Account ID",
   placeholder:"Enter your RedotPay account ID"
  },
- "Bank Transfer": {
+ "Bank Transfer":{
   code:"BANK",
   label:"Bank Account Details",
   placeholder:"Enter bank name and account details"
  }
 };
 
-const $ = id => document.getElementById(id);
-let toastTimer;
+/* PAYMENT LOGO LIBRARY */
 
-function showToast(message) {
- const toast = $("toast");
- toast.textContent = message;
- toast.style.display = "block";
- clearTimeout(toastTimer);
- toastTimer = setTimeout(() => {
-  toast.style.display = "none";
- }, 3500);
+function normalizeLogoName(value){
+ return String(value || "")
+  .toLowerCase()
+  .replace(/&/g,"and")
+  .replace(/[^a-z0-9]/g,"");
 }
 
-function getToken() {
+async function loadPaymentLogos(){
+ try{
+  const response = await fetch(LOGO_PAGE,{cache:"no-cache"});
+
+  if(!response.ok){
+   throw new Error("Logo library HTTP "+response.status);
+  }
+
+  const html = await response.text();
+  const doc = new DOMParser().parseFromString(html,"text/html");
+
+  doc.querySelectorAll(".card[data-name]").forEach(card=>{
+   const key = normalizeLogoName(card.dataset.name);
+   const svg = card.querySelector("svg");
+
+   if(key && svg){
+    paymentLogos[key] = svg.cloneNode(true);
+   }
+  });
+
+ }catch(error){
+  console.error("Payment logo loading error:",error);
+  paymentLogos = {};
+ }
+}
+
+function createLogo(methodName){
+ const logo = document.createElement("div");
+ logo.className = "method-logo";
+
+ const key = normalizeLogoName(methodName);
+ const svg = paymentLogos[key];
+
+ if(svg){
+  logo.append(svg.cloneNode(true));
+ }else{
+  const fallback = document.createElement("div");
+  fallback.className = "fallback";
+  fallback.textContent = String(methodName || "PAY").trim().substring(0,4).toUpperCase();
+  logo.append(fallback);
+ }
+
+ return logo;
+}
+
+function applyMethodLogos(){
+ document.querySelectorAll(".method").forEach(button=>{
+  const name = button.dataset.method;
+  const holder = button.querySelector(".method-logo");
+
+  if(holder){
+   holder.replaceWith(createLogo(name));
+  }
+ });
+}
+
+/* HELPERS */
+
+function getToken(){
  return sessionStorage.getItem(TOKEN_KEY) || "";
 }
 
-async function api(path, options = {}) {
+function formatMoney(value){
+ return Number(value || 0).toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
+
+function showToast(message){
+ const toast = $("toast");
+ toast.textContent = message;
+ toast.style.display = "block";
+
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(()=>{
+  toast.style.display = "none";
+ },3500);
+}
+
+/* API */
+
+async function api(path,options={}){
  const token = getToken();
 
  const headers = {
   ...(options.headers || {}),
-  Authorization: "Bearer " + token
+  Authorization:"Bearer "+token
  };
 
- if (options.body !== undefined) {
+ if(options.body !== undefined){
   headers["Content-Type"] = "application/json";
  }
 
- const response = await fetch(API_BASE_URL + path, {
+ const response = await fetch(API_BASE_URL+path,{
   ...options,
   headers,
-  credentials: "include",
-  cache: "no-store"
+  credentials:"include",
+  cache:"no-store"
  });
 
  let data = {};
 
- try {
+ try{
   data = await response.json();
- } catch {}
+ }catch{}
 
- if (response.status === 401) {
+ if(response.status === 401){
   sessionStorage.removeItem(TOKEN_KEY);
   location.replace("login.html");
   throw new Error("Your session has expired.");
  }
 
- if (!response.ok || data.success === false) {
+ if(!response.ok || data.success === false){
   throw new Error(
    data.message || data.error || "Server request failed."
   );
@@ -439,55 +532,56 @@ async function api(path, options = {}) {
  return data;
 }
 
-function renderWallet() {
- $("walletBalance").textContent = wallet.toLocaleString("en-US");
- $("headerBalance").textContent = wallet.toLocaleString("en-US");
- $("availableBalance").textContent = available.toLocaleString("en-US");
+/* WALLET */
+
+function renderWallet(){
+ $("walletBalance").textContent = formatMoney(wallet);
+ $("headerBalance").textContent = formatMoney(wallet);
+ $("availableBalance").textContent = formatMoney(available);
 }
 
-function calculate() {
- const amount = Math.max(
-  0,
-  Number($("amount").value) || 0
- );
+function calculate(){
+ const amount = Math.max(0,Number($("amount").value)||0);
 
- $("requestAmount").textContent = amount.toLocaleString("en-US");
- $("totalAmount").textContent = amount.toLocaleString("en-US") + " Points";
+ $("requestAmount").textContent = "฿"+formatMoney(amount);
+ $("totalAmount").textContent = "฿"+formatMoney(amount);
 
  return amount;
 }
 
-async function loadData() {
- const [me, withdrawal] = await Promise.all([
+async function loadData(){
+ const [me,withdrawal] = await Promise.all([
   api("/auth/me"),
   api("/withdrawal")
  ]);
 
  currentUser = me.user || null;
 
- if (!currentUser) {
+ if(!currentUser){
   throw new Error("User profile was not returned.");
  }
 
- if (
+ if(
   currentUser.status &&
   String(currentUser.status).toLowerCase() !== "active"
- ) {
+ ){
   throw new Error("Your account is not active.");
  }
 
  wallet = Number(withdrawal.balance || 0);
  available = Number(withdrawal.available_balance || 0);
 
- if (!Number.isFinite(wallet) || wallet < 0) wallet = 0;
- if (!Number.isFinite(available) || available < 0) available = 0;
+ if(!Number.isFinite(wallet)||wallet<0)wallet=0;
+ if(!Number.isFinite(available)||available<0)available=0;
 
  renderWallet();
  $("submitBtn").disabled = false;
 }
 
-function selectMethod(button) {
- document.querySelectorAll(".method").forEach(item => {
+/* PAYMENT METHOD */
+
+function selectMethod(button){
+ document.querySelectorAll(".method").forEach(item=>{
   item.classList.remove("active");
  });
 
@@ -497,30 +591,33 @@ function selectMethod(button) {
  const details = methodDetails[selectedMethod];
 
  $("selectedMethodName").textContent = selectedMethod;
- $("selectedIcon").textContent = details.code;
- $("methodHelp").textContent = "Selected: " + selectedMethod;
+ $("selectedMethodSub").textContent = "Selected withdrawal method";
+ $("selectedIcon").replaceChildren(createLogo(selectedMethod));
+ $("methodHelp").textContent = "Selected: "+selectedMethod;
  $("accountLabel").textContent = details.label;
  $("account").placeholder = details.placeholder;
 
  $("methodsPanel").classList.remove("show");
  $("methodToggle").classList.remove("open");
- $("methodToggle").setAttribute("aria-expanded", "false");
+ $("methodToggle").setAttribute("aria-expanded","false");
 }
 
-$("methodToggle").addEventListener("click", () => {
+$("methodToggle").addEventListener("click",()=>{
  const open = $("methodsPanel").classList.toggle("show");
 
- $("methodToggle").classList.toggle("open", open);
- $("methodToggle").setAttribute("aria-expanded", String(open));
+ $("methodToggle").classList.toggle("open",open);
+ $("methodToggle").setAttribute("aria-expanded",String(open));
 });
 
-document.querySelectorAll(".method").forEach(button => {
- button.addEventListener("click", () => selectMethod(button));
+document.querySelectorAll(".method").forEach(button=>{
+ button.addEventListener("click",()=>selectMethod(button));
 });
 
-$("amount").addEventListener("input", calculate);
+$("amount").addEventListener("input",calculate);
 
-function resetForm() {
+/* RESET */
+
+function resetForm(){
  $("account").value = "";
  $("amount").value = "";
  calculate();
@@ -528,46 +625,53 @@ function resetForm() {
  selectedMethod = "";
 
  $("selectedMethodName").textContent = "Choose a payment method";
- $("selectedIcon").textContent = "＋";
+ $("selectedMethodSub").textContent = "Select where you want to receive your money";
+
+ const plus = document.createElement("span");
+ plus.textContent = "＋";
+ $("selectedIcon").replaceChildren(plus);
+
  $("methodHelp").textContent = "Select the method you want to use.";
  $("accountLabel").textContent = "Account Number / ID";
  $("account").placeholder = "Select a payment method first";
 
- document.querySelectorAll(".method").forEach(item => {
+ document.querySelectorAll(".method").forEach(item=>{
   item.classList.remove("active");
  });
 }
 
-$("submitBtn").addEventListener("click", async () => {
- if (busy) return;
+/* SUBMIT WITHDRAWAL */
+
+$("submitBtn").addEventListener("click",async()=>{
+ if(busy)return;
 
  const account = $("account").value.trim();
  const amount = Number($("amount").value);
 
- if (!selectedMethod) {
+ if(!selectedMethod){
   showToast("Please select a payment method.");
   $("methodsPanel").classList.add("show");
   $("methodToggle").classList.add("open");
-  $("methodToggle").setAttribute("aria-expanded", "true");
+  $("methodToggle").setAttribute("aria-expanded","true");
   return;
  }
 
- if (!account) {
+ if(!account){
   showToast("Please enter your account details.");
   return;
  }
 
- if (account.length < 4 || account.length > 180) {
+ if(account.length<4 || account.length>180){
   showToast("Please enter valid receiving account details.");
   return;
  }
 
- if (!Number.isSafeInteger(amount) || amount <= 0) {
-  showToast("Please enter a valid whole number of Points.");
+ if(!Number.isSafeInteger(amount)||amount<=0){
+  showToast("Please enter a valid whole amount.");
   return;
  }
 
- if (amount > available) {
+ if(amount>available){
   showToast("Insufficient available balance.");
   return;
  }
@@ -576,12 +680,12 @@ $("submitBtn").addEventListener("click", async () => {
  $("submitBtn").disabled = true;
  $("submitBtn").textContent = "SUBMITTING...";
 
- try {
-  const result = await api("/withdrawal/request", {
-   method: "POST",
-   body: JSON.stringify({
+ try{
+  const result = await api("/withdrawal/request",{
+   method:"POST",
+   body:JSON.stringify({
     amount,
-    method: selectedMethod,
+    method:selectedMethod,
     account
    })
   });
@@ -590,28 +694,32 @@ $("submitBtn").addEventListener("click", async () => {
   await loadData();
 
   showToast(
-   result.message ||
-   "Withdrawal request submitted successfully."
+   result.message || "Withdrawal request submitted successfully."
   );
 
- } catch (error) {
+ }catch(error){
   showToast(error.message || "Could not submit withdrawal request.");
- } finally {
+ }finally{
   busy = false;
   $("submitBtn").textContent = "SUBMIT WITHDRAW REQUEST →";
   $("submitBtn").disabled = !currentUser;
  }
 });
 
-async function initialize() {
- if (!getToken()) {
+/* INITIALIZE */
+
+async function initialize(){
+ if(!getToken()){
   location.replace("login.html");
   return;
  }
 
- try {
+ try{
+  await loadPaymentLogos();
+  applyMethodLogos();
   await loadData();
- } catch (error) {
+
+ }catch(error){
   showToast(error.message);
   $("submitBtn").disabled = true;
  }
