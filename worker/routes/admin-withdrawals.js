@@ -1,6 +1,7 @@
 
 import { authenticate } from "../middleware/auth.js";
 import { requireAdminPermission } from "../middleware/permissions.js";
+import { createUserNotification } from "./notifications.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -19,6 +20,52 @@ async function readBody(request) {
   }
 }
 
+/*
+=====================================================
+  AUTOMATIC WITHDRAWAL STATUS NOTIFICATION
+=====================================================
+  Notify the customer after approval or rejection.
+  Notification failure must not undo the review.
+=====================================================
+*/
+
+async function notifyWithdrawalStatus(
+  env,
+  withdrawal,
+  status,
+  reason = ""
+) {
+  try {
+    const title = status === "approved"
+      ? "Withdrawal Approved"
+      : "Withdrawal Rejected";
+
+    const message = status === "approved"
+      ? `Your withdrawal request for ${withdrawal.amount} points has been approved.`
+      : `Your withdrawal request for ${withdrawal.amount} points was rejected. Reason: ${reason}`;
+
+    await createUserNotification(env, {
+      recipientUserId: withdrawal.user_id,
+      createdByUserId: null,
+      title,
+      message,
+      type: "withdrawal",
+      data: {
+        request_id: withdrawal.id,
+        amount: Number(withdrawal.amount),
+        status,
+        rejection_reason: status === "rejected" ? reason : null
+      },
+      eventKey: `withdrawal-${status}:${withdrawal.id}`
+    });
+  } catch (error) {
+    console.error(
+      "Withdrawal status notification error:",
+      error
+    );
+  }
+}
+
 export async function handleAdminWithdrawalRoutes(request, env, url) {
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
@@ -26,13 +73,19 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
   if (!path.startsWith("/api/admin/withdrawals")) return null;
 
   if (!env.DB) {
-    return json({ success: false, message: "Database unavailable." }, 500);
+    return json({
+      success: false,
+      message: "Database unavailable."
+    }, 500);
   }
 
   const auth = await authenticate(request, env);
 
   if (!auth?.user) {
-    return json({ success: false, message: "Authentication required." }, 401);
+    return json({
+      success: false,
+      message: "Authentication required."
+    }, 401);
   }
 
   const denied = requireAdminPermission(auth);
@@ -46,9 +99,17 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
 
   try {
     // GET: Withdrawal request list and statistics
-    if (path === "/api/admin/withdrawals" && method === "GET") {
-      const status = String(url.searchParams.get("status") || "all").toLowerCase();
-      const search = String(url.searchParams.get("search") || "").trim().slice(0, 80);
+    if (
+      path === "/api/admin/withdrawals" &&
+      method === "GET"
+    ) {
+      const status = String(
+        url.searchParams.get("status") || "all"
+      ).toLowerCase();
+
+      const search = String(
+        url.searchParams.get("search") || ""
+      ).trim().slice(0, 80);
 
       const conditions = [];
       const params = [];
@@ -60,12 +121,14 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
 
       if (search) {
         const term = `%${search}%`;
+
         conditions.push(`(
           u.username LIKE ?
           OR w.account LIKE ?
           OR w.method LIKE ?
           OR CAST(w.id AS TEXT) LIKE ?
         )`);
+
         params.push(term, term, term, term);
       }
 
@@ -127,7 +190,10 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
       const id = Number(approveMatch[1]);
 
       if (!Number.isSafeInteger(id) || id <= 0) {
-        return json({ success: false, message: "Invalid withdrawal ID." }, 400);
+        return json({
+          success: false,
+          message: "Invalid withdrawal ID."
+        }, 400);
       }
 
       const withdrawal = await env.DB.prepare(`
@@ -138,7 +204,10 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
       `).bind(id).first();
 
       if (!withdrawal) {
-        return json({ success: false, message: "Withdrawal request not found." }, 404);
+        return json({
+          success: false,
+          message: "Withdrawal request not found."
+        }, 404);
       }
 
       if (withdrawal.status !== "pending") {
@@ -151,15 +220,17 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
       const amount = Number(withdrawal.amount);
 
       if (!Number.isFinite(amount) || amount <= 0) {
-        return json({ success: false, message: "Invalid withdrawal amount." }, 400);
+        return json({
+          success: false,
+          message: "Invalid withdrawal amount."
+        }, 400);
       }
 
       /*
        * D1 batch executes statements transactionally.
-       * The first statement changes only a pending request with enough balance.
-       * The next statement uses SQLite changes() to act only if that update
-       * actually changed one row. Repeated approval cannot deduct again.
+       * Repeated approval cannot deduct points twice.
        */
+
       const results = await env.DB.batch([
         env.DB.prepare(`
           UPDATE withdrawal_requests
@@ -214,6 +285,12 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
         }, 409);
       }
 
+      await notifyWithdrawalStatus(
+        env,
+        withdrawal,
+        "approved"
+      );
+
       return json({
         success: true,
         message: "Withdrawal approved. Points deducted successfully.",
@@ -229,10 +306,15 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
     if (rejectMatch && method === "POST") {
       const id = Number(rejectMatch[1]);
       const body = await readBody(request);
-      const reason = String(body?.reason || "").trim().slice(0, 200);
+      const reason = String(
+        body?.reason || ""
+      ).trim().slice(0, 200);
 
       if (!Number.isSafeInteger(id) || id <= 0) {
-        return json({ success: false, message: "Invalid withdrawal ID." }, 400);
+        return json({
+          success: false,
+          message: "Invalid withdrawal ID."
+        }, 400);
       }
 
       if (!reason) {
@@ -240,6 +322,20 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
           success: false,
           message: "Rejection reason is required."
         }, 400);
+      }
+
+      const withdrawal = await env.DB.prepare(`
+        SELECT id, user_id, amount, status, points_deducted
+        FROM withdrawal_requests
+        WHERE id = ?
+        LIMIT 1
+      `).bind(id).first();
+
+      if (!withdrawal || withdrawal.status !== "pending") {
+        return json({
+          success: false,
+          message: "Request not found or already reviewed."
+        }, 409);
       }
 
       const result = await env.DB.prepare(`
@@ -260,6 +356,13 @@ export async function handleAdminWithdrawalRoutes(request, env, url) {
           message: "Request not found or already reviewed."
         }, 409);
       }
+
+      await notifyWithdrawalStatus(
+        env,
+        withdrawal,
+        "rejected",
+        reason
+      );
 
       return json({
         success: true,
