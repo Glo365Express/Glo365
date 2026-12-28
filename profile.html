@@ -132,7 +132,6 @@ body{
  z-index:100;
 }
 
-/* NAV ITEMS */
 .nav-item{
  min-width:0;
  height:100%;
@@ -238,7 +237,6 @@ body{
  pointer-events:none;
 }
 
-/* LOGO CONTENT */
 .brand-content{
  width:100%;
  height:100%;
@@ -269,7 +267,6 @@ body{
  text-shadow:0 2px 3px #00377875;
 }
 
-/* SMALL BRAND NAME */
 .brand-name{
  display:block;
  margin-top:4px;
@@ -315,6 +312,127 @@ body{
  opacity:1;
  visibility:visible;
  transform:translate(-50%,0);
+}
+
+/* CUSTOM LOGOUT POPUP */
+.logout-overlay{
+ position:fixed;
+ inset:0;
+ padding:20px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:rgba(8,27,48,.58);
+ backdrop-filter:blur(5px);
+ -webkit-backdrop-filter:blur(5px);
+ z-index:500;
+ opacity:0;
+ visibility:hidden;
+ transition:.25s;
+}
+
+.logout-overlay.show{
+ opacity:1;
+ visibility:visible;
+}
+
+.logout-modal{
+ width:100%;
+ max-width:350px;
+ background:#fff;
+ border-radius:22px;
+ overflow:hidden;
+ box-shadow:0 20px 60px #002b5040;
+ transform:translateY(18px) scale(.96);
+ transition:.25s;
+}
+
+.logout-overlay.show .logout-modal{
+ transform:translateY(0) scale(1);
+}
+
+.logout-modal-head{
+ padding:24px 20px 19px;
+ text-align:center;
+ background:linear-gradient(145deg,#edf7ff,#ffffff);
+ border-bottom:1px solid #e2edf7;
+}
+
+.logout-symbol{
+ width:58px;
+ height:58px;
+ margin:0 auto 12px;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(145deg,#168ce8,#0754b5);
+ color:#fff;
+ font-size:27px;
+ font-weight:900;
+ box-shadow:0 5px 14px #087bd540;
+}
+
+.logout-modal-head h2{
+ margin:0;
+ color:#183653;
+ font-size:21px;
+ font-weight:900;
+}
+
+.logout-modal-head p{
+ margin:8px 0 0;
+ color:#72859a;
+ font-size:13px;
+ line-height:1.5;
+}
+
+.logout-modal-body{
+ padding:18px 20px 20px;
+}
+
+.logout-question{
+ margin:0 0 18px;
+ text-align:center;
+ color:#526477;
+ font-size:14px;
+ line-height:1.6;
+}
+
+.logout-buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.logout-buttons button{
+ min-height:45px;
+ border:0;
+ border-radius:11px;
+ font-size:14px;
+ font-weight:900;
+ cursor:pointer;
+}
+
+.logout-cancel{
+ color:#31516d;
+ background:#edf4fa;
+ border:1px solid #dce8f2!important;
+}
+
+.logout-confirm{
+ color:#fff;
+ background:linear-gradient(110deg,#087bd5,#0753b5);
+ box-shadow:0 4px 12px #087bd530;
+}
+
+.logout-buttons button:active{
+ transform:scale(.97);
+}
+
+.logout-buttons button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
 }
 
 /* MOBILE */
@@ -507,19 +625,16 @@ body{
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
 
- <!-- HOME -->
  <a class="nav-item" href="home.html">
   <span class="nav-emoji">🏨</span>
   <span>Home</span>
  </a>
 
- <!-- MY BETS -->
  <a class="nav-item" href="mybets.html">
   <span class="nav-emoji">🎯</span>
   <span>My Bets</span>
  </a>
 
- <!-- CENTER GLO LOGO: NO NAVIGATION -->
  <button class="nav-brand" type="button"
   aria-label="GLO THAI.Gov Lott">
   <span class="brand-content">
@@ -530,13 +645,11 @@ body{
   </span>
  </button>
 
- <!-- RESULTS -->
  <a class="nav-item" href="results.html">
   <span class="nav-emoji">🏆</span>
   <span>Results</span>
  </a>
 
- <!-- PROFILE WITH USER IMAGE -->
  <a class="nav-item active" href="profile.html">
 
   <img
@@ -554,6 +667,51 @@ body{
  </a>
 
 </nav>
+
+<!-- CUSTOM LOGOUT CONFIRMATION -->
+<div class="logout-overlay" id="logoutOverlay"
+ role="dialog" aria-modal="true"
+ aria-labelledby="logoutTitle">
+
+ <div class="logout-modal">
+
+  <div class="logout-modal-head">
+
+   <div class="logout-symbol">↪</div>
+
+   <h2 id="logoutTitle">Logout</h2>
+
+   <p>GLO THAI.Gov Lott.</p>
+
+  </div>
+
+  <div class="logout-modal-body">
+
+   <p class="logout-question">
+    Are you sure you want to logout from your account?
+   </p>
+
+   <div class="logout-buttons">
+
+    <button class="logout-cancel"
+     id="cancelLogout"
+     type="button">
+     Cancel
+    </button>
+
+    <button class="logout-confirm"
+     id="confirmLogout"
+     type="button">
+     Logout
+    </button>
+
+   </div>
+
+  </div>
+
+ </div>
+
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -578,16 +736,65 @@ function showToast(message){
  },2500);
 }
 
-/* LOGOUT */
-window.logout=async function(){
+/* CUSTOM LOGOUT POPUP */
+const logoutOverlay=document.getElementById("logoutOverlay");
+const cancelLogout=document.getElementById("cancelLogout");
+const confirmLogout=document.getElementById("confirmLogout");
 
- if(!confirm("Are you sure you want to logout"))return;
+let logoutRunning=false;
+
+window.logout=function(){
+
+ if(logoutRunning)return;
+
+ logoutOverlay.classList.add("show");
+ cancelLogout.focus();
+
+};
+
+function closeLogoutPopup(){
+
+ if(logoutRunning)return;
+
+ logoutOverlay.classList.remove("show");
+
+}
+
+cancelLogout.addEventListener("click",closeLogoutPopup);
+
+logoutOverlay.addEventListener("click",function(event){
+
+ if(event.target===logoutOverlay){
+  closeLogoutPopup();
+ }
+
+});
+
+document.addEventListener("keydown",function(event){
+
+ if(event.key==="Escape" && logoutOverlay.classList.contains("show")){
+  closeLogoutPopup();
+ }
+
+});
+
+/* CONFIRM LOGOUT */
+confirmLogout.addEventListener("click",async function(){
+
+ if(logoutRunning)return;
+
+ logoutRunning=true;
+
+ confirmLogout.disabled=true;
+ cancelLogout.disabled=true;
+ confirmLogout.textContent="Logging out...";
 
  const token=sessionStorage.getItem(TOKEN_KEY)||"";
 
  try{
 
   if(token){
+
    await fetch(API_BASE+"/auth/logout",{
     method:"POST",
     headers:{
@@ -595,6 +802,7 @@ window.logout=async function(){
     },
     credentials:"omit"
    });
+
   }
 
  }catch(error){
@@ -609,9 +817,10 @@ window.logout=async function(){
   sessionStorage.removeItem("glo365_pending_deposit");
 
   location.replace("login.html");
+
  }
 
-};
+});
 
 /* PROFILE CARD FRAME */
 const profileFrame=document.getElementById("profileCardFrame");
@@ -688,14 +897,12 @@ function getStoredProfileImage(){
 /* LOAD PROFILE IMAGE */
 function loadProfileImage(){
 
- /* FIRST: SESSION DATA */
  const storedImage=getStoredProfileImage();
 
  if(storedImage){
   setProfileImage(storedImage);
  }
 
- /* SECOND: PROFILE CARD IFRAME */
  try{
 
   const doc=profileFrame.contentDocument;
