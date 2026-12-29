@@ -763,18 +763,14 @@ header::after{
  flex-shrink:0;
 }
 
-/* BOTTOM NAV */
-
-/* PREMIUM BOTTOM NAVIGATION - MATCHES PROFILE PAGE */
+/* BOTTOM NAVIGATION - MATCHES RESULTS.HTML */
 .bottom-nav{
  position:fixed;
  bottom:0;
- left:50%;
- transform:translateX(-50%);
- width:100%;
- max-width:520px;
- height:calc(62px + env(safe-area-inset-bottom));
- padding:0 2px env(safe-area-inset-bottom);
+ left:0;
+ right:0;
+ height:calc(64px + env(safe-area-inset-bottom));
+ padding:0 5px env(safe-area-inset-bottom);
  display:grid;
  grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;
  align-items:center;
@@ -783,7 +779,6 @@ header::after{
  box-shadow:0 -4px 15px #0753a817;
  z-index:100;
 }
-
 .nav-item{
  min-width:0;
  height:100%;
@@ -800,21 +795,18 @@ header::after{
  transition:.2s;
  -webkit-tap-highlight-color:transparent;
 }
-
 .nav-emoji{
- font-size:22px;
+ font-size:23px;
  line-height:1;
  display:flex;
  align-items:center;
  justify-content:center;
- min-height:27px;
+ min-height:29px;
 }
-
 .nav-item.active{
  color:#0875c9;
  font-weight:900;
 }
-
 .nav-item.active::after{
  content:"";
  position:absolute;
@@ -825,36 +817,19 @@ header::after{
  border-radius:50%;
  box-shadow:0 0 8px #087bd5;
 }
-
 .nav-item:active{transform:scale(.94)}
-
-.nav-profile-avatar{
- width:27px;
- height:27px;
+.nav-profile-image{
+ width:28px;
+ height:28px;
  border-radius:50%;
- overflow:hidden;
- display:grid;
- place-items:center;
+ object-fit:cover;
  border:2px solid #a8c9e7;
  background:#e7f3ff;
- font-size:17px;
- line-height:1;
-}
-
-.nav-profile-avatar img{
- width:100%;
- height:100%;
- object-fit:cover;
  display:block;
- border-radius:50%;
 }
-
-.nav-item.active .nav-profile-avatar{
- border:2px solid #087bd5;
- box-shadow:0 0 0 2px #d8ecff;
+.nav-profile-fallback{
+ display:none;
 }
-
-/* CENTER GLO LOGO - NON-CLICKABLE */
 .nav-brand{
  appearance:none;
  -webkit-appearance:none;
@@ -863,10 +838,10 @@ header::after{
  margin:0;
  outline:none;
  cursor:default;
- width:62px;
- height:62px;
+ width:64px;
+ height:64px;
  position:relative;
- top:-9px;
+ top:-10px;
  justify-self:center;
  display:flex;
  align-items:center;
@@ -874,11 +849,10 @@ header::after{
  border-radius:50%;
  background:radial-gradient(circle at 35% 25%,#248fff 0%,#0864ce 45%,#043a91 100%);
  border:3px solid #f8d77d;
- box-shadow:0 0 0 2px #fff,0 4px 12px #064c9c45,inset 0 2px 5px #ffffff50,inset 0 -4px 8px #002c7845;
+ box-shadow:0 0 0 2px #ffffff,0 4px 12px #064c9c45,inset 0 2px 5px #ffffff50,inset 0 -4px 8px #002c7845;
  z-index:3;
  -webkit-tap-highlight-color:transparent;
 }
-
 .nav-brand::before{
  content:"";
  position:absolute;
@@ -887,7 +861,6 @@ header::after{
  border-radius:50%;
  pointer-events:none;
 }
-
 .brand-content{
  width:100%;
  height:100%;
@@ -895,41 +868,36 @@ header::after{
  flex-direction:column;
  align-items:center;
  justify-content:center;
- color:#fff;
+ color:white;
  text-align:center;
  line-height:1;
  position:relative;
  z-index:1;
 }
-
 .brand-star{
  color:#ffdf72;
  font-size:11px;
  margin-bottom:2px;
  text-shadow:0 0 5px #ffe9a5;
 }
-
 .brand-top{
- font-size:20px;
+ font-size:21px;
  font-weight:1000;
  letter-spacing:1px;
- color:#fff;
+ color:#ffffff;
  line-height:1;
  text-shadow:0 2px 3px #00377875;
 }
-
 .brand-name{
  display:block;
  margin-top:4px;
  color:#fff4c8;
- font-size:5px;
+ font-size:5.5px;
  font-weight:1000;
- letter-spacing:0;
  white-space:nowrap;
  line-height:1;
  text-shadow:0 1px 3px #002b69;
 }
-
 .brand-accent{
  width:22px;
  height:2px;
@@ -937,15 +905,24 @@ header::after{
  border-radius:5px;
  background:linear-gradient(90deg,transparent,#ffe39a,transparent);
 }
-
-@media(max-width:360px){
+@media(max-width:560px){
+ .bottom-nav{
+  height:calc(62px + env(safe-area-inset-bottom));
+  padding-left:2px;
+  padding-right:2px;
+ }
+ .nav-item{font-size:10px;gap:2px}
+ .nav-emoji{font-size:22px;min-height:27px}
+ .nav-brand{width:62px;height:62px;top:-9px}
+ .brand-top{font-size:20px}
+}
+@media(max-width:380px){
  .nav-item{font-size:9px}
  .nav-brand{width:57px;height:57px}
  .brand-top{font-size:18px}
  .brand-name{font-size:4.8px}
- .nav-profile-avatar{width:25px;height:25px}
+ .nav-profile-image{width:25px;height:25px}
 }
-
 .empty{
  text-align:center;
  color:#999;
@@ -1178,49 +1155,51 @@ header::after{
 }
 
 
-/* HOME FLOATING QUICK ACTIONS */
+/* HOME FLOATING QUICK ACTIONS - COMPACT */
 .home-quick-actions{
- position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));
- z-index:1200;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+ position:fixed;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));
+ z-index:1200;display:flex;flex-direction:column;align-items:flex-end;gap:7px;
 }
-.quick-action-list{display:none;flex-direction:column;align-items:flex-end;gap:9px}
+.quick-action-list{display:none;flex-direction:column;align-items:flex-end;gap:7px}
 .home-quick-actions.open .quick-action-list{display:flex}
 .quick-action{
- width:54px;height:54px;border-radius:17px;border:2px solid #ffffff;
+ width:46px;height:46px;border-radius:14px;border:2px solid #ffffff;
  display:flex;align-items:center;justify-content:center;flex-direction:column;
  gap:1px;text-decoration:none;color:#fff;
- box-shadow:0 5px 16px #001b3d55;cursor:pointer;
+ box-shadow:0 4px 12px #001b3d45;cursor:pointer;
 }
-.quick-action .quick-icon{font-size:22px;line-height:1.1}
-.quick-action .quick-label{font-size:8px;font-weight:900;white-space:nowrap}
+.quick-action .quick-icon{font-size:18px;line-height:1.05}
+.quick-action .quick-label{font-size:7px;font-weight:900;white-space:nowrap}
 .quick-support{background:linear-gradient(145deg,#087acb,#06468f)}
-.quick-support img{width:29px;height:29px;object-fit:cover;border-radius:50%}
+.quick-support img{width:25px;height:25px;object-fit:cover;border-radius:50%}
 .quick-live{background:linear-gradient(145deg,#e92745,#a90031)}
 .quick-petition{background:linear-gradient(145deg,#11a77a,#08734f)}
 .quick-action-toggle{
- width:68px;height:68px;flex:0 0 68px;position:relative;
- border:3px solid #f8d77d;border-radius:50%;
+ width:54px;height:54px;flex:0 0 54px;position:relative;
+ border:2px solid #f8d77d;border-radius:50%;
  background:radial-gradient(circle at 35% 22%,#258fff 0%,#0756b8 48%,#031e58 100%);
  color:#fff;display:flex;align-items:center;justify-content:center;
- box-shadow:0 0 0 2px #fff,0 5px 18px #064c9c66,
- inset 0 2px 5px #ffffff65,inset 0 -5px 9px #00204d80;
+ box-shadow:0 0 0 1px #fff,0 4px 13px #064c9c55,
+ inset 0 2px 4px #ffffff65,inset 0 -4px 7px #00204d80;
  cursor:pointer;padding:0;transition:transform .2s;
 }
 .quick-action-toggle::before{
- content:"";position:absolute;inset:3px;border:1px solid #ffe9a0;
+ content:"";position:absolute;inset:2px;border:1px solid #ffe9a0;
  border-radius:50%;pointer-events:none;
 }
 .quick-lottery-emblem{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:none;overflow:hidden;border-radius:50%}
-.quick-lottery-crown{font-size:19px;line-height:17px;filter:drop-shadow(0 2px 1px #572800)}
-.quick-lottery-balls{display:flex;gap:2px;align-items:center;justify-content:center;margin-top:-1px}
-.quick-lottery-ball{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff 0%,#fff 35%,#d9eaff 72%,#7196c5 100%);border:1px solid #f4d77a;color:#082d69;font-size:9px;font-weight:1000;box-shadow:0 1px 3px #001b4b}
-.quick-lottery-ribbon{margin-top:1px;padding:1px 5px 2px;border:1px solid #ffdf72;border-radius:5px;background:linear-gradient(180deg,#f03b31,#8e0714);color:#fff4c8;font-size:7px;font-weight:1000;line-height:9px;white-space:nowrap;text-shadow:0 1px 2px #510000;box-shadow:0 2px 3px #00143e}
-.quick-lottery-name{margin-top:2px;color:#fff6d6;font-size:5.5px;line-height:6px;font-weight:1000;letter-spacing:-.1px;text-shadow:0 1px 2px #001b4d;white-space:nowrap}
-.home-quick-actions.open .quick-action-toggle{transform:scale(1.04)}
+.quick-lottery-crown{font-size:15px;line-height:14px;filter:drop-shadow(0 1px 1px #572800)}
+.quick-lottery-balls{display:flex;gap:1px;align-items:center;justify-content:center;margin-top:-1px}
+.quick-lottery-ball{width:12px;height:12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff 0%,#fff 35%,#d9eaff 72%,#7196c5 100%);border:1px solid #f4d77a;color:#082d69;font-size:7px;font-weight:1000;box-shadow:0 1px 2px #001b4b}
+.quick-lottery-ribbon{margin-top:1px;padding:1px 4px;border:1px solid #ffdf72;border-radius:4px;background:linear-gradient(180deg,#f03b31,#8e0714);color:#fff4c8;font-size:5.5px;font-weight:1000;line-height:7px;white-space:nowrap;text-shadow:0 1px 2px #510000;box-shadow:0 1px 2px #00143e}
+.quick-lottery-name{margin-top:1px;color:#fff6d6;font-size:4.5px;line-height:5px;font-weight:1000;letter-spacing:-.1px;text-shadow:0 1px 2px #001b4d;white-space:nowrap}
+.home-quick-actions.open .quick-action-toggle{transform:scale(1.03)}
 @media(max-width:380px){
- .home-quick-actions{right:10px;bottom:calc(76px + env(safe-area-inset-bottom))}
- .quick-action{width:50px;height:50px;border-radius:15px}
- .quick-action-toggle{width:62px;height:62px;flex-basis:62px}
+ .home-quick-actions{right:9px;bottom:calc(69px + env(safe-area-inset-bottom))}
+ .quick-action{width:43px;height:43px;border-radius:13px}
+ .quick-action-toggle{width:50px;height:50px;flex-basis:50px}
+ .quick-lottery-crown{font-size:14px;line-height:13px}
+ .quick-lottery-ball{width:11px;height:11px;font-size:6.5px}
 }
 
 /* LIVE MESSAGE */
@@ -2468,7 +2447,17 @@ header::after{
  </a>
 
  <a class="nav-item" href="profile.html" data-page="profile.html">
-  <strong class="nav-profile-avatar" id="navProfileAvatar">♙</strong>
+  <img
+   class="nav-profile-image"
+   id="navProfileImage"
+   src=""
+   alt="Profile"
+   style="display:none"
+   onerror="this.style.display='none';document.getElementById('navProfileFallback').style.display='flex'">
+
+  <span id="navProfileFallback"
+   class="nav-emoji nav-profile-fallback">👤</span>
+
   <span>Profile</span>
  </a>
 
@@ -2504,11 +2493,11 @@ header::after{
   <button class="quick-action quick-live" id="quickLiveButton" type="button" aria-label="Live Video">
    <span class="quick-icon">▶</span><span class="quick-label">LIVE VIDEO</span>
   </button>
-  <a class="quick-action quick-petition" href="petition.html" aria-label="Petition">
-   <span class="quick-icon">📝</span><span class="quick-label">PETITION</span>
+  <a class="quick-action quick-petition" href="petition.html" aria-label="Prediction">
+   <span class="quick-icon">📝</span><span class="quick-label">PREDICTION</span>
   </a>
  </div>
- <button class="quick-action-toggle" id="quickActionToggle" type="button" aria-label="Open Help Support, Live Video and Petition" aria-expanded="false">
+ <button class="quick-action-toggle" id="quickActionToggle" type="button" aria-label="Open Help Support, Live Video and Prediction" aria-expanded="false">
   <span class="quick-lottery-emblem" aria-hidden="true">
    <span class="quick-lottery-crown">👑</span>
    <span class="quick-lottery-balls">
@@ -2733,26 +2722,28 @@ function renderProfileAvatar(){
   (currentUser&&currentUser.avatar)||""
  );
 
- const element=document.getElementById("navProfileAvatar");
- if(!element)return;
+ const image=document.getElementById("navProfileImage");
+ const fallback=document.getElementById("navProfileFallback");
+
+ if(!image||!fallback)return;
 
  if(!avatar){
-  element.replaceChildren();
-  element.textContent="♙";
+  image.style.display="none";
+  image.removeAttribute("src");
+  fallback.style.display="flex";
   return;
  }
 
- const img=document.createElement("img");
- img.alt="My Profile Avatar";
- img.src=avatar;
-
- img.onerror=function(){
+ image.onerror=function(){
   this.onerror=null;
-  element.replaceChildren();
-  element.textContent="♙";
+  this.style.display="none";
+  this.removeAttribute("src");
+  fallback.style.display="flex";
  };
 
- element.replaceChildren(img);
+ image.src=avatar;
+ image.style.display="block";
+ fallback.style.display="none";
 }
 
 /* AUTHENTICATION */
