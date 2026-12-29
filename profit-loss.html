@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087acb">
-<title>GLO 365 - Profit & Loss</title>
+<meta name="theme-color" content="#edf6ff">
+<title>GLO 365 - Profit &amp; Loss</title>
 
 <style>
 :root{
@@ -29,13 +29,44 @@ body{
   padding-bottom:82px;
 }
 
+/* HEADER - MYBETS STYLE */
 .header{
-  background:linear-gradient(135deg,#2196e8,#087acb);
-  color:#fff;
-  padding:17px 16px;
+  width:100%;
+  min-height:75px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:12px 15px;
+  background:#fff;
+  border-bottom:1px solid #d8e9f5;
+  box-shadow:0 2px 8px #163c5c08;
+}
+
+.header-back{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  background:#edf6ff;
+  color:#087bd5;
+  text-decoration:none;
+  font-size:24px;
+  font-weight:700;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.header-back:active{
+  transform:scale(.93);
+}
+
+.header-title{
   font-size:19px;
-  font-weight:800;
-  box-shadow:0 4px 15px #087acb35;
+  font-weight:900;
+  color:#17466d;
+  margin:0;
 }
 
 .container{
@@ -47,16 +78,9 @@ body{
 .topline{
   display:flex;
   align-items:center;
-  justify-content:space-between;
+  justify-content:flex-end;
   gap:10px;
   margin:5px 0 14px;
-}
-
-.back{
-  color:var(--dark);
-  text-decoration:none;
-  font-weight:700;
-  font-size:13px;
 }
 
 .sub{
@@ -284,6 +308,7 @@ button,select{font:inherit}
 
 .error{color:var(--red)}
 
+/* BOTTOM NAV */
 .bottom-nav{
   position:fixed;
   bottom:0;
@@ -321,12 +346,18 @@ button,select{font:inherit}
 
 <body>
 
-<header class="header">📊 Profit &amp; Loss</header>
+<!-- HEADER -->
+<header class="header">
+  <a class="header-back"
+     href="profile.html"
+     aria-label="Back to Profile">‹</a>
+
+  <h1 class="header-title">Profit &amp; Loss</h1>
+</header>
 
 <main class="container">
 
   <div class="topline">
-    <a class="back" href="profile.html">← Back to Profile</a>
     <button class="refresh" id="refreshBtn" type="button">↻ Refresh</button>
   </div>
 
@@ -415,10 +446,6 @@ button,select{font:inherit}
 
 (function(){
 
-  /* =====================================
-     API CONFIGURATION
-  ===================================== */
-
   const API_BASE =
     "https://glo365-api.glo365thailand.workers.dev/api";
 
@@ -430,10 +457,6 @@ button,select{font:inherit}
   const refreshBtn = document.getElementById("refreshBtn");
 
   let allBets = [];
-
-  /* =====================================
-     FORMATTERS
-  ===================================== */
 
   function money(value){
 
@@ -452,7 +475,6 @@ button,select{font:inherit}
     const s = String(value || "pending").toLowerCase();
 
     if(["win","won"].includes(s)) return "win";
-
     if(["loss","lose","lost"].includes(s)) return "loss";
 
     if(["cancelled","canceled","void"].includes(s)) {
@@ -491,10 +513,6 @@ button,select{font:inherit}
 
     return 0;
   }
-
-  /* =====================================
-     API REQUEST
-  ===================================== */
 
   async function get(path){
 
@@ -538,62 +556,38 @@ button,select{font:inherit}
     return data;
   }
 
-  /* =====================================
-     GAME NORMALIZATION
-  ===================================== */
-
   function normalizeGame(value){
 
     const raw = String(value || "").toLowerCase().trim();
 
     if(raw.includes("millionaire")) return "Millionaire";
-
     if(raw.includes("3up") || raw.includes("3 up")) return "3UP";
-
     if(raw.includes("6up") || raw.includes("6 up")) return "6UP";
-
     if(raw.includes("single")) return "Single";
-
     if(raw.includes("2d")) return "2D";
 
     return value || "Unknown";
   }
-
-  /* =====================================
-     BET NORMALIZATION
-  ===================================== */
 
   function makeBet(row,game,amountKeys){
 
     const amount = firstNumber(row,amountKeys);
 
     return {
-
       id:String(row.id ?? ""),
-
       game,
-
       selection:String(
         row.selection ??
         row.draw_number ??
         row.game_name ??
         "Entry"
       ),
-
       drawNumber:String(row.draw_number || ""),
-
       amount,
-
       status:normalizeStatus(row.status),
-
       createdAt:row.created_at || row.createdAt || ""
-
     };
   }
-
-  /* =====================================
-     GAME FILTER
-  ===================================== */
 
   function matchesGame(bet,filter){
 
@@ -617,10 +611,6 @@ button,select{font:inherit}
 
     return false;
   }
-
-  /* =====================================
-     RENDER HISTORY
-  ===================================== */
 
   function render(){
 
@@ -656,38 +646,30 @@ button,select{font:inherit}
     }
 
     list.className = "list";
-
     list.replaceChildren();
 
     filtered.forEach(bet=>{
 
       const item = document.createElement("article");
-
       item.className = "bet";
 
       const left = document.createElement("div");
 
       const title = document.createElement("div");
-
       title.className = "bet-title";
-
       title.textContent =
         bet.game + " · " + (bet.selection || "Entry");
 
       const meta = document.createElement("div");
-
       meta.className = "bet-meta";
-
       meta.textContent =
         "Entry #" + bet.id + " · " + dateText(bet.createdAt);
 
       if(bet.drawNumber){
-
         meta.textContent += " · Draw: " + bet.drawNumber;
       }
 
       const badge = document.createElement("span");
-
       badge.className = "status " + bet.status;
 
       badge.textContent =
@@ -699,59 +681,35 @@ button,select{font:inherit}
       left.append(title,meta,badge);
 
       const right = document.createElement("div");
-
       right.className = "bet-amount";
-
       right.textContent = money(bet.amount) + " pts";
 
       const amountLabel = document.createElement("span");
-
       amountLabel.className = "amount-label";
-
       amountLabel.textContent = "Entry amount";
 
       right.appendChild(amountLabel);
-
       item.append(left,right);
-
       list.appendChild(item);
 
     });
 
   }
 
-  /* =====================================
-     LOAD ALL GAME HISTORY
-  ===================================== */
-
   async function load(){
 
     if(!token){
-
       location.replace("login.html");
-
       return;
     }
 
     refreshBtn.disabled = true;
-
     refreshBtn.textContent = "Loading…";
 
     list.className = "loading";
-
     list.textContent = "Loading your betting history…";
 
     try{
-
-      /*
-       * CURRENT WORKER API:
-       *
-       * /betting
-       * Single + 2D + 3UP + 6UP
-       *
-       * /millionaire/bets
-       * Millionaire
-       */
 
       const [general,millionaire] = await Promise.all([
 
@@ -763,43 +721,31 @@ button,select{font:inherit}
 
       const entries = [];
 
-      /* SINGLE + 2D + 3UP + 6UP */
-
       (general.bets || []).forEach(row=>{
 
-        const game = normalizeGame(
-          row.game_name
-        );
-
-        const amountKeys =
-          ["payable_amount","amount","total_amount"];
-
-        entries.push(
-          makeBet(row,game,amountKeys)
-        );
-
-      });
-
-      /* MILLIONAIRE */
-
-      (millionaire.bets || []).forEach(row=>{
+        const game = normalizeGame(row.game_name);
 
         entries.push(
           makeBet(
             row,
-            "Millionaire",
-            ["amount"]
+            game,
+            ["payable_amount","amount","total_amount"]
           )
         );
 
       });
 
-      /* SORT NEWEST FIRST */
+      (millionaire.bets || []).forEach(row=>{
+
+        entries.push(
+          makeBet(row,"Millionaire",["amount"])
+        );
+
+      });
 
       allBets = entries.sort((a,b)=>{
 
         const timeA = new Date(a.createdAt || 0).getTime();
-
         const timeB = new Date(b.createdAt || 0).getTime();
 
         if(timeB !== timeA) return timeB - timeA;
@@ -807,10 +753,6 @@ button,select{font:inherit}
         return String(b.id).localeCompare(String(a.id));
 
       });
-
-      /* =================================
-         SUMMARY CALCULATIONS
-      ================================= */
 
       const played = allBets.reduce(
         (sum,bet)=>sum + bet.amount,
@@ -844,23 +786,17 @@ button,select{font:inherit}
       console.error("Profit & Loss load error:",error);
 
       list.className = "error";
-
       list.textContent =
         error.message || "Unable to load betting history.";
 
     }finally{
 
       refreshBtn.disabled = false;
-
       refreshBtn.textContent = "↻ Refresh";
 
     }
 
   }
-
-  /* =====================================
-     EVENTS
-  ===================================== */
 
   refreshBtn.addEventListener("click",load);
 
@@ -871,8 +807,6 @@ button,select{font:inherit}
   document
     .getElementById("statusFilter")
     .addEventListener("change",render);
-
-  /* INITIALIZE */
 
   load();
 
