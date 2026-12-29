@@ -255,16 +255,17 @@ select{
 @keyframes spin{to{transform:rotate(360deg)}}
 .google-profile-note{
  display:none;
- padding:10px 12px;
- margin-bottom:14px;
- border-radius:12px;
+ padding:12px 14px;
+ margin-bottom:18px;
+ border-radius:14px;
  background:#e7f3ff;
  color:#1769a5;
- font-size:11px;
- line-height:1.5;
+ font-size:13px;
+ line-height:1.6;
  text-align:left;
 }
 .google-profile-note.show{display:block}
+
 @media(max-width:390px){
  .login-circle{min-height:430px;padding:30px 23px}
  .logo{font-size:24px}
@@ -338,11 +339,12 @@ select{
     <h2 id="registerHeading">CREATE ACCOUNT</h2>
 
     <div id="googleProfileNote" class="google-profile-note">
-     Your Google account is verified. Please choose a username and country to complete your account.
+     Your Google account is verified. Please select your country to complete your account.
     </div>
 
     <form id="registerForm">
-     <div class="form-group">
+
+     <div class="form-group" id="usernameGroup">
       <input id="registerUsername" type="text"
        placeholder="Choose Username"
        minlength="3" maxlength="30"
@@ -402,7 +404,7 @@ select{
        data-target="registerPassword" aria-label="Show password">👁</button>
      </div>
 
-     <div class="form-group">
+     <div class="form-group" id="referralGroup">
       <input id="referralCode" type="text"
        placeholder="Referral Code (Optional)"
        maxlength="40"
@@ -521,8 +523,7 @@ applyReferralCode();
 if(isSubadminInvite){
  $("inviteBanner").classList.add("show");
  $("inviteBanner").textContent =
-  "You are registering through Sub-Admin invitation code: " +
-  subadminInviteCode;
+  "You are registering through a Sub-Admin invitation.";
 }
 
 /* ==========================================
@@ -736,6 +737,67 @@ $("registerUsername").addEventListener("input",function(){
 });
 
 /* ==========================================
+   GOOGLE TOKEN USERNAME
+========================================== */
+
+/*
+  This function only reads the email claim to
+  suggest a username. The Worker must verify
+  the actual Google ID token.
+*/
+
+function getGoogleUsername(idToken){
+ try{
+  const parts = String(idToken || "").split(".");
+
+  if(parts.length !== 3){
+   throw new Error("Invalid Google token.");
+  }
+
+  const payload = parts[1]
+   .replace(/-/g,"+")
+   .replace(/_/g,"/");
+
+  const padded = payload.padEnd(
+   payload.length + (4 - payload.length % 4) % 4,
+   "="
+  );
+
+  const decoded = JSON.parse(
+   decodeURIComponent(
+    atob(padded)
+     .split("")
+     .map(c =>
+      "%" + c.charCodeAt(0).toString(16).padStart(2,"0")
+     )
+     .join("")
+   )
+  );
+
+  const email = String(decoded.email || "").trim().toLowerCase();
+
+  if(!email.includes("@")){
+   throw new Error("Google email is missing.");
+  }
+
+  let username = email.split("@")[0]
+   .replace(/[^a-z0-9_]/g,"_")
+   .replace(/_+/g,"_")
+   .replace(/^_+|_+$/g,"")
+   .slice(0,30);
+
+  if(username.length < 3){
+   username = "glo_" + username;
+  }
+
+  return username.slice(0,30);
+
+ }catch(error){
+  throw new Error("Unable to create a username from your Google account.");
+ }
+}
+
+/* ==========================================
    SESSION
 ========================================== */
 
@@ -848,14 +910,16 @@ function enableGoogleProfileMode(){
  $("googleProfileNote").classList.add("show");
  $("registerHeading").textContent = "COMPLETE YOUR PROFILE";
 
+ // Hide username, email, password and referral.
+ // Their values are preserved for account creation.
+ $("usernameGroup").style.display = "none";
  $("emailGroup").style.display = "none";
  $("passwordGroup").style.display = "none";
+ $("referralGroup").style.display = "none";
 
  $("registerEmail").required = false;
  $("registerPassword").required = false;
-
- $("registerEmail").value = "";
- $("registerPassword").value = "";
+ $("registerUsername").required = false;
 
  $("registerButton").textContent = "Complete Google Account";
 
@@ -866,11 +930,14 @@ function disableGoogleProfileMode(){
  $("googleProfileNote").classList.remove("show");
  $("registerHeading").textContent = "CREATE ACCOUNT";
 
+ $("usernameGroup").style.display = "";
  $("emailGroup").style.display = "";
  $("passwordGroup").style.display = "";
+ $("referralGroup").style.display = "";
 
  $("registerEmail").required = true;
  $("registerPassword").required = true;
+ $("registerUsername").required = true;
 
  $("registerButton").textContent = "Create Account";
 }
@@ -906,7 +973,9 @@ async function handleGoogleCredential(response){
    if(!isValidSubadminCode(subadminInviteCode)){
     throw new Error("Invalid Sub-Admin invitation code.");
    }
+
    payload.subadmin_invite_code = subadminInviteCode;
+
   }else if(referralCode){
    payload.referral_code = referralCode;
   }
@@ -919,10 +988,18 @@ async function handleGoogleCredential(response){
 
   if(result.profile_required){
    pendingGoogleToken = response.credential;
+
+   // Automatically create username from Google email.
+   $("registerUsername").value =
+    getGoogleUsername(response.credential);
+
+   // Preserve referral / invitation values.
+   applyReferralCode();
+
    enableGoogleProfileMode();
 
    showMessage(
-    "Google verified successfully. Choose a username and country to finish registration.",
+    "Google verified successfully. Select your country to finish registration.",
     "info"
    );
 
@@ -1020,6 +1097,8 @@ $("registerForm").addEventListener("submit",async function(event){
 
  const button = $("registerButton");
 
+ const isGoogleRegistration = Boolean(pendingGoogleToken);
+
  const username = $("registerUsername").value.trim().toLowerCase();
  const email = $("registerEmail").value.trim().toLowerCase();
  const country = selectedCountry();
@@ -1029,20 +1108,20 @@ $("registerForm").addEventListener("submit",async function(event){
 
  const referralCode = $("referralCode").value.trim().toUpperCase();
 
- if(!/^[a-z0-9_]{3,30}$/.test(username)){
-  showMessage(
-   "Username must be 3-30 characters. Use English letters, numbers and underscores only.",
-   "error"
-  );
-  return;
- }
-
  if(!country){
   showMessage("Please select your country.","error");
   return;
  }
 
- if(!pendingGoogleToken){
+ if(!/^[a-z0-9_]{3,30}$/.test(username)){
+  showMessage(
+   "The generated username is invalid. Please try Google Login again.",
+   "error"
+  );
+  return;
+ }
+
+ if(!isGoogleRegistration){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
    showMessage("Please enter a valid email address.","error");
    return;
@@ -1066,25 +1145,31 @@ $("registerForm").addEventListener("submit",async function(event){
 
  registerSubmitting = true;
  button.disabled = true;
- button.textContent = "CHECKING...";
+ button.textContent = "PLEASE WAIT...";
  setLoading(true);
 
  try{
   clearTimeout(usernameTimer);
   usernameCheckVersion++;
 
+  // Check generated or manually entered username.
   const check = await getUsernameAvailability(username);
 
   if(check.valid === false || check.available === false){
    setUsernameStatus("✕ Username Already Taken","status-taken");
-   throw new Error("This username is already taken. Please choose another one.");
+
+   throw new Error(
+    isGoogleRegistration
+     ? "The username generated from your Gmail is already taken. Please try another Google account or contact support."
+     : "This username is already taken. Please choose another one."
+   );
   }
 
   setUsernameStatus("✓ Username Available","status-available");
 
   let result;
 
-  if(pendingGoogleToken){
+  if(isGoogleRegistration){
    button.textContent = "CREATING GOOGLE ACCOUNT...";
 
    const payload = {
@@ -1094,6 +1179,7 @@ $("registerForm").addEventListener("submit",async function(event){
     country_code:country.country_code
    };
 
+   // Keep the original referral hierarchy.
    if(isSubadminInvite){
     payload.subadmin_invite_code = subadminInviteCode;
    }else if(referralCode){
