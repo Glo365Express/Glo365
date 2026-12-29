@@ -3,6 +3,15 @@
  * GLO 365
  * Authentication Routes
  * Cloudflare Workers + D1
+ *
+ * Supports:
+ * - Username / Email + Password Login
+ * - Google Sign-In
+ * - Registration
+ * - Username Availability
+ * - Current User
+ * - Change Password
+ * - Logout
  */
 
 import bcrypt from "bcryptjs";
@@ -249,6 +258,232 @@ async function usernameAvailability(url, env) {
 }
 
 /* ==========================================
+   REFERRAL OWNERSHIP
+========================================== */
+
+async function resolveRegistrationOwner(
+  env,
+  referralCode,
+  subadminInviteCode
+) {
+  if (referralCode && subadminInviteCode) {
+    return {
+      error: "Use either an affiliate referral or a Sub-Admin invite."
+    };
+  }
+
+  let referrerId = null;
+  let ownerId = null;
+
+  if (referralCode) {
+    const affiliate = await env.DB.prepare(`
+      SELECT id, subadmin_owner_id
+      FROM users
+      WHERE referral_code = ?
+        AND role = 'affiliate'
+        AND status = 'active'
+      LIMIT 1
+    `).bind(referralCode).first();
+
+    if (!affiliate) {
+      return {
+        error: "Invalid affiliate referral code."
+      };
+    }
+
+    referrerId = String(affiliate.id);
+
+    ownerId = affiliate.subadmin_owner_id
+      ? String(affiliate.subadmin_owner_id)
+      : null;
+  } else if (subadminInviteCode) {
+    const subadmin = await env.DB.prepare(`
+      SELECT id
+      FROM users
+      WHERE subadmin_invite_code = ?
+        AND role = 'subadmin'
+        AND status = 'active'
+      LIMIT 1
+    `).bind(subadminInviteCode).first();
+
+    if (!subadmin) {
+      return {
+        error: "Invalid Sub-Admin invite code."
+      };
+    }
+
+    ownerId = String(subadmin.id);
+    referrerId = String(subadmin.id);
+  } else {
+    const superAdmin = await getSuperAdmin(env);
+
+    if (!superAdmin) {
+      return {
+        error: "Super Admin account chawdree was not found or is inactive.",
+        status: 500
+      };
+    }
+
+    referrerId = String(superAdmin.id);
+    ownerId = null;
+  }
+
+  return {
+    referrerId,
+    ownerId
+  };
+}
+
+/* ==========================================
+   USER CREATION
+========================================== */
+
+async function createUserAccount(
+  env,
+  {
+    username,
+    email,
+    passwordHash,
+    passwordSalt,
+    country,
+    countryCode,
+    googleSub = null,
+    referralCode = "",
+    subadminInviteCode = "",
+    emailVerified = 0
+  }
+) {
+  const ownership = await resolveRegistrationOwner(
+    env,
+    referralCode,
+    subadminInviteCode
+  );
+
+  if (ownership.error) {
+    return {
+      error: ownership.error,
+      status: ownership.status || 400
+    };
+  }
+
+  const existing = await env.DB.prepare(`
+    SELECT id
+    FROM users
+    WHERE username = ? COLLATE NOCASE
+       OR email = ? COLLATE NOCASE
+    LIMIT 1
+  `).bind(username, email).first();
+
+  if (existing) {
+    return {
+      error: "Username or email already exists.",
+      status: 409
+    };
+  }
+
+  const userId = crypto.randomUUID();
+
+  const generatedReferralCode =
+    "GLO" +
+    crypto.randomUUID()
+      .replace(/-/g, "")
+      .slice(0, 12)
+      .toUpperCase();
+
+  const statements = [
+    env.DB.prepare(`
+      INSERT INTO users (
+        id,
+        username,
+        email,
+        password_hash,
+        password_salt,
+        country,
+        country_code,
+        role,
+        status,
+        referral_code,
+        referred_by_user_id,
+        subadmin_owner_id,
+        email_verified,
+        balance,
+        google_sub
+      )
+      VALUES (
+        ?, ?, ?, ?, ?, ?, ?,
+        'user',
+        'active',
+        ?, ?, ?, ?, 0, ?
+      )
+    `).bind(
+      userId,
+      username,
+      email,
+      passwordHash,
+      passwordSalt,
+      country,
+      countryCode,
+      generatedReferralCode,
+      ownership.referrerId,
+      ownership.ownerId,
+      emailVerified,
+      googleSub
+    ),
+
+    env.DB.prepare(`
+      INSERT INTO profiles (user_id)
+      VALUES (?)
+    `).bind(userId)
+  ];
+
+  if (ownership.ownerId) {
+    statements.push(
+      env.DB.prepare(`
+        INSERT INTO subadmin_customer_accounts (
+          subadmin_id,
+          customer_id
+        )
+        VALUES (?, ?)
+      `).bind(
+        ownership.ownerId,
+        userId
+      )
+    );
+  }
+
+  await env.DB.batch(statements);
+
+  const user = await env.DB.prepare(`
+    SELECT
+      id,
+      username,
+      email,
+      country,
+      country_code,
+      role,
+      status,
+      balance,
+      referral_code,
+      referred_by_user_id,
+      created_at
+    FROM users
+    WHERE id = ?
+    LIMIT 1
+  `).bind(userId).first();
+
+  if (!user) {
+    throw new Error(
+      "Account creation could not be verified."
+    );
+  }
+
+  return {
+    user,
+    userId
+  };
+}
+
+/* ==========================================
    REGISTER
    POST /api/auth/register
 ========================================== */
@@ -334,211 +569,36 @@ async function register(request, env) {
     );
   }
 
-  if (referralCode && subadminInviteCode) {
-    return error(
-      "Use either an affiliate referral or a Sub-Admin invite."
-    );
-  }
-
-  let referrerId = null;
-  let ownerId = null;
-
-  /* ======================================
-     AFFILIATE REFERRAL
-  ====================================== */
-
-  if (referralCode) {
-    const affiliate = await env.DB.prepare(`
-      SELECT id, subadmin_owner_id
-      FROM users
-      WHERE referral_code = ?
-        AND role = 'affiliate'
-        AND status = 'active'
-      LIMIT 1
-    `).bind(referralCode).first();
-
-    if (!affiliate) {
-      return error(
-        "Invalid affiliate referral code."
-      );
-    }
-
-    referrerId = String(affiliate.id);
-
-    ownerId = affiliate.subadmin_owner_id
-      ? String(affiliate.subadmin_owner_id)
-      : null;
-  }
-
-  /* ======================================
-     SUB-ADMIN INVITE
-  ====================================== */
-
-  else if (subadminInviteCode) {
-    const subadmin = await env.DB.prepare(`
-      SELECT id
-      FROM users
-      WHERE subadmin_invite_code = ?
-        AND role = 'subadmin'
-        AND status = 'active'
-      LIMIT 1
-    `).bind(subadminInviteCode).first();
-
-    if (!subadmin) {
-      return error(
-        "Invalid Sub-Admin invite code."
-      );
-    }
-
-    ownerId = String(subadmin.id);
-    referrerId = String(subadmin.id);
-  }
-
-  /* ======================================
-     NO REFERRAL = SUPER ADMIN
-  ====================================== */
-
-  else {
-    const superAdmin = await getSuperAdmin(env);
-
-    if (!superAdmin) {
-      return error(
-        "Super Admin account chawdree was not found or is inactive.",
-        500
-      );
-    }
-
-    referrerId = String(superAdmin.id);
-    ownerId = null;
-  }
-
-  /* ======================================
-     CHECK DUPLICATES
-  ====================================== */
-
-  const existing = await env.DB.prepare(`
-    SELECT id
-    FROM users
-    WHERE username = ? COLLATE NOCASE
-       OR email = ? COLLATE NOCASE
-    LIMIT 1
-  `).bind(username, email).first();
-
-  if (existing) {
-    return error(
-      "Username or email already exists.",
-      409
-    );
-  }
-
-  /* ======================================
-     CREATE PASSWORD HASH
-  ====================================== */
-
-  const passwordHash = await bcrypt.hash(
-    password,
-    12
-  );
-
-  const passwordSalt = crypto.randomUUID();
-  const userId = crypto.randomUUID();
-
-  const generatedReferralCode =
-    "GLO" +
-    crypto.randomUUID()
-      .replace(/-/g, "")
-      .slice(0, 12)
-      .toUpperCase();
-
-  /* ======================================
-     INSERT USER
-     NEW USER BALANCE = 0
-  ====================================== */
-
   try {
-    const statements = [
-      env.DB.prepare(`
-        INSERT INTO users (
-          id,
-          username,
-          email,
-          password_hash,
-          password_salt,
-          country,
-          country_code,
-          role,
-          status,
-          referral_code,
-          referred_by_user_id,
-          subadmin_owner_id,
-          email_verified,
-          balance
-        )
-        VALUES (
-          ?, ?, ?, ?, ?, ?, ?,
-          'user',
-          'active',
-          ?, ?, ?, 0, 0
-        )
-      `).bind(
-        userId,
+    const passwordHash = await bcrypt.hash(
+      password,
+      12
+    );
+
+    const result = await createUserAccount(
+      env,
+      {
         username,
         email,
         passwordHash,
-        passwordSalt,
+        passwordSalt: crypto.randomUUID(),
         country,
         countryCode,
-        generatedReferralCode,
-        referrerId,
-        ownerId
-      ),
+        referralCode,
+        subadminInviteCode,
+        emailVerified: 0
+      }
+    );
 
-      env.DB.prepare(`
-        INSERT INTO profiles (user_id)
-        VALUES (?)
-      `).bind(userId)
-    ];
-
-    if (ownerId) {
-      statements.push(
-        env.DB.prepare(`
-          INSERT INTO subadmin_customer_accounts (
-            subadmin_id,
-            customer_id
-          )
-          VALUES (?, ?)
-        `).bind(ownerId, userId)
-      );
-    }
-
-    await env.DB.batch(statements);
-
-    const user = await env.DB.prepare(`
-      SELECT
-        id,
-        username,
-        email,
-        country,
-        country_code,
-        role,
-        status,
-        balance,
-        referral_code,
-        referred_by_user_id,
-        created_at
-      FROM users
-      WHERE id = ?
-      LIMIT 1
-    `).bind(userId).first();
-
-    if (!user) {
-      throw new Error(
-        "Account creation could not be verified."
+    if (result.error) {
+      return error(
+        result.error,
+        result.status || 400
       );
     }
 
     const token = await createSession(
-      userId,
+      result.userId,
       env
     );
 
@@ -546,7 +606,7 @@ async function register(request, env) {
       success: true,
       message: "Account created successfully.",
       token,
-      user: publicUser(user)
+      user: publicUser(result.user)
     }, 201);
 
   } catch (err) {
@@ -670,6 +730,370 @@ async function login(request, env) {
     token,
     user: publicUser(user)
   });
+}
+
+/* ==========================================
+   GOOGLE TOKEN VERIFICATION
+========================================== */
+
+async function verifyGoogleIdToken(
+  idToken,
+  env
+) {
+  if (
+    typeof env.GOOGLE_CLIENT_ID !== "string" ||
+    !env.GOOGLE_CLIENT_ID.trim()
+  ) {
+    throw new Error(
+      "Google Client ID is not configured in Worker."
+    );
+  }
+
+  const response = await fetch(
+    "https://oauth2.googleapis.com/tokeninfo?id_token=" +
+    encodeURIComponent(idToken)
+  );
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const payload = await response.json();
+
+  const issuerValid = [
+    "accounts.google.com",
+    "https://accounts.google.com"
+  ].includes(payload.iss);
+
+  const audienceValid =
+    payload.aud === env.GOOGLE_CLIENT_ID;
+
+  const expiryValid =
+    Number(payload.exp) > Math.floor(Date.now() / 1000);
+
+  const emailVerified =
+    payload.email_verified === true ||
+    payload.email_verified === "true";
+
+  if (
+    !issuerValid ||
+    !audienceValid ||
+    !expiryValid ||
+    !emailVerified ||
+    !payload.sub ||
+    !validEmail(payload.email || "")
+  ) {
+    return null;
+  }
+
+  return {
+    sub: String(payload.sub),
+    email: String(payload.email).toLowerCase()
+  };
+}
+
+/* ==========================================
+   GOOGLE LOGIN
+   POST /api/auth/google
+
+   New account requires:
+   username, country, country_code
+
+   Optional:
+   referral_code, subadmin_invite_code
+========================================== */
+
+async function googleLogin(request, env) {
+  const body = await readJson(request);
+
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
+    return error("Invalid request body.");
+  }
+
+  const idToken = body.id_token;
+
+  if (
+    typeof idToken !== "string" ||
+    !idToken.trim() ||
+    idToken.length > 10000
+  ) {
+    return error(
+      "Google ID Token is required."
+    );
+  }
+
+  let google;
+
+  try {
+    google = await verifyGoogleIdToken(
+      idToken,
+      env
+    );
+  } catch (err) {
+    return error(
+      err.message || "Google verification is unavailable.",
+      500
+    );
+  }
+
+  if (!google) {
+    return error(
+      "Google account verification failed.",
+      401
+    );
+  }
+
+  /* ======================================
+     FIND EXISTING GOOGLE ACCOUNT
+  ====================================== */
+
+  let user = await env.DB.prepare(`
+    SELECT
+      id,
+      username,
+      email,
+      country,
+      country_code,
+      role,
+      status,
+      balance,
+      referral_code,
+      referred_by_user_id,
+      created_at
+    FROM users
+    WHERE google_sub = ?
+    LIMIT 1
+  `).bind(google.sub).first();
+
+  /* ======================================
+     LINK VERIFIED EMAIL ACCOUNT
+  ====================================== */
+
+  if (!user) {
+    const emailUser = await env.DB.prepare(`
+      SELECT
+        id,
+        username,
+        email,
+        country,
+        country_code,
+        role,
+        status,
+        balance,
+        referral_code,
+        referred_by_user_id,
+        created_at,
+        google_sub
+      FROM users
+      WHERE email = ? COLLATE NOCASE
+      LIMIT 1
+    `).bind(google.email).first();
+
+    if (emailUser) {
+      if (
+        emailUser.google_sub &&
+        emailUser.google_sub !== google.sub
+      ) {
+        return error(
+          "This email is already linked to another Google account.",
+          409
+        );
+      }
+
+      await env.DB.prepare(`
+        UPDATE users
+        SET google_sub = ?,
+            email_verified = 1
+        WHERE id = ?
+          AND (google_sub IS NULL OR google_sub = '')
+      `).bind(
+        google.sub,
+        String(emailUser.id)
+      ).run();
+
+      user = await env.DB.prepare(`
+        SELECT
+          id,
+          username,
+          email,
+          country,
+          country_code,
+          role,
+          status,
+          balance,
+          referral_code,
+          referred_by_user_id,
+          created_at
+        FROM users
+        WHERE id = ?
+        LIMIT 1
+      `).bind(String(emailUser.id)).first();
+    }
+  }
+
+  /* ======================================
+     EXISTING ACCOUNT LOGIN
+  ====================================== */
+
+  if (user) {
+    if (user.status !== "active") {
+      return error(
+        "Your account is not active.",
+        403
+      );
+    }
+
+    const token = await createSession(
+      String(user.id),
+      env
+    );
+
+    return json({
+      success: true,
+      message: "Google login successful.",
+      token,
+      user: publicUser(user),
+      is_new_user: false
+    });
+  }
+
+  /* ======================================
+     NEW ACCOUNT PROFILE REQUIRED
+  ====================================== */
+
+  const username = cleanText(
+    body.username,
+    30
+  ).toLowerCase();
+
+  const country = cleanText(
+    body.country,
+    100
+  );
+
+  const countryCode = cleanText(
+    body.country_code,
+    10
+  ).toUpperCase();
+
+  if (
+    !username ||
+    !country ||
+    !countryCode
+  ) {
+    return json({
+      success: false,
+      profile_required: true,
+      message: "Please provide your username and country."
+    }, 200);
+  }
+
+  if (!validUsername(username)) {
+    return error("Invalid username.");
+  }
+
+  if (username === "adminglo365") {
+    return error(
+      "This username is reserved.",
+      409
+    );
+  }
+
+  if (!/^[A-Z]{2,10}$/.test(countryCode)) {
+    return error(
+      "Please select a valid country."
+    );
+  }
+
+  const referralCode = cleanText(
+    body.referral_code,
+    30
+  ).toUpperCase();
+
+  const subadminInviteCode = cleanText(
+    body.subadmin_invite_code ||
+    body.subadmin ||
+    body.invite_code,
+    50
+  ).toUpperCase();
+
+  /* ======================================
+     CREATE GOOGLE USER
+  ====================================== */
+
+  try {
+    /*
+     * Google users still receive a password_hash
+     * because the existing users table requires it.
+     * This random password is never returned to the client.
+     */
+    const randomPassword =
+      base64url(crypto.getRandomValues(
+        new Uint8Array(32)
+      ));
+
+    const passwordHash = await bcrypt.hash(
+      randomPassword,
+      12
+    );
+
+    const result = await createUserAccount(
+      env,
+      {
+        username,
+        email: google.email,
+        passwordHash,
+        passwordSalt: crypto.randomUUID(),
+        country,
+        countryCode,
+        googleSub: google.sub,
+        referralCode,
+        subadminInviteCode,
+        emailVerified: 1
+      }
+    );
+
+    if (result.error) {
+      return error(
+        result.error,
+        result.status || 400
+      );
+    }
+
+    const token = await createSession(
+      result.userId,
+      env
+    );
+
+    return json({
+      success: true,
+      message: "Google account created successfully.",
+      token,
+      user: publicUser(result.user),
+      is_new_user: true
+    }, 201);
+
+  } catch (err) {
+    const message = String(
+      err?.message || ""
+    ).toLowerCase();
+
+    if (
+      message.includes("unique") ||
+      message.includes("constraint")
+    ) {
+      return error(
+        "Username or email already exists.",
+        409
+      );
+    }
+
+    throw err;
+  }
 }
 
 /* ==========================================
@@ -900,6 +1324,13 @@ export async function handleAuthRoutes(
     method === "POST"
   ) {
     return login(request, env);
+  }
+
+  if (
+    path === "/api/auth/google" &&
+    method === "POST"
+  ) {
+    return googleLogin(request, env);
   }
 
   if (
