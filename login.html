@@ -8,9 +8,11 @@
 <meta name="description" content="GLO THAI.Gov Lott - Sign in or create your account">
 <title>GLO THAI.Gov Lott - Login & Create Account</title>
 
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
 :root{
  --bg:#dce3ed;
  --blue:#2196e8;
@@ -18,7 +20,6 @@
  --text:#26364b;
  --muted:#718096;
 }
-
 body{
  font-family:Arial,sans-serif;
  background:var(--bg);
@@ -30,9 +31,7 @@ body{
  color:var(--text);
  overflow-x:hidden;
 }
-
 .page{width:100%;max-width:440px;text-align:center}
-
 .login-circle{
  width:100%;
  max-width:390px;
@@ -48,7 +47,6 @@ body{
  position:relative;
  transition:.4s ease;
 }
-
 .login-circle:before{
  content:"";
  position:absolute;
@@ -57,10 +55,7 @@ body{
  box-shadow:inset 5px 5px 12px #c0c9d6,inset -5px -5px 12px #f5f8ff;
  pointer-events:none;
 }
-
 .form-content{position:relative;z-index:1;width:100%}
-
-/* UPDATED LOGO */
 .logo{
  font-size:27px;
  font-weight:900;
@@ -69,16 +64,13 @@ body{
  color:#26364b;
  white-space:nowrap;
 }
-
 .logo span{
  color:var(--blue);
  font-size:50%;
  letter-spacing:1px;
  vertical-align:middle;
 }
-
 .subtitle{font-size:12px;color:var(--muted);margin-bottom:22px}
-
 .invite-banner{
  display:none;
  margin:-10px 0 16px;
@@ -91,16 +83,13 @@ body{
  line-height:1.5;
  overflow-wrap:anywhere;
 }
-
 .invite-banner.show{display:block}
-
 .tabs{
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:10px;
  margin-bottom:25px;
 }
-
 .tab{
  border:0;
  padding:11px 5px;
@@ -112,25 +101,19 @@ body{
  box-shadow:5px 5px 10px #b6c0ce,-5px -5px 10px #fff;
  cursor:pointer;
 }
-
 .tab.active{
  color:#fff;
  background:var(--blue);
  box-shadow:inset 3px 3px 7px #1475b7,inset -3px -3px 7px #42b0ff;
 }
-
-h2{font-size:22px;font-weight:900;margin-bottom:22px;color:#26364b}
-
+h2{font-size:22px;font-weight:900;margin-bottom:18px;color:#26364b}
 .form-panel{display:none}
 .form-panel.active{display:block;animation:fadeIn .35s ease}
-
 @keyframes fadeIn{
  from{opacity:0;transform:translateY(9px)}
  to{opacity:1;transform:translateY(0)}
 }
-
 .form-group{margin-bottom:13px;text-align:left}
-
 input,select{
  width:100%;
  height:49px;
@@ -144,23 +127,18 @@ input,select{
  box-shadow:inset 5px 5px 10px #b9c3d0,inset -5px -5px 10px #fff;
  transition:.25s;
 }
-
 input:focus,select:focus{
  box-shadow:inset 3px 3px 7px #b9c3d0,inset -3px -3px 7px #fff,0 0 0 2px #2196e855;
 }
-
 input::placeholder{color:#8b98a9}
 input[readonly]{color:#147fc9;font-weight:bold}
-
 select{
  appearance:none;
  -webkit-appearance:none;
  cursor:pointer;
  padding-right:38px;
 }
-
 .select-wrap{position:relative}
-
 .select-wrap:after{
  content:"⌄";
  position:absolute;
@@ -170,11 +148,8 @@ select{
  color:#718096;
  pointer-events:none;
 }
-
 .password-wrap{position:relative}
-
 .password-wrap input{padding-right:58px}
-
 .password-toggle{
  position:absolute;
  right:8px;
@@ -188,9 +163,7 @@ select{
  cursor:pointer;
  border-radius:50%;
 }
-
 .password-toggle:active{background:#cbd5e1}
-
 .username-status{
  min-height:18px;
  padding:5px 12px 0;
@@ -198,12 +171,10 @@ select{
  font-weight:bold;
  text-align:left;
 }
-
 .status-available{color:#168a49}
 .status-taken{color:#d32f2f}
 .status-checking{color:#147fc9}
 .status-warning{color:#9b741b}
-
 .action-btn{
  width:100%;
  min-height:49px;
@@ -218,14 +189,45 @@ select{
  box-shadow:7px 7px 13px #b4becc,-7px -7px 13px #fff;
  transition:.2s;
 }
-
 .action-btn:active{
  box-shadow:inset 5px 5px 9px #b4becc,inset -5px -5px 9px #fff;
  transform:scale(.98);
 }
-
 .action-btn:disabled{opacity:.55;cursor:not-allowed}
-
+.google-area{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:10px;
+ margin-top:17px;
+}
+.or-divider{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ width:100%;
+ color:#8794a5;
+ font-size:11px;
+ font-weight:bold;
+}
+.or-divider:before,.or-divider:after{
+ content:"";
+ height:1px;
+ flex:1;
+ background:#b8c3d0;
+}
+#googleButton{
+ min-height:42px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ width:100%;
+}
+.google-note{
+ font-size:10px;
+ line-height:1.5;
+ color:#8290a1;
+}
 .message{
  display:none;
  position:relative;
@@ -238,21 +240,9 @@ select{
  line-height:1.6;
  overflow-wrap:anywhere;
 }
-
-.message.error{
- display:block;
- background:#ffe8e8;
- color:#bd2525;
-}
-
-.message.success{
- display:block;
- background:#e2f8e9;
- color:#19783d;
-}
-
+.message.error{display:block;background:#ffe8e8;color:#bd2525}
+.message.success{display:block;background:#e2f8e9;color:#19783d}
 .message.info{display:block;background:#e7f3ff;color:#1769a5}
-
 .loader{
  width:35px;
  height:35px;
@@ -263,9 +253,19 @@ select{
  animation:spin 1s linear infinite;
  display:none;
 }
-
 @keyframes spin{to{transform:rotate(360deg)}}
-
+.google-profile-note{
+ display:none;
+ padding:10px 12px;
+ margin-bottom:14px;
+ border-radius:12px;
+ background:#e7f3ff;
+ color:#1769a5;
+ font-size:11px;
+ line-height:1.5;
+ text-align:left;
+}
+.google-profile-note.show{display:block}
 @media(max-width:390px){
  .login-circle{min-height:430px;padding:30px 23px}
  .logo{font-size:24px}
@@ -274,12 +274,10 @@ select{
  .action-btn{min-height:46px}
  .password-toggle{top:3px}
 }
-
 @media(max-height:700px){
  body{align-items:flex-start}
  .login-circle{min-height:410px}
 }
-
 @media(max-width:360px){
  .login-circle{border-radius:32px;min-height:0;padding:30px 22px}
  .login-circle:before{border-radius:25px}
@@ -329,10 +327,20 @@ select{
       Login
      </button>
     </form>
+
+    <div class="google-area">
+     <div class="or-divider">OR CONTINUE WITH</div>
+     <div id="googleButton"></div>
+     <div class="google-note">Sign in securely with your Google Account</div>
+    </div>
    </div>
 
    <div class="form-panel" id="registerPanel">
-    <h2>CREATE ACCOUNT</h2>
+    <h2 id="registerHeading">CREATE ACCOUNT</h2>
+
+    <div id="googleProfileNote" class="google-profile-note">
+     Your Google account is verified. Please choose a username and country to complete your account.
+    </div>
 
     <form id="registerForm">
      <div class="form-group">
@@ -345,7 +353,7 @@ select{
       <div id="usernameStatus" class="username-status" aria-live="polite"></div>
      </div>
 
-     <div class="form-group">
+     <div class="form-group" id="emailGroup">
       <input id="registerEmail" type="email"
        placeholder="Email Address"
        maxlength="150"
@@ -385,7 +393,7 @@ select{
       </select>
      </div>
 
-     <div class="form-group password-wrap">
+     <div class="form-group password-wrap" id="passwordGroup">
       <input id="registerPassword" type="password"
        placeholder="Create Password (6-16 characters)"
        minlength="6" maxlength="16"
@@ -419,8 +427,18 @@ select{
 <script>
 "use strict";
 
+/* ==========================================
+   CONFIGURATION
+========================================== */
+
 const API_BASE_URL =
  "https://glo365-api.glo365thailand.workers.dev/api";
+
+/*
+ * Replace this with your actual Google OAuth
+ * Web Client ID from Google Cloud Console.
+ */
+const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID";
 
 const TOKEN_KEY = "glo365_token";
 const USER_KEY = "glo365_user";
@@ -430,15 +448,20 @@ const $ = id => document.getElementById(id);
 const TIMEOUT = {
  login:30000,
  register:45000,
- username:20000
+ username:20000,
+ google:30000
 };
 
 let usernameTimer = null;
 let usernameCheckVersion = 0;
 let loginSubmitting = false;
 let registerSubmitting = false;
+let googleSubmitting = false;
+let pendingGoogleToken = null;
 
-/* PASSWORD SHOW / HIDE */
+/* ==========================================
+   PASSWORD SHOW / HIDE
+========================================== */
 
 document.querySelectorAll(".password-toggle").forEach(button=>{
  button.addEventListener("click",()=>{
@@ -454,7 +477,9 @@ document.querySelectorAll(".password-toggle").forEach(button=>{
  });
 });
 
-/* INVITATION / REFERRAL */
+/* ==========================================
+   INVITATION / REFERRAL
+========================================== */
 
 function getURLValues(){
  const p = new URLSearchParams(location.search);
@@ -504,7 +529,9 @@ if(isSubadminInvite){
   subadminInviteCode;
 }
 
-/* MESSAGES */
+/* ==========================================
+   MESSAGE HELPERS
+========================================== */
 
 function showMessage(message,type){
  const box = $("message");
@@ -521,7 +548,9 @@ function setLoading(loading){
  $("loader").style.display = loading ? "block" : "none";
 }
 
-/* TABS */
+/* ==========================================
+   TABS
+========================================== */
 
 function showTab(tab){
  clearMessage();
@@ -537,18 +566,28 @@ function showTab(tab){
 }
 
 $("loginTab").addEventListener("click",()=>{
- if(!loginSubmitting && !registerSubmitting)showTab("login");
+ if(!loginSubmitting && !registerSubmitting && !googleSubmitting){
+  showTab("login");
+ }
 });
 
 $("registerTab").addEventListener("click",()=>{
- if(!loginSubmitting && !registerSubmitting)showTab("register");
+ if(!loginSubmitting && !registerSubmitting && !googleSubmitting){
+  showTab("register");
+ }
 });
 
 if(isSubadminInvite || referralFromURL)showTab("register");
 
-/* API REQUEST */
+/* ==========================================
+   API REQUEST
+========================================== */
 
-async function requestWithTimeout(url,options={},timeout=TIMEOUT.login){
+async function requestWithTimeout(
+ url,
+ options={},
+ timeout=TIMEOUT.login
+){
  const controller = new AbortController();
  let timedOut = false;
 
@@ -572,7 +611,10 @@ async function requestWithTimeout(url,options={},timeout=TIMEOUT.login){
    throw new Error("Invalid server response. Please try again.");
   }
 
-  if(!res.ok || data.success === false){
+  if(
+   !res.ok ||
+   (data.success === false && !data.profile_required)
+  ){
    throw new Error(
     data.message || data.error_message || data.error || "Request failed."
    );
@@ -633,7 +675,9 @@ async function getUsernameAvailability(username){
  );
 }
 
-/* USERNAME CHECK */
+/* ==========================================
+   USERNAME CHECK
+========================================== */
 
 function setUsernameStatus(message,type){
  const box = $("usernameStatus");
@@ -695,7 +739,9 @@ $("registerUsername").addEventListener("input",function(){
  },500);
 });
 
-/* SESSION */
+/* ==========================================
+   SESSION
+========================================== */
 
 function saveSession(token,user){
  if(!token || !user || !user.id){
@@ -710,7 +756,9 @@ function saveSession(token,user){
  }
 }
 
-/* REDIRECT */
+/* ==========================================
+   REDIRECT
+========================================== */
 
 function redirectByRole(user){
  const role = String(user.role || "user").trim().toLowerCase();
@@ -733,7 +781,9 @@ function redirectByRole(user){
  location.replace("home.html");
 }
 
-/* LOGIN */
+/* ==========================================
+   NORMAL LOGIN
+========================================== */
 
 $("loginForm").addEventListener("submit",async function(event){
  event.preventDefault();
@@ -778,7 +828,192 @@ $("loginForm").addEventListener("submit",async function(event){
  }
 });
 
-/* REGISTRATION */
+/* ==========================================
+   COUNTRY HELPERS
+========================================== */
+
+function selectedCountry(){
+ const select = $("registerCountry");
+ const countryCode = select.value;
+
+ if(!countryCode)return null;
+
+ return {
+  country:select.selectedOptions[0].textContent.trim(),
+  country_code:countryCode
+ };
+}
+
+/* ==========================================
+   GOOGLE PROFILE MODE
+========================================== */
+
+function enableGoogleProfileMode(){
+ $("googleProfileNote").classList.add("show");
+ $("registerHeading").textContent = "COMPLETE YOUR PROFILE";
+
+ $("emailGroup").style.display = "none";
+ $("passwordGroup").style.display = "none";
+
+ $("registerEmail").required = false;
+ $("registerPassword").required = false;
+
+ $("registerEmail").value = "";
+ $("registerPassword").value = "";
+
+ $("registerButton").textContent = "Complete Google Account";
+
+ showTab("register");
+}
+
+function disableGoogleProfileMode(){
+ $("googleProfileNote").classList.remove("show");
+ $("registerHeading").textContent = "CREATE ACCOUNT";
+
+ $("emailGroup").style.display = "";
+ $("passwordGroup").style.display = "";
+
+ $("registerEmail").required = true;
+ $("registerPassword").required = true;
+
+ $("registerButton").textContent = "Create Account";
+}
+
+/* ==========================================
+   GOOGLE LOGIN RESPONSE
+========================================== */
+
+async function handleGoogleCredential(response){
+ if(googleSubmitting)return;
+
+ if(
+  !response ||
+  typeof response.credential !== "string" ||
+  !response.credential
+ ){
+  showMessage("Google did not return a valid credential.","error");
+  return;
+ }
+
+ googleSubmitting = true;
+ clearMessage();
+ setLoading(true);
+
+ try{
+  const referralCode = $("referralCode").value.trim().toUpperCase();
+
+  const payload = {
+   id_token:response.credential
+  };
+
+  if(isSubadminInvite){
+   if(!isValidSubadminCode(subadminInviteCode)){
+    throw new Error("Invalid Sub-Admin invitation code.");
+   }
+   payload.subadmin_invite_code = subadminInviteCode;
+  }else if(referralCode){
+   payload.referral_code = referralCode;
+  }
+
+  const result = await apiRequest(
+   "/auth/google",
+   payload,
+   TIMEOUT.google
+  );
+
+  if(result.profile_required){
+   pendingGoogleToken = response.credential;
+   enableGoogleProfileMode();
+
+   showMessage(
+    "Google verified successfully. Choose a username and country to finish registration.",
+    "info"
+   );
+
+   setLoading(false);
+   googleSubmitting = false;
+   return;
+  }
+
+  saveSession(result.token,result.user);
+
+  showMessage("Google login successful. Opening your account...","success");
+  redirectByRole(result.user);
+
+ }catch(error){
+  showMessage(
+   error.message || "Google login failed. Please try again.",
+   "error"
+  );
+
+ }finally{
+  setLoading(false);
+  googleSubmitting = false;
+ }
+}
+
+/* ==========================================
+   INITIALIZE GOOGLE BUTTON
+========================================== */
+
+function initializeGoogleSignIn(){
+ if(
+  !window.google ||
+  !window.google.accounts ||
+  !window.google.accounts.id
+ ){
+  return false;
+ }
+
+ if(
+  !GOOGLE_CLIENT_ID ||
+  GOOGLE_CLIENT_ID === "YOUR_GOOGLE_CLIENT_ID"
+ ){
+  showMessage(
+   "Google Client ID has not been configured yet.",
+   "info"
+  );
+  return false;
+ }
+
+ google.accounts.id.initialize({
+  client_id:GOOGLE_CLIENT_ID,
+  callback:handleGoogleCredential,
+  auto_select:false,
+  cancel_on_tap_outside:true
+ });
+
+ $("googleButton").innerHTML = "";
+
+ google.accounts.id.renderButton(
+  $("googleButton"),
+  {
+   type:"standard",
+   theme:"outline",
+   size:"large",
+   text:"continue_with",
+   shape:"pill",
+   width:280,
+   logo_alignment:"left"
+  }
+ );
+
+ return true;
+}
+
+let googleInitAttempts = 0;
+
+const googleInitTimer = setInterval(()=>{
+ googleInitAttempts++;
+
+ if(initializeGoogleSignIn() || googleInitAttempts >= 20){
+  clearInterval(googleInitTimer);
+ }
+},500);
+
+/* ==========================================
+   REGISTRATION
+========================================== */
 
 $("registerForm").addEventListener("submit",async function(event){
  event.preventDefault();
@@ -791,8 +1026,7 @@ $("registerForm").addEventListener("submit",async function(event){
 
  const username = $("registerUsername").value.trim().toLowerCase();
  const email = $("registerEmail").value.trim().toLowerCase();
- const countryCode = $("registerCountry").value;
- const countryName = $("registerCountry").selectedOptions[0].textContent.trim();
+ const country = selectedCountry();
  const password = $("registerPassword").value;
 
  applyReferralCode();
@@ -807,19 +1041,21 @@ $("registerForm").addEventListener("submit",async function(event){
   return;
  }
 
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-  showMessage("Please enter a valid email address.","error");
-  return;
- }
-
- if(!countryCode){
+ if(!country){
   showMessage("Please select your country.","error");
   return;
  }
 
- if(password.length < 6 || password.length > 16){
-  showMessage("Password must be between 6 and 16 characters.","error");
-  return;
+ if(!pendingGoogleToken){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+   showMessage("Please enter a valid email address.","error");
+   return;
+  }
+
+  if(password.length < 6 || password.length > 16){
+   showMessage("Password must be between 6 and 16 characters.","error");
+   return;
+  }
  }
 
  if(isSubadminInvite && !isValidSubadminCode(subadminInviteCode)){
@@ -849,31 +1085,66 @@ $("registerForm").addEventListener("submit",async function(event){
   }
 
   setUsernameStatus("✓ Username Available","status-available");
-  button.textContent = "CREATING ACCOUNT...";
 
-  const payload = {
-   username:username,
-   email:email,
-   password:password,
-   country:countryName,
-   country_code:countryCode
-  };
+  let result;
 
-  if(isSubadminInvite){
-   payload.subadmin_invite_code = subadminInviteCode;
-  }else if(referralCode){
-   payload.referral_code = referralCode;
+  if(pendingGoogleToken){
+   button.textContent = "CREATING GOOGLE ACCOUNT...";
+
+   const payload = {
+    id_token:pendingGoogleToken,
+    username,
+    country:country.country,
+    country_code:country.country_code
+   };
+
+   if(isSubadminInvite){
+    payload.subadmin_invite_code = subadminInviteCode;
+   }else if(referralCode){
+    payload.referral_code = referralCode;
+   }
+
+   result = await apiRequest(
+    "/auth/google",
+    payload,
+    TIMEOUT.register
+   );
+
+  }else{
+   button.textContent = "CREATING ACCOUNT...";
+
+   const payload = {
+    username,
+    email,
+    password,
+    country:country.country,
+    country_code:country.country_code
+   };
+
+   if(isSubadminInvite){
+    payload.subadmin_invite_code = subadminInviteCode;
+   }else if(referralCode){
+    payload.referral_code = referralCode;
+   }
+
+   result = await apiRequest(
+    "/auth/register",
+    payload,
+    TIMEOUT.register
+   );
   }
 
-  const result = await apiRequest(
-   "/auth/register",
-   payload,
-   TIMEOUT.register
-  );
+  if(result.profile_required){
+   throw new Error(
+    "Please complete your username and country information."
+   );
+  }
 
   saveSession(result.token,result.user);
 
   $("registerForm").reset();
+  pendingGoogleToken = null;
+  disableGoogleProfileMode();
   setUsernameStatus("","");
 
   button.textContent = "ACCOUNT CREATED...";
@@ -888,7 +1159,13 @@ $("registerForm").addEventListener("submit",async function(event){
  }finally{
   registerSubmitting = false;
   button.disabled = false;
-  button.textContent = "Create Account";
+
+  if(pendingGoogleToken){
+   button.textContent = "Complete Google Account";
+  }else{
+   button.textContent = "Create Account";
+  }
+
   setLoading(false);
  }
 });
