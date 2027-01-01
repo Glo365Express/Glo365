@@ -233,7 +233,7 @@ async function usernameAvailability(url, env) {
 
   if (
     !validUsername(username) ||
-    username === "adminglo365"
+    username === SUPER_ADMIN_USERNAME
   ) {
     return json({
       success: true,
@@ -295,6 +295,7 @@ async function resolveRegistrationOwner(
     ownerId = affiliate.subadmin_owner_id
       ? String(affiliate.subadmin_owner_id)
       : null;
+
   } else if (subadminInviteCode) {
     const subadmin = await env.DB.prepare(`
       SELECT id
@@ -313,6 +314,7 @@ async function resolveRegistrationOwner(
 
     ownerId = String(subadmin.id);
     referrerId = String(subadmin.id);
+
   } else {
     const superAdmin = await getSuperAdmin(env);
 
@@ -546,7 +548,7 @@ async function register(request, env) {
     return error("Invalid email address.");
   }
 
-  if (username === "adminglo365") {
+  if (username === SUPER_ADMIN_USERNAME) {
     return error(
       "This username is reserved.",
       409
@@ -995,7 +997,7 @@ async function googleLogin(request, env) {
     return error("Invalid username.");
   }
 
-  if (username === "adminglo365") {
+  if (username === SUPER_ADMIN_USERNAME) {
     return error(
       "This username is reserved.",
       409
@@ -1030,6 +1032,7 @@ async function googleLogin(request, env) {
      * because the existing users table requires it.
      * This random password is never returned to the client.
      */
+
     const randomPassword =
       base64url(crypto.getRandomValues(
         new Uint8Array(32)
