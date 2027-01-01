@@ -9,18 +9,10 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-:root{
- --blue:#1687e8;
- --gold:#ffd34e;
- --white:#fff;
- --muted:#a9b9d0;
-}
+:root{--blue:#1687e8;--gold:#ffd34e;--white:#fff;--muted:#a9b9d0}
 
 body{
- font-family:Arial,sans-serif;
- color:#fff;
- min-height:100vh;
+ font-family:Arial,sans-serif;color:#fff;min-height:100vh;
  background:
  radial-gradient(ellipse at 50% 8%,#a72b16 0%,transparent 34%),
  radial-gradient(ellipse at 0% 25%,#0758bd 0%,transparent 43%),
@@ -31,470 +23,192 @@ body{
 }
 
 .app{
- width:100%;
- max-width:520px;
- min-height:100vh;
- margin:auto;
- padding-bottom:28px;
- overflow:hidden;
- background:
- radial-gradient(ellipse at 50% 0%,#ff8a0030,transparent 35%),
+ width:100%;max-width:520px;min-height:100vh;margin:auto;
+ padding-bottom:28px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 0%,#ff8a0030,transparent 35%),
  linear-gradient(180deg,#10142bde,#10152bf2);
  box-shadow:0 0 35px #0008;
 }
 
 .page-title{
- position:relative;
- overflow:hidden;
- text-align:center;
- padding:24px 12px;
- font-size:24px;
- font-weight:900;
- letter-spacing:.5px;
- color:#fff;
- background:
- radial-gradient(circle at 50% 0%,#fff5,transparent 55%),
+ position:relative;overflow:hidden;text-align:center;padding:24px 12px;
+ font-size:24px;font-weight:900;letter-spacing:.5px;color:#fff;
+ background:radial-gradient(circle at 50% 0%,#fff5,transparent 55%),
  linear-gradient(110deg,#075ac5,#a50058 52%,#5d16bb);
- border-bottom:2px solid #ffcf4c;
- text-shadow:0 2px 8px #0008;
+ border-bottom:2px solid #ffcf4c;text-shadow:0 2px 8px #0008;
  box-shadow:0 5px 22px #0005;
 }
-
 .page-title:after{
- content:"";
- position:absolute;
- left:0;right:0;bottom:0;
- height:3px;
+ content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
  background:linear-gradient(90deg,#00d9ff,#ffe15b,#ff3f8c,#a45cff);
 }
-
 .glo-coin{
- display:inline-flex;
- align-items:center;
- justify-content:center;
- width:30px;
- height:30px;
- flex:0 0 30px;
- border-radius:50%;
+ display:inline-flex;align-items:center;justify-content:center;
+ width:30px;height:30px;flex:0 0 30px;border-radius:50%;
  background:linear-gradient(145deg,#ffb12b,#ff8500);
- border:2px solid #777;
- color:#fff;
- font-size:10px;
- font-weight:900;
- letter-spacing:-.5px;
- text-shadow:0 1px 3px #8b4300;
+ border:2px solid #777;color:#fff;font-size:10px;font-weight:900;
+ letter-spacing:-.5px;text-shadow:0 1px 3px #8b4300;
  box-shadow:0 2px 7px #0005,inset 0 1px 3px #ffffff80;
  vertical-align:middle;
 }
-
 .rate-box{
- margin:12px 13px 8px;
- padding:11px 12px;
- text-align:center;
- border:1px solid #ffffff35;
- border-radius:13px;
+ margin:12px 13px 8px;padding:11px 12px;text-align:center;
+ border:1px solid #ffffff35;border-radius:13px;
  background:linear-gradient(135deg,#123b70e8,#35205de8);
- color:#d5e8ff;
- font-size:13px;
- line-height:1.5;
+ color:#d5e8ff;font-size:13px;line-height:1.5;
  box-shadow:0 8px 25px #0004,inset 0 1px #ffffff20;
 }
+.rate-line{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:5px}
+.rate-box strong{display:block;color:#ffdf65;font-size:23px;line-height:1.35;text-shadow:0 2px 12px #ffb70055}
+.play-caption{margin-top:5px;color:#fff;font-size:14px;font-weight:900;letter-spacing:.6px;text-shadow:0 2px 10px #ff9e0055}
 
-.rate-line{
- display:flex;
- align-items:center;
- justify-content:center;
- gap:9px;
- margin-top:5px;
-}
-
-.rate-box strong{
- display:block;
- color:#ffdf65;
- font-size:23px;
- line-height:1.35;
- text-shadow:0 2px 12px #ffb70055;
-}
-
-.play-caption{
- margin-top:5px;
- color:#fff;
- font-size:14px;
- font-weight:900;
- letter-spacing:.6px;
- text-shadow:0 2px 10px #ff9e0055;
-}
-
-/* DRAW SELECT - HIDDEN */
 .draw-box{
- display:none !important;
- margin:12px 13px;
- padding:12px;
- border:1px solid #ffffff35;
- border-radius:12px;
+ display:none!important;margin:12px 13px;padding:12px;
+ border:1px solid #ffffff35;border-radius:12px;
  background:linear-gradient(135deg,#172f59,#332052);
  box-shadow:0 5px 18px #0004;
 }
-
-.draw-label{
- display:block;
- margin-bottom:8px;
- color:#ffdf65;
- font-size:12px;
- font-weight:900;
- letter-spacing:.4px;
-}
-
+.draw-label{display:block;margin-bottom:8px;color:#ffdf65;font-size:12px;font-weight:900;letter-spacing:.4px}
 .draw-select{
- width:100%;
- height:45px;
- padding:0 12px;
- border:1px solid #b8d7f2;
- border-radius:9px;
- outline:none;
- background:linear-gradient(145deg,#fff,#eaf5ff);
- color:#163d60;
- font-size:13px;
- font-weight:bold;
+ width:100%;height:45px;padding:0 12px;border:1px solid #b8d7f2;
+ border-radius:9px;outline:none;background:linear-gradient(145deg,#fff,#eaf5ff);
+ color:#163d60;font-size:13px;font-weight:bold;
 }
-
-.draw-info{
- margin-top:9px;
- text-align:center;
- color:#c7dcf5;
- font-size:11px;
- line-height:1.6;
-}
-
-/* BETTING STATUS */
+.draw-info{margin-top:9px;text-align:center;color:#c7dcf5;font-size:11px;line-height:1.6}
 
 .lock-status{
- display:none;
- margin:9px 13px;
- padding:10px 11px;
- border:1px solid #ffffff35;
- border-radius:11px;
- background:#391b30e8;
- color:#ffd6d6;
- text-align:center;
- font-size:12px;
- font-weight:bold;
- line-height:1.55;
+ display:none;margin:9px 13px;padding:10px 11px;
+ border:1px solid #ffffff35;border-radius:11px;
+ background:#391b30e8;color:#ffd6d6;text-align:center;
+ font-size:12px;font-weight:bold;line-height:1.55;
  box-shadow:0 5px 18px #0003;
 }
-
 .lock-status.locked,.lock-status.open{display:block}
-
-.lock-status strong{
- display:block;
- font-size:14px;
- margin-bottom:3px;
-}
-
-.lock-status.open{
- border-color:#45d99a80;
- background:linear-gradient(135deg,#103f37ed,#124d3bed);
- color:#aaffd0;
-}
-
-/* BET AREA */
+.lock-status strong{display:block;font-size:14px;margin-bottom:3px}
+.lock-status.open{border-color:#45d99a80;background:linear-gradient(135deg,#103f37ed,#124d3bed);color:#aaffd0}
 
 .bet-area{padding:8px 10px 0}
-
 .column-heading,.bet-row{
- display:grid;
- grid-template-columns:22px minmax(0,1.15fr) minmax(0,.88fr) minmax(0,.92fr) 17px;
- gap:5px;
+ display:grid;grid-template-columns:22px minmax(0,1.15fr) minmax(0,.88fr) minmax(0,.92fr) 17px;gap:5px;
 }
-
-.column-heading{
- padding:9px 0;
- font-size:10px;
- font-weight:900;
- color:#c1d2e9;
- text-align:center;
- letter-spacing:.4px;
-}
-
-.bet-row{
- align-items:center;
- margin-bottom:7px;
-}
-
-.serial{
- text-align:center;
- font-size:13px;
- color:#e2eaff;
- font-weight:bold;
-}
-
+.column-heading{padding:9px 0;font-size:10px;font-weight:900;color:#c1d2e9;text-align:center;letter-spacing:.4px}
+.bet-row{align-items:center;margin-bottom:7px}
+.serial{text-align:center;font-size:13px;color:#e2eaff;font-weight:bold}
 .bet-row input{
- width:100%;
- min-width:0;
- height:43px;
- border:1px solid #b8d7f2;
- background:linear-gradient(145deg,#ffffff,#eaf5ff);
- border-radius:9px;
- text-align:center;
- font-size:13px;
- color:#163d60;
- outline:none;
- padding:4px;
+ width:100%;min-width:0;height:43px;border:1px solid #b8d7f2;
+ background:linear-gradient(145deg,#ffffff,#eaf5ff);border-radius:9px;
+ text-align:center;font-size:13px;color:#163d60;outline:none;padding:4px;
  box-shadow:0 3px 8px #0002;
 }
-
-.bet-row input:focus{
- border:2px solid #ffcf4c;
- background:#fff;
- box-shadow:0 0 0 3px #ffcf4c30;
-}
-
+.bet-row input:focus{border:2px solid #ffcf4c;background:#fff;box-shadow:0 0 0 3px #ffcf4c30}
 .bet-row input::placeholder{color:#8298ad}
-
-.bet-row input:disabled{
- background:#dce5ee;
- color:#8795a1;
- cursor:not-allowed;
- opacity:.7;
-}
-
+.bet-row input:disabled{background:#dce5ee;color:#8795a1;cursor:not-allowed;opacity:.7}
 .prize-output{
- width:100%;
- min-width:0;
- height:43px;
- border:1px solid #b8d7f2;
- background:linear-gradient(145deg,#eaf6ff,#cce8ff);
- border-radius:9px;
- display:grid;
- place-items:center;
- text-align:center;
- padding:3px;
- font-size:12px;
- font-weight:900;
- color:#0866b4;
- overflow:hidden;
- box-shadow:0 3px 8px #0002;
+ width:100%;min-width:0;height:43px;border:1px solid #b8d7f2;
+ background:linear-gradient(145deg,#eaf6ff,#cce8ff);border-radius:9px;
+ display:grid;place-items:center;text-align:center;padding:3px;
+ font-size:12px;font-weight:900;color:#0866b4;overflow:hidden;box-shadow:0 3px 8px #0002;
 }
-
-.remove-btn{
- border:0;
- background:transparent;
- color:#ff7895;
- font-size:20px;
- font-weight:bold;
- padding:3px 0;
- cursor:pointer;
-}
-
+.remove-btn{border:0;background:transparent;color:#ff7895;font-size:20px;font-weight:bold;padding:3px 0;cursor:pointer}
 .remove-btn:disabled{opacity:.3;cursor:not-allowed}
 
-/* ADD ROW */
-
-.add-area{
- display:flex;
- justify-content:flex-end;
- padding:5px 3px 15px;
-}
-
+.add-area{display:flex;justify-content:flex-end;padding:5px 3px 15px}
 .add-btn{
- width:38px;
- height:38px;
- border-radius:50%;
- background:linear-gradient(145deg,#1687e8,#0755a8);
- color:#fff;
- border:1px solid #ffffff70;
- font-size:26px;
- font-weight:bold;
- display:grid;
- place-items:center;
- cursor:pointer;
- box-shadow:0 4px 12px #0004;
+ width:38px;height:38px;border-radius:50%;
+ background:linear-gradient(145deg,#1687e8,#0755a8);color:#fff;
+ border:1px solid #ffffff70;font-size:26px;font-weight:bold;
+ display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #0004;
 }
-
 .add-btn:disabled{opacity:.4;cursor:not-allowed}
 
-/* SUMMARY */
-
 .summary{padding:5px 13px}
-
 .summary-box{
  background:linear-gradient(135deg,#152f54,#202b53);
- border:1px solid #ffffff30;
- border-radius:11px;
- padding:13px 7px;
- text-align:center;
- font-size:13px;
- margin-bottom:9px;
- color:#d6e7ff;
- box-shadow:0 4px 12px #0003;
+ border:1px solid #ffffff30;border-radius:11px;padding:13px 7px;
+ text-align:center;font-size:13px;margin-bottom:9px;color:#d6e7ff;box-shadow:0 4px 12px #0003;
 }
-
-.summary-box strong{
- font-weight:900;
- color:#ffdc65;
-}
-
-.summary-box.prize-summary{
- background:linear-gradient(110deg,#173c75,#4a1c69);
- border-color:#ffda6555;
- color:#fff;
-}
-
-.summary-box.prize-summary strong{
- font-size:18px;
- color:#ffdf65;
-}
-
-/* SUBMIT BUTTON */
+.summary-box strong{font-weight:900;color:#ffdc65}
+.summary-box.prize-summary{background:linear-gradient(110deg,#173c75,#4a1c69);border-color:#ffda6555;color:#fff}
+.summary-box.prize-summary strong{font-size:18px;color:#ffdf65}
 
 .place-btn{
- width:calc(100% - 26px);
- margin:15px 13px 0;
- padding:15px 8px;
+ width:calc(100% - 26px);margin:15px 13px 0;padding:15px 8px;
  background:linear-gradient(100deg,#0876d5,#a00072,#6b2acb);
- border:1px solid #ffffff55;
- border-radius:11px;
- color:#fff;
- font-size:16px;
- font-weight:900;
- box-shadow:0 5px 18px #0005,0 0 15px #a0007240;
- cursor:pointer;
+ border:1px solid #ffffff55;border-radius:11px;color:#fff;font-size:16px;
+ font-weight:900;box-shadow:0 5px 18px #0005,0 0 15px #a0007240;cursor:pointer;
 }
-
 .place-btn:active{transform:scale(.98)}
 .place-btn:disabled{opacity:.6;cursor:not-allowed}
-
-.back-btn{
- display:block;
- margin:10px auto;
- border:0;
- background:transparent;
- color:#c8e5ff;
- padding:10px;
- font-size:13px;
- cursor:pointer;
-}
-
-/* NOTICE */
-
-.notice{
- margin:10px 13px;
- padding:12px;
- background:#142b4ce8;
- border:1px solid #ffffff30;
- border-radius:9px;
- text-align:center;
- color:#c6d8ee;
- font-size:11px;
- line-height:1.7;
-}
-
+.back-btn{display:block;margin:10px auto;border:0;background:transparent;color:#c8e5ff;padding:10px;font-size:13px;cursor:pointer}
+.notice{margin:10px 13px;padding:12px;background:#142b4ce8;border:1px solid #ffffff30;border-radius:9px;text-align:center;color:#c6d8ee;font-size:11px;line-height:1.7}
 .notice strong{color:#ffdc65}
 
 /* SUCCESS MODAL */
-
 .success-overlay{
- position:fixed;
- inset:0;
- background:rgba(5,10,28,.78);
- backdrop-filter:blur(6px);
- -webkit-backdrop-filter:blur(6px);
- display:flex;
- align-items:center;
- justify-content:center;
- padding:18px;
- z-index:1000;
- opacity:0;
- visibility:hidden;
- transition:.25s;
+ position:fixed;inset:0;background:rgba(5,10,28,.82);
+ backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ display:flex;align-items:center;justify-content:center;
+ padding:12px;z-index:1000;opacity:0;visibility:hidden;
+ transition:.25s;overflow-y:auto;
 }
-
 .success-overlay.show{opacity:1;visibility:visible}
-
 .success-modal{
- width:100%;
- max-width:390px;
- background:#fff;
- border-radius:22px;
- overflow:hidden;
- box-shadow:0 22px 70px #0008;
- transform:translateY(18px) scale(.96);
- transition:.25s;
+ width:100%;max-width:410px;max-height:94vh;overflow-y:auto;
+ background:#fff;border-radius:22px;box-shadow:0 22px 70px #0008;
+ transform:translateY(18px) scale(.96);transition:.25s;
 }
-
-.success-overlay.show .success-modal{
- transform:translateY(0) scale(1)
-}
-
+.success-overlay.show .success-modal{transform:translateY(0) scale(1)}
 .success-head{
- padding:25px 20px 20px;
- text-align:center;
+ padding:22px 20px 17px;text-align:center;
  background:linear-gradient(140deg,#eaf8ff,#f5fbff);
  border-bottom:1px solid #e0edf6;
 }
-
 .success-check{
- width:66px;
- height:66px;
- margin:0 auto 12px;
- border-radius:50%;
- display:grid;
- place-items:center;
- background:linear-gradient(145deg,#24b978,#11965e);
- color:#fff;
- font-size:34px;
- font-weight:bold;
- box-shadow:0 7px 18px #17a66b35;
+ width:60px;height:60px;margin:0 auto 10px;border-radius:50%;
+ display:grid;place-items:center;background:linear-gradient(145deg,#24b978,#11965e);
+ color:#fff;font-size:32px;font-weight:bold;box-shadow:0 7px 18px #17a66b35;
 }
-
-.success-head h2{
- font-size:21px;
- color:#173c58;
- margin-bottom:6px
-}
-
-.success-head p{
- font-size:12px;
- color:#71869a;
- line-height:1.5
-}
-
-.success-body{padding:18px 20px 20px}
-
-.success-row{
- display:flex;
- justify-content:space-between;
- gap:12px;
- padding:11px 0;
- border-bottom:1px solid #edf2f6;
- font-size:13px;
-}
-
+.success-head h2{font-size:21px;color:#173c58;margin-bottom:6px}
+.success-head p{font-size:12px;color:#71869a;line-height:1.5}
+.success-body{padding:15px 16px 18px}
+.success-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf2f6;font-size:13px}
 .success-row:last-of-type{border-bottom:0}
 .success-row span{color:#71869a}
-.success-row strong{
- color:#23445d;
- text-align:right;
- overflow-wrap:anywhere
-}
+.success-row strong{color:#23445d;text-align:right;overflow-wrap:anywhere}
+.success-row.highlight strong{color:#087acb;font-size:16px}
 
-.success-row.highlight strong{
- color:#087acb;
- font-size:16px
+/* INDIVIDUAL BET TABLE */
+.success-table-title{
+ margin-top:15px;padding:10px 11px;
+ background:#eaf5ff;border:1px solid #d4e8f8;
+ border-radius:10px 10px 0 0;color:#145c91;
+ font-size:12px;font-weight:900;
 }
+.success-table-wrap{
+ width:100%;overflow-x:auto;border:1px solid #dce8f1;
+ border-top:0;border-radius:0 0 10px 10px;
+}
+.success-table{width:100%;border-collapse:collapse;min-width:280px;font-size:12px}
+.success-table th{background:#176bb0;color:#fff;padding:11px 6px;text-align:center;white-space:nowrap}
+.success-table td{padding:10px 6px;text-align:center;border-bottom:1px solid #edf2f6;color:#294b64;font-weight:bold}
+.success-table tr:nth-child(even){background:#f3f8fc}
+.success-table tr:last-child td{border-bottom:0}
+.success-table td:first-child{color:#7b8fa2}
+.success-table td:nth-child(2){color:#087acb;font-size:14px}
+.success-table td:last-child{color:#147e58}
+.success-table tfoot td{background:#eaf5ff;color:#145c91;font-weight:900;border-top:1px solid #cfe3f3}
 
+.success-total-box{
+ margin-top:13px;padding:11px 13px;
+ border:1px solid #e0eaf2;border-radius:11px;background:#f7fbff;
+}
+.success-total-box .success-row{padding:8px 0}
+.success-total-box .highlight strong{color:#087acb;font-size:17px}
+.success-total-box .prize-line strong{color:#b07800;font-size:17px}
 .success-done{
- width:100%;
- margin-top:16px;
- border:0;
- border-radius:12px;
- padding:14px;
- background:linear-gradient(110deg,#1687d5,#2196e8);
- color:#fff;
- font-size:14px;
- font-weight:900;
- cursor:pointer;
- box-shadow:0 4px 12px #1687d530;
+ width:100%;margin-top:15px;border:0;border-radius:12px;padding:14px;
+ background:linear-gradient(110deg,#1687d5,#2196e8);color:#fff;
+ font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px #1687d530;
 }
 
 @media(max-width:380px){
@@ -507,6 +221,7 @@ body{
  .bet-row{gap:3px}
  .serial{font-size:12px}
  .summary-box{font-size:12px}
+ .success-body{padding:13px 12px 16px}
 }
 </style>
 </head>
@@ -525,15 +240,12 @@ body{
  <div class="play-caption">PLAY MILLIONAIRE 3 DIGITS</div>
 </div>
 
-<!-- DRAW SELECT IS HIDDEN; AUTO SELECT IS STILL ACTIVE -->
 <section class="draw-box">
  <label class="draw-label" for="drawSelect">SELECT DAILY MILLIONAIRE DRAW</label>
  <select id="drawSelect" class="draw-select" disabled>
   <option value="">Loading draws...</option>
  </select>
- <div class="draw-info" id="drawInfo">
-  Loading draw information...
- </div>
+ <div class="draw-info" id="drawInfo">Loading draw information...</div>
 </section>
 
 <div id="lockStatus" class="lock-status locked">
@@ -543,28 +255,17 @@ body{
 
 <section class="bet-area">
  <div class="column-heading">
-  <span>#</span>
-  <span>NUMBER</span>
-  <span>AMOUNT</span>
-  <span>PRIZE</span>
-  <span></span>
+  <span>#</span><span>NUMBER</span><span>AMOUNT</span><span>PRIZE</span><span></span>
  </div>
-
  <div id="betRows"></div>
-
  <div class="add-area">
   <button class="add-btn" id="addRow" type="button" title="Add more rows">+</button>
  </div>
 </section>
 
 <section class="summary">
- <div class="summary-box">
-  Total Amount = <strong id="totalAmount">0.00</strong> GLO
- </div>
-
- <div class="summary-box prize-summary">
-  Estimated Prize = <strong id="totalPrize">0.00</strong> GLO
- </div>
+ <div class="summary-box">Total Amount = <strong id="totalAmount">0.00</strong> GLO</div>
+ <div class="summary-box prize-summary">Estimated Prize = <strong id="totalPrize">0.00</strong> GLO</div>
 </section>
 
 <div class="notice">
@@ -573,25 +274,18 @@ body{
  Actual results and any prize calculation are controlled by the server.
 </div>
 
-<button class="place-btn" id="placeBet" type="button" disabled>
- LOADING...
-</button>
-
-<button class="back-btn" id="backHome" type="button">
- ← Back to Home
-</button>
-
+<button class="place-btn" id="placeBet" type="button" disabled>LOADING...</button>
+<button class="back-btn" id="backHome" type="button">← Back to Home</button>
 </div>
 
-<div class="success-overlay" id="successOverlay"
- role="dialog" aria-modal="true" aria-labelledby="successTitle">
-
+<!-- SUCCESS MODAL -->
+<div class="success-overlay" id="successOverlay" role="dialog" aria-modal="true" aria-labelledby="successTitle">
  <div class="success-modal">
 
   <div class="success-head">
    <div class="success-check">✓</div>
    <h2 id="successTitle">Entry Submitted!</h2>
-   <p>Your Daily Millionaire entry has been saved successfully.</p>
+   <p>Your Daily Millionaire entries have been saved successfully.</p>
   </div>
 
   <div class="success-body">
@@ -607,24 +301,51 @@ body{
    </div>
 
    <div class="success-row">
-    <span>Bet Amount</span>
-    <strong id="successAmount">0.00 GLO</strong>
+    <span>Accepted Entries</span>
+    <strong id="successCount">0</strong>
    </div>
 
-   <div class="success-row highlight">
-    <span>Estimated Prize</span>
-    <strong id="successPrize">0.00 GLO</strong>
+   <div class="success-table-title">YOUR BET DETAILS</div>
+
+   <div class="success-table-wrap">
+    <table class="success-table">
+     <thead>
+      <tr>
+       <th>#</th>
+       <th>NUMBER</th>
+       <th>BET AMOUNT</th>
+       <th>EST. PRIZE</th>
+      </tr>
+     </thead>
+     <tbody id="successBetRows"></tbody>
+     <tfoot>
+      <tr>
+       <td colspan="2">TOTAL</td>
+       <td id="successTableTotal">0.00</td>
+       <td id="successTablePrize">0.00</td>
+      </tr>
+     </tfoot>
+    </table>
    </div>
 
-   <div class="success-row">
-    <span>Remaining GLO</span>
-    <strong id="successBalance">0.00 GLO</strong>
+   <div class="success-total-box">
+    <div class="success-row">
+     <span>Total Bet Amount</span>
+     <strong id="successAmount">0.00 GLO</strong>
+    </div>
+
+    <div class="success-row prize-line">
+     <span>Total Estimated Prize</span>
+     <strong id="successPrize">0.00 GLO</strong>
+    </div>
+
+    <div class="success-row highlight">
+     <span>Remaining GLO</span>
+     <strong id="successBalance">0.00 GLO</strong>
+    </div>
    </div>
 
-   <button class="success-done" id="successDone" type="button">
-    DONE
-   </button>
-
+   <button class="success-done" id="successDone" type="button">DONE</button>
   </div>
  </div>
 </div>
@@ -632,10 +353,7 @@ body{
 <script>
 "use strict";
 
-/* =========================================
-   GLO 365 WORKER API
-========================================= */
-
+/* CONFIGURATION */
 const API_BASE_URL =
  "https://glo365-api.glo365thailand.workers.dev/api";
 
@@ -643,266 +361,162 @@ const MIN_ROWS = 10;
 const MAX_ROWS = 50;
 const PRIZE_RATE = 900;
 
+/* STATE */
 let currentUser = null;
 let wallet = 0;
-
 let draws = [];
 let selectedDraw = null;
-
 let bettingLocked = true;
 let settingsLoaded = false;
 let submitting = false;
-
 let refreshing = false;
 
 const rowsContainer = document.getElementById("betRows");
 const addButton = document.getElementById("addRow");
-
 const totalElement = document.getElementById("totalAmount");
 const totalPrizeElement = document.getElementById("totalPrize");
-
 const placeButton = document.getElementById("placeBet");
-
 const drawSelect = document.getElementById("drawSelect");
 const drawInfo = document.getElementById("drawInfo");
-
 const lockStatus = document.getElementById("lockStatus");
 const lockTitle = document.getElementById("lockTitle");
 const lockMessage = document.getElementById("lockMessage");
-
 const successOverlay = document.getElementById("successOverlay");
 
-/* =========================================
-   AUTHENTICATION
-========================================= */
-
+/* AUTHENTICATION */
 function getToken(){
- try{
-  return sessionStorage.getItem("glo365_token");
- }catch(error){
-  return null;
- }
+ try{return sessionStorage.getItem("glo365_token");}
+ catch(error){return null;}
 }
 
 function authHeaders(extra = {}){
  const headers = {...extra};
  const token = getToken();
-
- if(token){
-  headers.Authorization = "Bearer " + token;
- }
-
+ if(token) headers.Authorization = "Bearer " + token;
  return headers;
 }
 
-async function apiRequest(path, options = {}){
+async function apiRequest(path,options = {}){
  const response = await fetch(API_BASE_URL + path,{
   ...options,
   cache:"no-store",
   headers:authHeaders({
-   ...(options.body ? {
-    "Content-Type":"application/json"
-   } : {}),
+   ...(options.body ? {"Content-Type":"application/json"} : {}),
    ...(options.headers || {})
   })
  });
 
  let data = {};
-
- try{
-  data = await response.json();
- }catch(error){
-  throw new Error("Server returned an invalid response.");
- }
+ try{data = await response.json();}
+ catch(error){throw new Error("Server returned an invalid response.");}
 
  if(!response.ok || data.success === false){
-
   if(response.status === 401){
-   throw new Error(
-    "Your login session has expired. Please login again."
-   );
+   throw new Error("Your login session has expired. Please login again.");
   }
-
-  throw new Error(
-   data.message ||
-   data.error ||
-   "Request failed (" + response.status + ")."
-  );
+  throw new Error(data.message || data.error || "Request failed (" + response.status + ").");
  }
-
  return data;
 }
 
 function redirectToLogin(){
- try{
-  sessionStorage.removeItem("glo365_token");
- }catch(error){}
-
+ try{sessionStorage.removeItem("glo365_token");}catch(error){}
  location.replace("login.html");
 }
 
-/* =========================================
-   ACCOUNT
-========================================= */
-
+/* ACCOUNT */
 function updateWallet(value){
  const amount = Number(value);
-
- wallet =
-  Number.isFinite(amount) && amount >= 0
-   ? amount
-   : 0;
+ wallet = Number.isFinite(amount) && amount >= 0 ? amount : 0;
 }
 
 async function loadCurrentUser(){
  const data = await apiRequest("/auth/me");
-
  currentUser = data.user || null;
-
- if(!currentUser){
-  throw new Error("Could not load your account.");
- }
-
+ if(!currentUser) throw new Error("Could not load your account.");
  updateWallet(currentUser.balance);
-
  return currentUser;
 }
 
-/* =========================================
-   DATE AND TIME
-   Thailand timezone
-========================================= */
-
+/* DATE AND TIME */
 function parseServerDate(value){
  if(!value)return null;
-
  const date = new Date(value);
-
- return Number.isNaN(date.getTime())
-  ? null
-  : date;
+ return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function formatThailandDate(value){
  const date = parseServerDate(value);
-
  if(!date)return "Unknown date";
-
  return new Intl.DateTimeFormat("en-GB",{
-  timeZone:"Asia/Bangkok",
-  day:"2-digit",
-  month:"short",
-  year:"numeric"
+  timeZone:"Asia/Bangkok",day:"2-digit",month:"short",year:"numeric"
  }).format(date);
 }
 
 function formatThailandTime(value){
  const date = parseServerDate(value);
-
  if(!date)return "Unknown time";
-
  return new Intl.DateTimeFormat("en-US",{
-  timeZone:"Asia/Bangkok",
-  hour:"2-digit",
-  minute:"2-digit",
-  hour12:true
+  timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hour12:true
  }).format(date);
 }
 
 function formatMoney(value){
  const amount = Number(value);
-
- return (Number.isFinite(amount) ? amount : 0)
-  .toLocaleString("en-US",{
-   minimumFractionDigits:2,
-   maximumFractionDigits:2
-  });
+ return (Number.isFinite(amount) ? amount : 0).toLocaleString("en-US",{
+  minimumFractionDigits:2,maximumFractionDigits:2
+ });
 }
 
-/* =========================================
-   DRAW API
-========================================= */
-
+/* DRAW API */
 async function loadDraws(){
  const data = await apiRequest("/millionaire/draws");
-
- if(!Array.isArray(data.draws)){
-  throw new Error("Invalid draw information received.");
- }
-
+ if(!Array.isArray(data.draws)) throw new Error("Invalid draw information received.");
  draws = data.draws;
-
  renderDrawOptions();
-
  return draws;
 }
 
 function isDrawLocked(draw){
  if(!draw)return true;
-
- if(typeof draw.betting_locked !== "boolean"){
-  return true;
- }
-
+ if(typeof draw.betting_locked !== "boolean")return true;
  return draw.betting_locked;
 }
 
 function renderDrawOptions(){
  const previousValue = drawSelect.value;
-
  drawSelect.replaceChildren();
 
  const placeholder = document.createElement("option");
  placeholder.value = "";
  placeholder.textContent = "Select a draw";
-
  drawSelect.appendChild(placeholder);
 
  if(!draws.length){
   placeholder.textContent = "No draw available";
   drawSelect.disabled = true;
-
   selectedDraw = null;
-
-  drawInfo.textContent =
-   "No Daily Millionaire draw has been created yet.";
-
-  showLock(
-   "NO DRAW AVAILABLE",
-   "Please wait for the next draw to be created."
-  );
-
+  drawInfo.textContent = "No Daily Millionaire draw has been created yet.";
+  showLock("NO DRAW AVAILABLE","Please wait for the next draw to be created.");
   return;
  }
 
  draws.forEach(draw=>{
   const option = document.createElement("option");
-
   option.value = String(draw.id);
-
-  const dateText = formatThailandDate(draw.draw_at);
-  const timeText = formatThailandTime(draw.draw_at);
-
   option.textContent =
-   "Draw " + draw.draw_number +
-   " | " + dateText +
-   " | " + timeText;
+   "Draw " + draw.draw_number + " | " +
+   formatThailandDate(draw.draw_at) + " | " +
+   formatThailandTime(draw.draw_at);
 
-  if(isDrawLocked(draw)){
-   option.textContent += " (CLOSED)";
-  }
-
+  if(isDrawLocked(draw)) option.textContent += " (CLOSED)";
   drawSelect.appendChild(option);
  });
 
- const preferred =
-  draws.find(draw =>
-   String(draw.id) === previousValue &&
-   !isDrawLocked(draw)
-  );
-
+ const preferred = draws.find(draw =>
+  String(draw.id) === previousValue && !isDrawLocked(draw)
+ );
  const firstOpen = draws.find(draw => !isDrawLocked(draw));
-
  const chosen = preferred || firstOpen;
 
  if(chosen){
@@ -914,71 +528,42 @@ function renderDrawOptions(){
  }
 
  drawSelect.disabled = !firstOpen && !preferred;
-
  updateSelectedDraw();
 }
 
 function updateSelectedDraw(){
  const id = Number(drawSelect.value);
-
- selectedDraw =
-  draws.find(draw => Number(draw.id) === id) || null;
+ selectedDraw = draws.find(draw => Number(draw.id) === id) || null;
 
  if(!selectedDraw){
   drawInfo.textContent = "Please select an available draw.";
-
-  showLock(
-   "BETTING LOCKED",
-   "No available draw has been selected."
-  );
-
+  showLock("BETTING LOCKED","No available draw has been selected.");
   return;
  }
 
  const dateText = formatThailandDate(selectedDraw.draw_at);
  const timeText = formatThailandTime(selectedDraw.draw_at);
 
- if(isDrawLocked(selectedDraw)){
-  drawInfo.textContent =
-   "Draw date: " + dateText +
-   " | Draw time: " + timeText +
-   " Thailand Time";
-
-  showLock(
-   "BETTING CLOSED",
-   "Betting is closed for this draw."
-  );
-
-  return;
- }
-
  drawInfo.textContent =
-  "Draw date: " + dateText +
-  " | Draw time: " + timeText +
-  " Thailand Time";
+  "Draw date: " + dateText + " | Draw time: " + timeText + " Thailand Time";
 
- showLock(
-  "BETTING IS OPEN",
-  "Entries are open for the selected draw. Betting closes one hour before draw time.",
-  true
- );
+ if(isDrawLocked(selectedDraw)){
+  showLock("BETTING CLOSED","Betting is closed for this draw.");
+ }else{
+  showLock(
+   "BETTING IS OPEN",
+   "Entries are open for the selected draw. Betting closes one hour before draw time.",
+   true
+  );
+ }
 }
 
-/* =========================================
-   LOCK CONTROL
-========================================= */
-
+/* LOCK CONTROL */
 function showLock(title,message,isOpen = false){
  bettingLocked = !isOpen;
-
- lockStatus.className =
-  isOpen
-   ? "lock-status open"
-   : "lock-status locked";
-
+ lockStatus.className = isOpen ? "lock-status open" : "lock-status locked";
  lockTitle.textContent = title;
  lockMessage.textContent = message;
-
  applyBettingLock();
 }
 
@@ -986,69 +571,36 @@ function applyBettingLock(){
  const inputsDisabled = bettingLocked || submitting;
 
  rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
-  row.querySelectorAll("input").forEach(input=>{
-   input.disabled = inputsDisabled;
-  });
-
+  row.querySelectorAll("input").forEach(input=>input.disabled = inputsDisabled);
   const remove = row.querySelector(".remove-btn");
-
-  if(remove){
-   remove.disabled = inputsDisabled;
-  }
+  if(remove) remove.disabled = inputsDisabled;
  });
 
- const count =
-  rowsContainer.querySelectorAll(".bet-row").length;
-
- addButton.disabled =
-  inputsDisabled || count >= MAX_ROWS;
-
- drawSelect.disabled =
-  submitting || draws.length === 0;
+ const count = rowsContainer.querySelectorAll(".bet-row").length;
+ addButton.disabled = inputsDisabled || count >= MAX_ROWS;
+ drawSelect.disabled = submitting || draws.length === 0;
 
  placeButton.disabled =
-  inputsDisabled ||
-  !settingsLoaded ||
-  !selectedDraw;
+  inputsDisabled || !settingsLoaded || !selectedDraw;
 
  placeButton.textContent =
-  submitting
-   ? "SUBMITTING..."
-   : !settingsLoaded
-    ? "LOADING..."
-    : bettingLocked
-     ? "BETTING CLOSED"
-     : "PLACE BET";
+  submitting ? "SUBMITTING..." :
+  !settingsLoaded ? "LOADING..." :
+  bettingLocked ? "BETTING CLOSED" : "PLACE BET";
 }
 
-/* =========================================
-   BET ROWS
-========================================= */
-
+/* BET ROWS */
 function updateSerials(){
- rowsContainer.querySelectorAll(".bet-row").forEach(
-  (row,index)=>{
-   row.querySelector(".serial").textContent =
-    (index + 1) + ".";
-  }
- );
-
+ rowsContainer.querySelectorAll(".bet-row").forEach((row,index)=>{
+  row.querySelector(".serial").textContent = (index + 1) + ".";
+ });
  updateAddButton();
 }
 
 function updateAddButton(){
- const count =
-  rowsContainer.querySelectorAll(".bet-row").length;
-
- addButton.disabled =
-  bettingLocked ||
-  submitting ||
-  count >= MAX_ROWS;
-
- addButton.title =
-  count >= MAX_ROWS
-   ? "Maximum 50 rows reached"
-   : "Add row (" + count + "/50)";
+ const count = rowsContainer.querySelectorAll(".bet-row").length;
+ addButton.disabled = bettingLocked || submitting || count >= MAX_ROWS;
+ addButton.title = count >= MAX_ROWS ? "Maximum 50 rows reached" : "Add row (" + count + "/50)";
 }
 
 function addRow(force = false){
@@ -1057,9 +609,7 @@ function addRow(force = false){
   return;
  }
 
- if(
-  rowsContainer.querySelectorAll(".bet-row").length >= MAX_ROWS
- ){
+ if(rowsContainer.querySelectorAll(".bet-row").length >= MAX_ROWS){
   alert("Maximum 50 rows allowed.");
   return;
  }
@@ -1071,7 +621,6 @@ function addRow(force = false){
  serial.className = "serial";
 
  const number = document.createElement("input");
-
  number.type = "text";
  number.inputMode = "numeric";
  number.maxLength = 3;
@@ -1080,7 +629,6 @@ function addRow(force = false){
  number.autocomplete = "off";
 
  const amount = document.createElement("input");
-
  amount.type = "number";
  amount.inputMode = "decimal";
  amount.min = "0.01";
@@ -1090,56 +638,38 @@ function addRow(force = false){
  amount.dataset.field = "amount";
 
  const prize = document.createElement("div");
-
  prize.className = "prize-output";
  prize.dataset.field = "prize";
  prize.textContent = "0.00";
 
  const remove = document.createElement("button");
-
  remove.type = "button";
  remove.className = "remove-btn";
  remove.textContent = "×";
  remove.title = "Clear or remove row";
 
- row.append(
-  serial,
-  number,
-  amount,
-  prize,
-  remove
- );
-
+ row.append(serial,number,amount,prize,remove);
  rowsContainer.appendChild(row);
 
  number.addEventListener("input",()=>{
   if(bettingLocked || submitting)return;
-
-  number.value =
-   number.value.replace(/\D/g,"").slice(0,3);
-
+  number.value = number.value.replace(/\D/g,"").slice(0,3);
   calculate();
  });
 
  amount.addEventListener("input",()=>{
   if(bettingLocked || submitting)return;
-
   calculate();
  });
 
  remove.addEventListener("click",()=>{
   if(bettingLocked || submitting)return;
-
-  const count =
-   rowsContainer.querySelectorAll(".bet-row").length;
-
-  if(count > MIN_ROWS){
-   row.remove();
-  }else{
+  const count = rowsContainer.querySelectorAll(".bet-row").length;
+  if(count > MIN_ROWS) row.remove();
+  else{
    number.value = "";
    amount.value = "";
   }
-
   updateSerials();
   calculate();
  });
@@ -1151,53 +681,33 @@ function addRow(force = false){
 
 function getRows(){
  const rows = [];
-
  rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
-  const number =
-   row.querySelector('[data-field="number"]').value.trim();
-
-  const amountValue =
-   row.querySelector('[data-field="amount"]').value;
-
-  if(number === "" && amountValue === ""){
-   return;
-  }
-
+  const number = row.querySelector('[data-field="number"]').value.trim();
+  const amountValue = row.querySelector('[data-field="amount"]').value;
+  if(number === "" && amountValue === "")return;
   rows.push({
    number,
    amount:amountValue === "" ? 0 : Number(amountValue)
   });
  });
-
  return rows;
 }
 
-/* =========================================
-   CALCULATIONS
-========================================= */
-
+/* CALCULATIONS */
 function calculate(){
  let totalAmount = 0;
  let totalPrize = 0;
 
  rowsContainer.querySelectorAll(".bet-row").forEach(row=>{
-  const value =
-   row.querySelector('[data-field="amount"]').value;
-
-  const amount =
-   value === "" ? 0 : Number(value);
-
-  const output =
-   row.querySelector('[data-field="prize"]');
+  const value = row.querySelector('[data-field="amount"]').value;
+  const amount = value === "" ? 0 : Number(value);
+  const output = row.querySelector('[data-field="prize"]');
 
   if(Number.isFinite(amount) && amount > 0){
    const prize = amount * PRIZE_RATE;
-
    totalAmount += amount;
    totalPrize += prize;
-
    output.textContent = formatMoney(prize);
-
   }else{
    output.textContent = "0.00";
   }
@@ -1205,11 +715,7 @@ function calculate(){
 
  totalElement.textContent = formatMoney(totalAmount);
  totalPrizeElement.textContent = formatMoney(totalPrize);
-
- return {
-  totalAmount,
-  totalPrize
- };
+ return {totalAmount,totalPrize};
 }
 
 function validateRows(rows){
@@ -1217,51 +723,36 @@ function validateRows(rows){
   alert("Please enter at least one Number and Amount.");
   return false;
  }
-
  if(rows.length > MAX_ROWS){
   alert("Maximum 50 rows allowed.");
   return false;
  }
 
- for(let i = 0; i < rows.length; i++){
+ for(let i=0;i<rows.length;i++){
   const row = rows[i];
 
   if(!/^\d{3}$/.test(row.number)){
-   alert(
-    "Row " + (i + 1) +
-    ": Number must contain exactly three digits (000-999)."
-   );
-
+   alert("Row " + (i+1) + ": Number must contain exactly three digits (000-999).");
    return false;
   }
 
   const amount = Number(row.amount);
-
   if(
    !Number.isFinite(amount) ||
    amount <= 0 ||
    amount > 1000000 ||
    Math.abs(amount * 100 - Math.round(amount * 100)) >= 1e-8
   ){
-   alert(
-    "Row " + (i + 1) +
-    ": Enter a valid amount with maximum 2 decimal places."
-   );
-
+   alert("Row " + (i+1) + ": Enter a valid amount with maximum 2 decimal places.");
    return false;
   }
  }
-
  return true;
 }
 
-/* =========================================
-   REFRESH DATA
-========================================= */
-
+/* REFRESH DATA */
 async function refreshData(){
  if(refreshing || submitting)return;
-
  refreshing = true;
 
  try{
@@ -1274,60 +765,84 @@ async function refreshData(){
   settingsLoaded = true;
 
   if(selectedDraw && !isDrawLocked(selectedDraw)){
-   showLock(
-    "BETTING IS OPEN",
-    "Betting is open for the selected draw. It closes one hour before draw time.",
-    true
-   );
-  }else{
-   if(selectedDraw){
-    showLock(
-     "BETTING CLOSED",
-     "Betting is closed for the selected draw."
-    );
-   }
+   showLock("BETTING IS OPEN","Betting is open for the selected draw. It closes one hour before draw time.",true);
+  }else if(selectedDraw){
+   showLock("BETTING CLOSED","Betting is closed for the selected draw.");
   }
 
  }catch(error){
   settingsLoaded = false;
+  showLock("CONNECTION ISSUE",error.message || "Could not connect to the server.");
 
-  showLock(
-   "CONNECTION ISSUE",
-   error.message || "Could not connect to the server."
-  );
-
-  if(
-   /login session|authentication|required|unauthorized/i.test(
-    error.message || ""
-   )
-  ){
+  if(/login session|authentication|required|unauthorized/i.test(error.message || "")){
    setTimeout(redirectToLogin,900);
   }
-
  }finally{
   refreshing = false;
   applyBettingLock();
  }
 }
 
-/* =========================================
-   SUCCESS POPUP
-========================================= */
-
+/* SUCCESS POPUP WITH EACH NUMBER */
 function showSuccessPopup(result){
+ const acceptedRows = result.rows || [];
+
  document.getElementById("successUsername").textContent =
   currentUser?.username || "—";
 
  document.getElementById("successDraw").textContent =
-  selectedDraw
-   ? selectedDraw.draw_number
-   : "—";
+  selectedDraw ? selectedDraw.draw_number : "—";
+
+ document.getElementById("successCount").textContent =
+  acceptedRows.length;
+
+ const tbody = document.getElementById("successBetRows");
+ tbody.replaceChildren();
+
+ let calculatedTotal = 0;
+ let calculatedPrize = 0;
+
+ acceptedRows.forEach((row,index)=>{
+  const amount = Number(row.amount) || 0;
+  const prize = amount * PRIZE_RATE;
+
+  calculatedTotal += amount;
+  calculatedPrize += prize;
+
+  const tr = document.createElement("tr");
+
+  const serialCell = document.createElement("td");
+  serialCell.textContent = String(index + 1);
+
+  const numberCell = document.createElement("td");
+  numberCell.textContent = row.number;
+
+  const amountCell = document.createElement("td");
+  amountCell.textContent = formatMoney(amount);
+
+  const prizeCell = document.createElement("td");
+  prizeCell.textContent = formatMoney(prize);
+
+  tr.append(serialCell,numberCell,amountCell,prizeCell);
+  tbody.appendChild(tr);
+ });
+
+ const total = Number.isFinite(Number(result.totalAmount))
+  ? Number(result.totalAmount)
+  : calculatedTotal;
+
+ const prizeTotal = Number.isFinite(Number(result.totalPrize))
+  ? Number(result.totalPrize)
+  : calculatedPrize;
+
+ document.getElementById("successTableTotal").textContent = formatMoney(calculatedTotal);
+ document.getElementById("successTablePrize").textContent = formatMoney(calculatedPrize);
 
  document.getElementById("successAmount").textContent =
-  formatMoney(result.totalAmount) + " GLO";
+  formatMoney(total) + " GLO";
 
  document.getElementById("successPrize").textContent =
-  formatMoney(result.totalPrize) + " GLO";
+  formatMoney(prizeTotal) + " GLO";
 
  document.getElementById("successBalance").textContent =
   formatMoney(wallet) + " GLO";
@@ -1339,10 +854,7 @@ function closeSuccessPopup(){
  successOverlay.classList.remove("show");
 }
 
-/* =========================================
-   SUBMIT BET
-========================================= */
-
+/* SUBMIT BET */
 async function submitBet(){
  if(submitting)return;
 
@@ -1355,28 +867,16 @@ async function submitBet(){
  try{
   settingsLoaded = false;
   applyBettingLock();
-
   await loadCurrentUser();
   await loadDraws();
-
  }catch(error){
   settingsLoaded = false;
-
-  showLock(
-   "VERIFICATION FAILED",
-   error.message || "Could not verify your account."
-  );
-
+  showLock("VERIFICATION FAILED",error.message || "Could not verify your account.");
   alert(error.message || "Could not verify your account.");
 
-  if(
-   /login session|authentication|required|unauthorized/i.test(
-    error.message || ""
-   )
-  ){
+  if(/login session|authentication|required|unauthorized/i.test(error.message || "")){
    redirectToLogin();
   }
-
   return;
  }
 
@@ -1387,17 +887,12 @@ async function submitBet(){
  }
 
  if(isDrawLocked(selectedDraw)){
-  showLock(
-   "BETTING CLOSED",
-   "Betting is closed for the selected draw."
-  );
-
+  showLock("BETTING CLOSED","Betting is closed for the selected draw.");
   alert("Betting is closed for this draw.");
   return;
  }
 
  const rows = getRows();
-
  if(!validateRows(rows)){
   applyBettingLock();
   return;
@@ -1416,7 +911,6 @@ async function submitBet(){
  }
 
  const drawId = Number(selectedDraw.id);
-
  if(!Number.isSafeInteger(drawId) || drawId <= 0){
   alert("Invalid draw selected.");
   return;
@@ -1435,9 +929,7 @@ async function submitBet(){
   });
 
   if(!response.success){
-   throw new Error(
-    response.message || "Entry submission failed."
-   );
+   throw new Error(response.message || "Entry submission failed.");
   }
 
   if(response.balance !== undefined){
@@ -1447,29 +939,21 @@ async function submitBet(){
   }
 
   const successResult = {
-   totalAmount:Number(
-    response.total_amount ?? totals.totalAmount
-   ),
+   rows:rows,
+   totalAmount:Number(response.total_amount ?? totals.totalAmount),
    totalPrize:totals.totalPrize
   };
 
+  resetRows();
   showSuccessPopup(successResult);
 
-  resetRows();
-
   await loadDraws();
-
   settingsLoaded = true;
 
  }catch(error){
-  alert(
-   error.message ||
-   "Could not submit Daily Millionaire entry."
-  );
+  alert(error.message || "Could not submit Daily Millionaire entry.");
 
-  try{
-   await loadCurrentUser();
-  }catch(refreshError){}
+  try{await loadCurrentUser();}catch(refreshError){}
 
   try{
    await loadDraws();
@@ -1482,44 +966,26 @@ async function submitBet(){
   submitting = false;
 
   if(selectedDraw && !isDrawLocked(selectedDraw)){
-   showLock(
-    "BETTING IS OPEN",
-    "Betting is open for the selected draw. It closes one hour before draw time.",
-    true
-   );
+   showLock("BETTING IS OPEN","Betting is open for the selected draw. It closes one hour before draw time.",true);
   }else{
-   showLock(
-    "BETTING CLOSED",
-    "Betting is closed for the selected draw."
-   );
+   showLock("BETTING CLOSED","Betting is closed for the selected draw.");
   }
 
   applyBettingLock();
  }
 }
 
-/* =========================================
-   RESET ROWS
-========================================= */
-
+/* RESET ROWS */
 function resetRows(){
  rowsContainer.replaceChildren();
-
- for(let i = 0; i < MIN_ROWS; i++){
-  addRow(true);
- }
-
+ for(let i=0;i<MIN_ROWS;i++) addRow(true);
  calculate();
  applyBettingLock();
 }
 
-/* =========================================
-   EVENTS
-========================================= */
-
+/* EVENTS */
 drawSelect.addEventListener("change",()=>{
  if(submitting)return;
-
  updateSelectedDraw();
  applyBettingLock();
 });
@@ -1529,7 +995,6 @@ addButton.addEventListener("click",()=>{
   alert("Betting is currently closed.");
   return;
  }
-
  addRow();
 });
 
@@ -1539,49 +1004,32 @@ document.getElementById("backHome").addEventListener("click",()=>{
  location.href = "home.html";
 });
 
-document.getElementById("successDone").addEventListener(
- "click",
- closeSuccessPopup
-);
+document.getElementById("successDone").addEventListener("click",closeSuccessPopup);
 
 successOverlay.addEventListener("click",event=>{
- if(event.target === successOverlay){
-  closeSuccessPopup();
- }
+ if(event.target === successOverlay) closeSuccessPopup();
 });
 
 document.addEventListener("keydown",event=>{
- if(event.key === "Escape"){
+ if(event.key === "Escape" && successOverlay.classList.contains("show")){
   closeSuccessPopup();
  }
 });
 
 window.addEventListener("focus",()=>{
- if(!submitting){
-  refreshData();
- }
+ if(!submitting) refreshData();
 });
 
 window.addEventListener("pageshow",()=>{
- if(!submitting){
-  refreshData();
- }
+ if(!submitting) refreshData();
 });
 
-/* =========================================
-   AUTOMATIC SERVER REFRESH
-========================================= */
-
+/* AUTOMATIC SERVER REFRESH */
 setInterval(()=>{
- if(!submitting){
-  refreshData();
- }
+ if(!submitting) refreshData();
 },30000);
 
-/* =========================================
-   INITIALIZE
-========================================= */
-
+/* INITIALIZE */
 resetRows();
 
 if(!getToken()){
@@ -1589,7 +1037,6 @@ if(!getToken()){
 }else{
  refreshData();
 }
-
 </script>
 </body>
 </html>
