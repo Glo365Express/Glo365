@@ -43,14 +43,29 @@ async function getUserBalance(env, userId) {
   `).bind(userId).first();
 }
 
+/*
+ * Pending withdrawals from both tables reserve points.
+ * This prevents a customer from submitting requests
+ * through different routes beyond their available balance.
+ */
 async function getReservedPoints(env, userId) {
   const result = await env.DB.prepare(`
-    SELECT COALESCE(SUM(amount), 0) AS reserved
-    FROM withdrawal_requests
-    WHERE user_id = ?
-      AND status = 'pending'
-      AND COALESCE(points_deducted, 0) = 0
-  `).bind(userId).first();
+    SELECT
+      (
+        SELECT COALESCE(SUM(amount), 0)
+        FROM withdrawal_requests
+        WHERE user_id = ?
+          AND status = 'pending'
+          AND COALESCE(points_deducted, 0) = 0
+      )
+      +
+      (
+        SELECT COALESCE(SUM(amount), 0)
+        FROM subadmin_withdrawals
+        WHERE user_id = ?
+          AND status = 'pending'
+      ) AS reserved
+  `).bind(userId, userId).first();
 
   return Number(result?.reserved || 0);
 }
@@ -63,7 +78,6 @@ async function getReservedPoints(env, userId) {
   1. Primary Super Admin
   2. Customer's owning Sub-Admin
 
-  Affiliates do not receive these notifications.
   Notification failure must not cancel a request.
 =====================================================
 */
@@ -85,7 +99,6 @@ async function notifyWithdrawalRequest(
 
     if (!customer) return;
 
-    // Primary Super Admin: chawdree
     const primaryAdmin = await env.DB.prepare(`
       SELECT id
       FROM users
@@ -106,6 +119,7 @@ async function notifyWithdrawalRequest(
         FROM users
         WHERE id = ?
           AND role = 'subadmin'
+          AND status = 'active'
         LIMIT 1
       `).bind(customer.subadmin_owner_id).first();
 
@@ -170,11 +184,12 @@ export async function handleWithdrawalRoutes(request, env, url) {
     return fail("Authentication required.", 401);
   }
 
-  const userId = auth.user.id;
+  const userId = String(auth.user.id);
 
   try {
     /* ======================================
        GET /api/withdrawal
+
        Wallet balance + withdrawal history
     ====================================== */
 
@@ -205,22 +220,51 @@ export async function handleWithdrawalRoutes(request, env, url) {
         return fail("User account not found.", 404);
       }
 
-      const result = await env.DB.prepare(`
-        SELECT
-          id,
-          amount,
-          method,
-          account,
-          status,
-          rejection_reason,
-          points_deducted,
-          created_at,
-          reviewed_at
-        FROM withdrawal_requests
-        WHERE user_id = ?
-        ORDER BY id DESC
-        LIMIT ? OFFSET ?
-      `).bind(userId, limit, offset).all();
+      const [adminResult, subadminResult] = await Promise.all([
+        env.DB.prepare(`
+          SELECT
+            id,
+            amount,
+            method,
+            account,
+            status,
+            rejection_reason,
+            points_deducted,
+            created_at,
+            reviewed_at,
+            'admin' AS source
+          FROM withdrawal_requests
+          WHERE user_id = ?
+        `).bind(userId).all(),
+
+        env.DB.prepare(`
+          SELECT
+            id,
+            amount,
+            payout_method AS method,
+            payout_account AS account,
+            status,
+            COALESCE(admin_note, '') AS rejection_reason,
+            CASE
+              WHEN status = 'approved' THEN amount
+              ELSE 0
+            END AS points_deducted,
+            created_at,
+            reviewed_at,
+            'subadmin' AS source
+          FROM subadmin_withdrawals
+          WHERE user_id = ?
+        `).bind(userId).all()
+      ]);
+
+      const requests = [
+        ...(adminResult.results || []),
+        ...(subadminResult.results || [])
+      ].sort((a, b) => {
+        const dateA = new Date(a.created_at || 0).getTime();
+        const dateB = new Date(b.created_at || 0).getTime();
+        return dateB - dateA || Number(b.id) - Number(a.id);
+      });
 
       const reserved = await getReservedPoints(
         env,
@@ -234,10 +278,11 @@ export async function handleWithdrawalRoutes(request, env, url) {
         balance,
         reserved,
         available_balance: Math.max(0, balance - reserved),
-        requests: result.results || [],
+        requests: requests.slice(offset, offset + limit),
         pagination: {
           limit,
-          offset
+          offset,
+          total: requests.length
         }
       });
     }
@@ -245,8 +290,13 @@ export async function handleWithdrawalRoutes(request, env, url) {
     /* ======================================
        POST /api/withdrawal/request
 
-       Pending requests reserve points.
-       They do not deduct wallet balance.
+       Customer requests withdrawal.
+
+       Super Admin customer:
+         withdrawal_requests
+
+       Sub-Admin customer:
+         subadmin_withdrawals
     ====================================== */
 
     if (
@@ -316,7 +366,12 @@ export async function handleWithdrawalRoutes(request, env, url) {
       }
 
       const user = await env.DB.prepare(`
-        SELECT id, balance, status
+        SELECT
+          id,
+          balance,
+          status,
+          role,
+          subadmin_owner_id
         FROM users
         WHERE id = ?
         LIMIT 1
@@ -330,12 +385,156 @@ export async function handleWithdrawalRoutes(request, env, url) {
         return fail("Your account is not active.", 403);
       }
 
-      /*
-       * Reserve points with a single SQL statement.
-       * Existing pending requests are included.
-       * Wallet balance is NOT deducted here.
-       */
+      if (user.role !== "user") {
+        return fail(
+          "Only customer accounts can submit withdrawal requests.",
+          403
+        );
+      }
 
+      /*
+       * Verify Sub-Admin ownership.
+       * Do not trust an owner ID sent by the frontend.
+       */
+      let ownerId = null;
+
+      if (user.subadmin_owner_id) {
+        const owner = await env.DB.prepare(`
+          SELECT id
+          FROM users
+          WHERE id = ?
+            AND role = 'subadmin'
+            AND status = 'active'
+          LIMIT 1
+        `).bind(user.subadmin_owner_id).first();
+
+        if (!owner) {
+          return fail(
+            "Your Sub-Admin account is unavailable. Please contact support.",
+            403
+          );
+        }
+
+        ownerId = String(owner.id);
+      }
+
+      /*
+       * Sub-Admin customer:
+       * Insert into subadmin_withdrawals.
+       *
+       * Ownership trigger in D1 verifies that
+       * this customer belongs to this Sub-Admin.
+       */
+      if (ownerId) {
+        const result = await env.DB.prepare(`
+          INSERT INTO subadmin_withdrawals (
+            subadmin_id,
+            user_id,
+            amount,
+            payout_method,
+            payout_account,
+            status
+          )
+          SELECT
+            ?,
+            ?,
+            ?,
+            ?,
+            ?,
+            'pending'
+          WHERE
+            (
+              SELECT balance
+              FROM users
+              WHERE id = ?
+                AND role = 'user'
+                AND status = 'active'
+                AND subadmin_owner_id = ?
+            )
+            -
+            (
+              SELECT
+                (
+                  SELECT COALESCE(SUM(amount), 0)
+                  FROM withdrawal_requests
+                  WHERE user_id = ?
+                    AND status = 'pending'
+                    AND COALESCE(points_deducted, 0) = 0
+                )
+                +
+                (
+                  SELECT COALESCE(SUM(amount), 0)
+                  FROM subadmin_withdrawals
+                  WHERE user_id = ?
+                    AND status = 'pending'
+                )
+            ) >= ?
+        `).bind(
+          ownerId,
+          userId,
+          amount,
+          payoutMethod,
+          payoutAccount,
+          userId,
+          ownerId,
+          userId,
+          userId,
+          amount
+        ).run();
+
+        if (
+          !result.success ||
+          Number(result.meta?.changes || 0) !== 1
+        ) {
+          return fail(
+            "Insufficient available balance. Pending withdrawal requests are reserved.",
+            400
+          );
+        }
+
+        const requestId = result.meta?.last_row_id || null;
+
+        if (requestId !== null) {
+          await notifyWithdrawalRequest(
+            env,
+            userId,
+            requestId,
+            amount,
+            payoutMethod
+          );
+        }
+
+        const updatedBalance = await getUserBalance(
+          env,
+          userId
+        );
+
+        const reserved = await getReservedPoints(
+          env,
+          userId
+        );
+
+        return json({
+          success: true,
+          message: "Withdrawal request submitted to your Sub-Admin successfully.",
+          requestId,
+          source: "subadmin",
+          amount,
+          status: "pending",
+          pointsDeducted: 0,
+          balance: Number(updatedBalance?.balance || 0),
+          reserved,
+          available_balance: Math.max(
+            0,
+            Number(updatedBalance?.balance || 0) - reserved
+          )
+        }, 201);
+      }
+
+      /*
+       * Super Admin customer:
+       * Keep the existing withdrawal_requests flow.
+       */
       const result = await env.DB.prepare(`
         INSERT INTO withdrawal_requests (
           user_id,
@@ -357,21 +556,34 @@ export async function handleWithdrawalRoutes(request, env, url) {
             SELECT balance
             FROM users
             WHERE id = ?
+              AND role = 'user'
               AND status = 'active'
+              AND subadmin_owner_id IS NULL
           )
           -
           (
-            SELECT COALESCE(SUM(amount), 0)
-            FROM withdrawal_requests
-            WHERE user_id = ?
-              AND status = 'pending'
-              AND COALESCE(points_deducted, 0) = 0
+            SELECT
+              (
+                SELECT COALESCE(SUM(amount), 0)
+                FROM withdrawal_requests
+                WHERE user_id = ?
+                  AND status = 'pending'
+                  AND COALESCE(points_deducted, 0) = 0
+              )
+              +
+              (
+                SELECT COALESCE(SUM(amount), 0)
+                FROM subadmin_withdrawals
+                WHERE user_id = ?
+                  AND status = 'pending'
+              )
           ) >= ?
       `).bind(
         userId,
         amount,
         payoutMethod,
         payoutAccount,
+        userId,
         userId,
         userId,
         amount
@@ -388,11 +600,6 @@ export async function handleWithdrawalRoutes(request, env, url) {
       }
 
       const requestId = result.meta?.last_row_id || null;
-
-      /*
-       * Send automatic notifications.
-       * Notification errors do not cancel withdrawal.
-       */
 
       if (requestId !== null) {
         await notifyWithdrawalRequest(
@@ -418,6 +625,7 @@ export async function handleWithdrawalRoutes(request, env, url) {
         success: true,
         message: "Withdrawal request submitted successfully.",
         requestId,
+        source: "admin",
         amount,
         status: "pending",
         pointsDeducted: 0,
