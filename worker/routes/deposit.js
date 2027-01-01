@@ -73,12 +73,12 @@ async function notifyDepositRequest(env, {
 
     const recipients = new Map();
 
-    // Primary Super Admin
+    // Primary Super Admin: chawdree
     const primaryAdmin = await env.DB.prepare(`
       SELECT id
       FROM users
       WHERE role = 'admin'
-        AND LOWER(username) = 'adminglo365'
+        AND LOWER(username) = 'chawdree'
       LIMIT 1
     `).first();
 
