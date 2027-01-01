@@ -446,16 +446,12 @@ async function approveDeposit(
   }
 
   /*
-   * All wallet changes are performed in one D1 batch.
-   *
-   * 1. Claim the pending request only if the
-   *    Sub-Admin has sufficient balance.
-   * 2. Debit Sub-Admin wallet.
-   * 3. Credit Customer wallet.
-   * 4. Insert both wallet ledger records.
-   *
-   * changes() makes each following statement
-   * conditional on the previous statement.
+   * Atomic D1 batch:
+   * 1. Check ownership and Sub-Admin balance.
+   * 2. Approve pending deposit.
+   * 3. Debit Sub-Admin wallet.
+   * 4. Credit customer wallet.
+   * 5. Insert transaction ledger records.
    */
 
   const results = await env.DB.batch([
@@ -464,7 +460,6 @@ async function approveDeposit(
       SET
         status = 'approved',
         credited_points = ?,
-        reviewed_by = ?,
         admin_note = ?,
         reviewed_at = CURRENT_TIMESTAMP
       WHERE id = ?
@@ -482,7 +477,6 @@ async function approveDeposit(
         )
     `).bind(
       points,
-      subadminId,
       note,
       id,
       subadminId,
@@ -635,7 +629,6 @@ async function rejectDeposit(
     SET
       status = 'rejected',
       admin_note = ?,
-      reviewed_by = ?,
       reviewed_at = CURRENT_TIMESTAMP
     WHERE id = ?
       AND subadmin_id = ?
@@ -649,7 +642,6 @@ async function rejectDeposit(
       )
   `).bind(
     reason,
-    subadminId,
     id,
     subadminId,
     subadminId
