@@ -1,13 +1,14 @@
 
 -- GLO 365: Authentication Sessions
 -- D1 / SQLite
+-- User IDs use TEXT / UUID format.
 
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS auth_sessions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT PRIMARY KEY NOT NULL,
 
-  user_id INTEGER NOT NULL
+  user_id TEXT NOT NULL
     REFERENCES users(id) ON DELETE CASCADE,
 
   token_hash TEXT NOT NULL UNIQUE,
