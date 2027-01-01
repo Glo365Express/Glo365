@@ -9,565 +9,99 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
 :root{
- --navy:#071a35;
- --navy2:#102c50;
- --blue:#2196e8;
- --blue2:#147fc9;
- --bg:#f1f5fa;
- --white:#fff;
- --text:#1d2c40;
- --muted:#718096;
- --line:#e5ebf2;
- --green:#168a50;
- --red:#d33b3b;
- --orange:#d98212;
- --shadow:0 5px 22px rgba(18,45,78,.07);
+ --navy:#071a35;--navy2:#102c50;--blue:#2196e8;--blue2:#147fc9;
+ --bg:#f1f5fa;--white:#fff;--text:#1d2c40;--muted:#718096;
+ --line:#e5ebf2;--green:#168a50;--red:#d33b3b;--orange:#d98212;
+ --shadow:0 5px 22px rgba(18,45,78,.07)
 }
-
-body{
- font-family:Arial,Helvetica,sans-serif;
- background:var(--bg);
- color:var(--text);
- min-height:100vh;
-}
-
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-
-/* HEADER */
-
-.topbar{
- background:linear-gradient(120deg,var(--navy),var(--navy2));
- color:white;
- padding:17px 15px;
- box-shadow:0 4px 18px #071a3522;
- position:sticky;
- top:0;
- z-index:20;
-}
-
-.top-inner{
- max-width:1150px;
- margin:auto;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
-}
-
-.brand{
- font-size:22px;
- font-weight:900;
- letter-spacing:1px;
-}
-
+.topbar{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:17px 15px;box-shadow:0 4px 18px #071a3522;position:sticky;top:0;z-index:20}
+.top-inner{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:22px;font-weight:900;letter-spacing:1px}
 .brand span{color:#53b7ff}
-
-.sub-label{
- font-size:10px;
- color:#c4d5e9;
- margin-top:4px;
- letter-spacing:1.5px;
-}
-
-.top-actions{
- display:flex;
- align-items:center;
- gap:9px;
-}
-
-.icon-btn,.logout{
- border:1px solid #ffffff44;
- background:#ffffff12;
- color:white;
- padding:10px 13px;
- border-radius:11px;
- font-size:12px;
- font-weight:bold;
-}
-
-/* MAIN */
-
-.container{
- max-width:1150px;
- margin:23px auto;
- padding:0 14px 35px;
-}
-
-.welcome{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- margin-bottom:20px;
-}
-
-.welcome h1{
- font-size:24px;
- margin-bottom:6px;
- color:var(--navy);
-}
-
-.welcome p{
- font-size:12px;
- color:var(--muted);
- line-height:1.5;
-}
-
-/* NOTICE */
-
-.notice{
- display:none;
- padding:12px 14px;
- border-radius:11px;
- font-size:12px;
- line-height:1.5;
- margin-bottom:14px;
- overflow-wrap:anywhere;
-}
-
+.sub-label{font-size:10px;color:#c4d5e9;margin-top:4px;letter-spacing:1.5px}
+.top-actions{display:flex;align-items:center;gap:9px}
+.icon-btn,.logout{border:1px solid #ffffff44;background:#ffffff12;color:white;padding:10px 13px;border-radius:11px;font-size:12px;font-weight:bold}
+.container{max-width:1150px;margin:23px auto;padding:0 14px 35px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.welcome h1{font-size:24px;margin-bottom:6px;color:var(--navy)}
+.welcome p{font-size:12px;color:var(--muted);line-height:1.5}
+.notice{display:none;padding:12px 14px;border-radius:11px;font-size:12px;line-height:1.5;margin-bottom:14px;overflow-wrap:anywhere}
 .notice.show{display:block}
 .notice.error{background:#ffebeb;color:#b32626}
 .notice.success{background:#e7f8ed;color:#176d3a}
 .notice.info{background:#e8f3ff;color:#145f96}
 .notice.warning{background:#fff4df;color:#925900}
-
-/* STATISTICS */
-
-.stats-grid{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:13px;
- margin-bottom:22px;
-}
-
-.stat{
- background:white;
- border:1px solid var(--line);
- border-radius:16px;
- box-shadow:var(--shadow);
- padding:17px;
- min-width:0;
- position:relative;
- overflow:hidden;
-}
-
-.stat:before{
- content:"";
- position:absolute;
- top:0;
- left:0;
- width:4px;
- height:100%;
- background:var(--blue);
-}
-
-.stat-icon{
- width:38px;
- height:38px;
- display:flex;
- align-items:center;
- justify-content:center;
- background:#eaf5ff;
- border-radius:11px;
- font-size:19px;
- margin-bottom:12px;
-}
-
-.stat-label{
- font-size:10px;
- color:var(--muted);
- font-weight:bold;
- letter-spacing:.6px;
-}
-
-.stat-value{
- font-size:26px;
- font-weight:900;
- margin-top:8px;
- color:var(--navy);
- overflow-wrap:anywhere;
-}
-
-.stat-note{
- font-size:10px;
- color:var(--muted);
- margin-top:5px;
-}
-
-/* OPTION CARDS */
-
-.options-title{
- font-size:15px;
- font-weight:900;
- color:var(--navy);
- margin:24px 0 12px;
- display:flex;
- align-items:center;
- gap:8px;
-}
-
-.options-title:before{
- content:"";
- width:4px;
- height:18px;
- border-radius:5px;
- background:var(--blue);
-}
-
-.option-card{
- background:#fff;
- border:1px solid var(--line);
- border-radius:16px;
- margin-bottom:13px;
- box-shadow:var(--shadow);
- overflow:hidden;
-}
-
-.option-card[open]{
- border-color:#c9e4f8;
-}
-
-.option-summary{
- list-style:none;
- cursor:pointer;
- display:flex;
- align-items:center;
- gap:13px;
- padding:16px;
- min-height:76px;
- user-select:none;
- -webkit-tap-highlight-color:transparent;
-}
-
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:17px;min-width:0;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--blue)}
+.stat-icon{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:#eaf5ff;border-radius:11px;font-size:19px;margin-bottom:12px}
+.stat-label{font-size:10px;color:var(--muted);font-weight:bold;letter-spacing:.6px}
+.stat-value{font-size:26px;font-weight:900;margin-top:8px;color:var(--navy);overflow-wrap:anywhere}
+.stat-note{font-size:10px;color:var(--muted);margin-top:5px}
+.options-title{font-size:15px;font-weight:900;color:var(--navy);margin:24px 0 12px;display:flex;align-items:center;gap:8px}
+.options-title:before{content:"";width:4px;height:18px;border-radius:5px;background:var(--blue)}
+.option-card{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:13px;box-shadow:var(--shadow);overflow:hidden}
+.option-card[open]{border-color:#c9e4f8}
+.option-summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:13px;padding:16px;min-height:76px;user-select:none;-webkit-tap-highlight-color:transparent}
 .option-summary::-webkit-details-marker{display:none}
-
-.option-icon{
- width:45px;
- height:45px;
- flex-shrink:0;
- border-radius:13px;
- background:#eaf5ff;
- color:#087acb;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:22px;
-}
-
-.option-info{
- flex:1;
- min-width:0;
-}
-
-.option-info strong{
- display:block;
- color:var(--navy);
- font-size:14px;
- font-weight:900;
-}
-
-.option-info small{
- display:block;
- margin-top:5px;
- color:var(--muted);
- font-size:10px;
- line-height:1.5;
-}
-
-.option-arrow{
- width:30px;
- height:30px;
- border-radius:50%;
- background:#f0f5fa;
- display:flex;
- align-items:center;
- justify-content:center;
- color:#47708f;
- font-size:16px;
- flex-shrink:0;
- transition:transform .2s;
-}
-
-.option-card[open] .option-arrow{
- transform:rotate(180deg);
- background:#e4f3ff;
- color:var(--blue);
-}
-
-.option-content{
- border-top:1px solid var(--line);
- padding:17px;
- animation:showContent .18s ease;
-}
-
-@keyframes showContent{
- from{opacity:.5;transform:translateY(-4px)}
- to{opacity:1;transform:translateY(0)}
-}
-
-/* INNER ELEMENTS */
-
-.panel-head{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- margin-bottom:13px;
- flex-wrap:wrap;
-}
-
-.panel-head h2{
- font-size:15px;
- color:var(--navy);
-}
-
-.panel-desc{
- font-size:12px;
- color:var(--muted);
- line-height:1.6;
- margin-bottom:13px;
-}
-
-.refresh{
- font-size:11px;
- color:var(--blue);
- font-weight:bold;
- background:none;
- border:0;
- padding:7px;
-}
-
-.btn{
- border:0;
- border-radius:10px;
- background:var(--blue);
- color:white;
- font-weight:bold;
- padding:11px 15px;
- font-size:12px;
-}
-
+.option-icon{width:45px;height:45px;flex-shrink:0;border-radius:13px;background:#eaf5ff;color:#087acb;display:flex;align-items:center;justify-content:center;font-size:22px}
+.option-info{flex:1;min-width:0}
+.option-info strong{display:block;color:var(--navy);font-size:14px;font-weight:900}
+.option-info small{display:block;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.5}
+.option-arrow{width:30px;height:30px;border-radius:50%;background:#f0f5fa;display:flex;align-items:center;justify-content:center;color:#47708f;font-size:16px;flex-shrink:0;transition:transform .2s}
+.option-card[open] .option-arrow{transform:rotate(180deg);background:#e4f3ff;color:var(--blue)}
+.option-content{border-top:1px solid var(--line);padding:17px;animation:showContent .18s ease}
+@keyframes showContent{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;flex-wrap:wrap}
+.panel-head h2{font-size:15px;color:var(--navy)}
+.panel-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:13px}
+.refresh{font-size:11px;color:var(--blue);font-weight:bold;background:none;border:0;padding:7px}
+.btn{border:0;border-radius:10px;background:var(--blue);color:white;font-weight:bold;padding:11px 15px;font-size:12px}
 .btn:hover{background:var(--blue2)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btn.secondary{background:#e8f3fc;color:#126da9}
 .btn.green{background:#e4f7ec;color:#187844}
 .btn.danger{background:#ffeded;color:#b32626}
 .btn.small{padding:8px 11px;font-size:11px}
-
-.pill{
- display:inline-block;
- padding:5px 9px;
- border-radius:30px;
- font-size:10px;
- font-weight:bold;
- background:#e4f7ec;
- color:#187844;
-}
-
+.pill{display:inline-block;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:bold;background:#e4f7ec;color:#187844}
 .pill.pending{background:#fff1d8;color:#a66a00}
 .pill.rejected,.pill.suspended{background:#ffeded;color:#bb3030}
-
-.empty,.loading{
- text-align:center;
- padding:25px 10px;
- color:var(--muted);
- font-size:12px;
-}
-
-/* INVITE */
-
-.invite-row{
- display:flex;
- gap:8px;
-}
-
-.invite-url{
- flex:1;
- min-width:0;
- height:43px;
- border:1px solid var(--line);
- border-radius:10px;
- padding:0 11px;
- background:#f7f9fc;
- color:#33445a;
- font-size:12px;
-}
-
-/* FORMS */
-
-.form-grid{
- display:grid;
- grid-template-columns:1fr 1fr auto;
- gap:10px;
- align-items:end;
-}
-
-.payment-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:11px;
-}
-
+.empty,.loading{text-align:center;padding:25px 10px;color:var(--muted);font-size:12px}
+.invite-row{display:flex;gap:8px}
+.invite-url{flex:1;min-width:0;height:43px;border:1px solid var(--line);border-radius:10px;padding:0 11px;background:#f7f9fc;color:#33445a;font-size:12px}
+.payment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .payment-grid .full{grid-column:1/-1}
-
-.field label{
- display:block;
- font-size:11px;
- font-weight:bold;
- color:#526176;
- margin:0 0 7px;
-}
-
-.field input,.field select,.field textarea{
- width:100%;
- border:1px solid #dce5ef;
- border-radius:10px;
- padding:11px 12px;
- font-size:13px;
- outline:none;
- background:white;
- color:var(--text);
-}
-
+.field label{display:block;font-size:11px;font-weight:bold;color:#526176;margin:0 0 7px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dce5ef;border-radius:10px;padding:11px 12px;font-size:13px;outline:none;background:white;color:var(--text)}
 .field input,.field select{height:43px}
 .field textarea{min-height:75px;resize:vertical}
-
-.field input:focus,.field select:focus,.field textarea:focus{
- border-color:var(--blue);
- box-shadow:0 0 0 3px #2196e81c;
-}
-
-.payment-actions{
- display:flex;
- gap:7px;
- flex-wrap:wrap;
-}
-
-/* DEPOSITS AND PAYMENTS */
-
-.deposit-card,.payment-card{
- border:1px solid var(--line);
- border-radius:13px;
- padding:14px;
- margin-top:10px;
- background:#fbfdff;
-}
-
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2196e81c}
+.payment-actions{display:flex;gap:7px;flex-wrap:wrap}
+.deposit-card,.payment-card{border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:10px;background:#fbfdff}
 .deposit-card{border-left:4px solid #e4a22a}
 .deposit-card.approved{border-left-color:var(--green)}
 .deposit-card.rejected{border-left-color:var(--red)}
-
-.payment-card-top,.deposit-top{
- display:flex;
- justify-content:space-between;
- gap:10px;
- align-items:center;
- flex-wrap:wrap;
-}
-
-.payment-card p,.deposit-card p{
- font-size:11px;
- color:var(--muted);
- margin-top:7px;
- overflow-wrap:anywhere;
- line-height:1.5;
-}
-
-.deposit-amount{
- font-size:22px;
- font-weight:900;
- color:var(--navy);
- margin-top:10px;
-}
-
-.deposit-actions{
- display:flex;
- gap:8px;
- flex-wrap:wrap;
- margin-top:13px;
-}
-
+.payment-card-top,.deposit-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.payment-card p,.deposit-card p{font-size:11px;color:var(--muted);margin-top:7px;overflow-wrap:anywhere;line-height:1.5}
+.deposit-amount{font-size:22px;font-weight:900;color:var(--navy);margin-top:10px}
+.deposit-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 .deposit-actions .btn{min-width:95px}
-
-.deposit-meta{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:8px;
- margin-top:12px;
-}
-
-.meta-item{
- background:#f3f6fa;
- padding:9px;
- border-radius:9px;
- min-width:0;
-}
-
-.meta-item small{
- display:block;
- font-size:9px;
- color:var(--muted);
- margin-bottom:4px;
-}
-
-.meta-item strong{
- font-size:11px;
- overflow-wrap:anywhere;
-}
-
-.section-count{
- background:#fff1d8;
- color:#a66a00;
- padding:5px 9px;
- border-radius:20px;
- font-size:10px;
- font-weight:bold;
-}
-
-/* TABLES */
-
+.deposit-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.meta-item{background:#f3f6fa;padding:9px;border-radius:9px;min-width:0}
+.meta-item small{display:block;font-size:9px;color:var(--muted);margin-bottom:4px}
+.meta-item strong{font-size:11px;overflow-wrap:anywhere}
+.section-count{background:#fff1d8;color:#a66a00;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold}
 .table-wrap{width:100%;overflow-x:auto}
-
-table{
- border-collapse:collapse;
- width:100%;
- min-width:620px;
-}
-
-th,td{
- text-align:left;
- padding:12px 10px;
- border-bottom:1px solid var(--line);
- font-size:11px;
- white-space:nowrap;
-}
-
-th{
- color:#64748b;
- background:#f7f9fc;
- font-size:10px;
- text-transform:uppercase;
- letter-spacing:.4px;
-}
-
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+th{color:#64748b;background:#f7f9fc;font-size:10px;text-transform:uppercase;letter-spacing:.4px}
 td strong{font-size:12px}
-
-.footer{
- text-align:center;
- color:#8794a6;
- font-size:10px;
- padding:20px 12px;
-}
-
-/* MOBILE */
-
-@media(max-width:800px){
- .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
+.footer{text-align:center;color:#8794a6;font-size:10px;padding:20px 12px}
+@media(max-width:800px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){
  .container{margin-top:17px;padding:0 10px 25px}
  .topbar{padding:13px 12px}
@@ -585,28 +119,21 @@ td strong{font-size:12px}
  .option-content{padding:13px}
  .payment-grid,.deposit-meta{grid-template-columns:1fr}
  .payment-grid .full{grid-column:auto}
- .form-grid{grid-template-columns:1fr 1fr}
- .form-grid .btn{grid-column:1/-1;width:100%}
  .invite-row{flex-direction:column}
  .invite-url{width:100%}
  .deposit-actions .btn{flex:1}
 }
-
-@media(max-width:350px){
- .stats-grid{grid-template-columns:1fr}
-}
+@media(max-width:350px){.stats-grid{grid-template-columns:1fr}}
 </style>
 </head>
 
 <body>
-
 <header class="topbar">
  <div class="top-inner">
   <div>
    <div class="brand">GLO <span>365</span></div>
    <div class="sub-label">SUB-ADMIN CONTROL PANEL</div>
   </div>
-
   <div class="top-actions">
    <button class="icon-btn" id="notificationButton" type="button">Enable Alerts</button>
    <button class="logout" id="logoutButton" type="button">Log out</button>
@@ -615,7 +142,6 @@ td strong{font-size:12px}
 </header>
 
 <main class="container">
-
  <section class="welcome">
   <div>
    <h1>Welcome, <span id="adminName">Sub-Admin</span></h1>
@@ -625,72 +151,56 @@ td strong{font-size:12px}
 
  <div id="notice" class="notice" role="status" aria-live="polite"></div>
 
- <!-- DASHBOARD STATISTICS -->
-
  <section class="stats-grid">
-
   <article class="stat">
    <div class="stat-icon">💰</div>
    <div class="stat-label">AVAILABLE POINTS</div>
    <div class="stat-value" id="balanceValue">—</div>
    <div class="stat-note">Your current point balance</div>
   </article>
-
   <article class="stat">
    <div class="stat-icon">👥</div>
    <div class="stat-label">YOUR CUSTOMERS</div>
    <div class="stat-value" id="customerCount">—</div>
    <div class="stat-note">Registered customers</div>
   </article>
-
   <article class="stat">
    <div class="stat-icon">📊</div>
-   <div class="stat-label">TOTAL ALLOCATED</div>
+   <div class="stat-label">TOTAL TRANSFERS</div>
    <div class="stat-value" id="allocatedValue">—</div>
-   <div class="stat-note">Points received from Main Admin</div>
+   <div class="stat-note">Points transferred to customers</div>
   </article>
-
   <article class="stat">
    <div class="stat-icon">⏳</div>
    <div class="stat-label">PENDING DEPOSITS</div>
    <div class="stat-value" id="pendingCount">—</div>
    <div class="stat-note">Waiting for your approval</div>
   </article>
-
  </section>
 
  <div class="options-title">Dashboard Options</div>
-
- <!-- REGISTRATION LINK -->
 
  <details class="option-card">
   <summary class="option-summary">
    <div class="option-icon">🔗</div>
    <div class="option-info">
-    <strong>Your Registration Link</strong>
-    <small>Share your unique customer registration link</small>
+    <strong>Your Referral Code</strong>
+    <small>Copy your Sub-Admin referral code</small>
    </div>
    <div class="option-arrow">⌄</div>
   </summary>
-
   <div class="option-content">
    <div class="panel-head">
-    <h2>Registration Link</h2>
+    <h2>Referral Code</h2>
     <button class="refresh" id="refreshButton" type="button">↻ Refresh</button>
    </div>
-
-   <p class="panel-desc">
-    New accounts created through this link will be connected to your Sub-Admin account.
-   </p>
-
+   <p class="panel-desc">Share this code with customers so their registration can be connected to your account.</p>
    <div class="invite-row">
-    <input class="invite-url" id="inviteLink" readonly value="Loading invite link...">
-    <button class="btn" id="copyInviteButton" type="button">Copy Link</button>
+    <input class="invite-url" id="inviteLink" readonly placeholder="Loading referral code...">
+    <button class="btn" id="copyInviteButton" type="button">Copy Code</button>
    </div>
   </div>
  </details>
-
- <!-- DEPOSIT REQUESTS -->
 
  <details class="option-card" id="depositPanel">
   <summary class="option-summary">
@@ -702,22 +212,15 @@ td strong{font-size:12px}
    <span class="section-count" id="pendingBadge">0 Pending</span>
    <div class="option-arrow">⌄</div>
   </summary>
-
   <div class="option-content">
    <div class="panel-head">
     <h2>Deposit Requests</h2>
     <button class="refresh" id="depositRefresh" type="button">↻ Reload</button>
    </div>
-
-   <p class="panel-desc">Review customer payment details before approving deposits.</p>
-
-   <div id="depositList">
-    <div class="loading">Loading deposit requests...</div>
-   </div>
+   <p class="panel-desc">Review customer payment details before approving deposits. Approval deducts points from your wallet and credits the customer.</p>
+   <div id="depositList"><div class="loading">Loading deposit requests...</div></div>
   </div>
  </details>
-
- <!-- PAYMENT CHANNELS -->
 
  <details class="option-card" id="paymentPanel">
   <summary class="option-summary">
@@ -728,17 +231,12 @@ td strong{font-size:12px}
    </div>
    <div class="option-arrow">⌄</div>
   </summary>
-
   <div class="option-content">
-
    <div class="panel-head">
     <h2>Manage Deposit Channels</h2>
     <button class="refresh" id="paymentRefresh" type="button">↻ Reload</button>
    </div>
-
-   <p class="panel-desc">
-    Active channels will be visible to your customers.
-   </p>
+   <p class="panel-desc">Set how much customers pay to receive the specified number of DEMO points.</p>
 
    <form id="paymentForm" class="payment-grid">
     <input type="hidden" id="paymentId">
@@ -773,7 +271,17 @@ td strong{font-size:12px}
 
     <div class="field">
      <label for="paymentCurrency">Currency</label>
-     <input id="paymentCurrency" maxlength="10" value="BDT" required>
+     <input id="paymentCurrency" maxlength="5" value="BDT" required>
+    </div>
+
+    <div class="field">
+     <label for="rateAmount">Payment Amount</label>
+     <input id="rateAmount" type="number" min="0.01" step="0.01" placeholder="e.g. 100" required>
+    </div>
+
+    <div class="field">
+     <label for="ratePoints">Points Customer Receives</label>
+     <input id="ratePoints" type="number" min="0.01" step="0.01" placeholder="e.g. 100" required>
     </div>
 
     <div class="field full">
@@ -790,48 +298,8 @@ td strong{font-size:12px}
    <div id="paymentMethodsList" style="margin-top:15px">
     <div class="loading">Loading deposit channels...</div>
    </div>
-
   </div>
  </details>
-
- <!-- POINT DISTRIBUTION -->
-
- <details class="option-card">
-  <summary class="option-summary">
-   <div class="option-icon">🎁</div>
-   <div class="option-info">
-    <strong>Distribute Points</strong>
-    <small>Send points from your balance to your customers</small>
-   </div>
-   <div class="option-arrow">⌄</div>
-  </summary>
-
-  <div class="option-content">
-   <div class="panel-head">
-    <h2>Send Points to Customer</h2>
-   </div>
-
-   <p class="panel-desc">
-    Points will be deducted from your Sub-Admin balance and credited to the selected customer.
-   </p>
-
-   <form id="transferForm" class="form-grid">
-    <div class="field">
-     <label for="customerId">Customer ID</label>
-     <input id="customerId" type="number" min="1" step="1" placeholder="Customer ID" required>
-    </div>
-
-    <div class="field">
-     <label for="transferAmount">Points Amount</label>
-     <input id="transferAmount" type="number" min="0.01" step="0.01" placeholder="Points" required>
-    </div>
-
-    <button class="btn" id="transferButton" type="submit">Send Points</button>
-   </form>
-  </div>
- </details>
-
- <!-- CUSTOMER LIST -->
 
  <details class="option-card">
   <summary class="option-summary">
@@ -842,65 +310,57 @@ td strong{font-size:12px}
    </div>
    <div class="option-arrow">⌄</div>
   </summary>
-
   <div class="option-content">
    <div class="panel-head">
     <h2>Customer List</h2>
     <button class="refresh" id="customersRefresh" type="button">↻ Reload</button>
    </div>
-
    <div class="table-wrap">
     <table>
      <thead>
       <tr>
        <th>Customer ID</th>
        <th>Username</th>
-       <th>Email</th>
        <th>Balance</th>
        <th>Status</th>
        <th>Joined</th>
       </tr>
      </thead>
-
      <tbody id="customersBody">
-      <tr><td colspan="6" class="loading">Loading customers...</td></tr>
+      <tr><td colspan="5" class="loading">Loading customers...</td></tr>
      </tbody>
     </table>
    </div>
   </div>
  </details>
 
- <!-- POINT HISTORY -->
-
  <details class="option-card">
   <summary class="option-summary">
    <div class="option-icon">📜</div>
    <div class="option-info">
-    <strong>Point Distribution History</strong>
-    <small>See your previous customer point transfers</small>
+    <strong>Wallet Transaction History</strong>
+    <small>See your previous wallet transactions</small>
    </div>
    <div class="option-arrow">⌄</div>
   </summary>
-
   <div class="option-content">
    <div class="panel-head">
-    <h2>Distribution History</h2>
+    <h2>Transaction History</h2>
     <button class="refresh" id="historyRefresh" type="button">↻ Reload</button>
    </div>
-
    <div class="table-wrap">
     <table>
      <thead>
       <tr>
        <th>Date</th>
-       <th>Customer ID</th>
-       <th>Points Sent</th>
+       <th>Type</th>
+       <th>Amount</th>
        <th>Reference</th>
+       <th>Description</th>
       </tr>
      </thead>
-
      <tbody id="historyBody">
-      <tr><td colspan="4" class="loading">Loading history...</td></tr>
+      <tr><td colspan="5" class="loading">Loading history...</td></tr>
      </tbody>
     </table>
    </div>
@@ -908,18 +368,16 @@ td strong{font-size:12px}
  </details>
 
  <div class="footer">GLO 365 · Sub-Admin Control Panel</div>
-
 </main>
 
 <script>
 "use strict";
 
-const API_BASE_URL="https://glo365.onrender.com/api";
+const API_BASE_URL="https://glo365-api.glo365thailand.workers.dev/api";
 const TOKEN_KEY="glo365_token";
 const LOGIN_PAGE="login.html";
 const $=id=>document.getElementById(id);
 
-let currentAccount=null;
 let busy=false;
 let paymentMethods=[];
 let redirecting=false;
@@ -927,8 +385,6 @@ let knownPendingIds=new Set();
 let firstDepositLoad=true;
 let depositRequestBusy=false;
 let pollingTimer=null;
-
-/* AUTHENTICATION */
 
 function getToken(){
  try{
@@ -953,8 +409,6 @@ function goToLogin(){
  clearToken();
  location.replace(LOGIN_PAGE);
 }
-
-/* HELPERS */
 
 function showNotice(message,type="info"){
  const box=$("notice");
@@ -981,11 +435,7 @@ function dateText(value){
 
 function safe(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
@@ -995,11 +445,8 @@ function unwrap(data){
  return data;
 }
 
-/* API REQUEST */
-
 async function api(path,options={}){
  const token=getToken();
-
  const headers={
   "Accept":"application/json",
   ...(options.body?{"Content-Type":"application/json"}:{}),
@@ -1008,7 +455,6 @@ async function api(path,options={}){
  };
 
  let response;
-
  try{
   response=await fetch(API_BASE_URL+path,{
    method:options.method||"GET",
@@ -1023,38 +469,32 @@ async function api(path,options={}){
 
  const raw=await response.text();
  let data={};
-
- try{
-  data=raw?JSON.parse(raw):{};
- }catch(e){
-  throw new Error("The server returned an invalid response.");
- }
+ try{data=raw?JSON.parse(raw):{}}
+ catch(e){throw new Error("The server returned an invalid response.")}
 
  if(response.status===401){
   goToLogin();
   throw new Error("Your login session has expired.");
  }
-
  if(response.status===403){
   throw new Error(data.message||data.error||"Sub-Admin access required.");
  }
-
  if(!response.ok||data.success===false){
   throw new Error(data.message||data.error||"Server request failed ("+response.status+").");
  }
-
  return unwrap(data);
 }
 
-/* INVITE LINK */
+/* ACCOUNT */
 
-function makeInviteLink(code){
- if(!code)throw new Error("Your Sub-Admin invite code is missing.");
+async function loadAccount(){
+ const data=await api("/auth/me");
+ const user=data.user||data;
+ $("adminName").textContent=user.username||"Sub-Admin";
 
- const url=new URL(LOGIN_PAGE,window.location.href);
- url.searchParams.set("subadmin",String(code).trim());
-
- return url.href;
+ const code=user.referral_code||"";
+ $("inviteLink").value=code||"Referral code unavailable";
+ return user;
 }
 
 /* DASHBOARD */
@@ -1062,23 +502,19 @@ function makeInviteLink(code){
 async function loadDashboard(){
  try{
   const data=await api("/subadmin/dashboard");
-  const account=data.account||data.dashboard||{};
+  const dashboard=data.dashboard||{};
 
-  if(!account.id)throw new Error("Dashboard account was not found.");
-
-  currentAccount=account;
-
-  $("adminName").textContent=account.username||"Sub-Admin";
-  $("balanceValue").textContent=numberText(account.balance);
-  $("customerCount").textContent=numberText(data.customer_count??account.customer_count);
-  $("allocatedValue").textContent=numberText(data.total_allocated??account.total_allocated);
-  $("inviteLink").value=makeInviteLink(account.subadmin_invite_code);
-
+  $("balanceValue").textContent=numberText(dashboard.balance);
+  $("customerCount").textContent=numberText(dashboard.totalCustomers);
+  $("allocatedValue").textContent=numberText(dashboard.transfers?.totalPoints);
+  $("pendingCount").textContent=numberText(dashboard.pendingDeposits);
+  $("pendingBadge").textContent=numberText(dashboard.pendingDeposits)+" Pending";
  }catch(e){
   $("balanceValue").textContent="—";
   $("customerCount").textContent="—";
   $("allocatedValue").textContent="—";
-  $("inviteLink").value="Unable to load registration link";
+  $("pendingCount").textContent="—";
+  $("pendingBadge").textContent="Unavailable";
   showNotice(e.message,"error");
  }
 }
@@ -1087,76 +523,68 @@ async function loadDashboard(){
 
 async function loadCustomers(){
  const body=$("customersBody");
-
- body.innerHTML='<tr><td colspan="6" class="loading">Loading customers...</td></tr>';
+ body.innerHTML='<tr><td colspan="5" class="loading">Loading customers...</td></tr>';
 
  try{
-  const data=await api("/subadmin/users");
-  const rows=Array.isArray(data.users)?data.users:[];
+  const data=await api("/subadmin/customers?limit=100&offset=0");
+  const rows=Array.isArray(data.customers)?data.customers:[];
 
   if(!rows.length){
-   body.innerHTML='<tr><td colspan="6" class="empty">No customers registered yet.</td></tr>';
+   body.innerHTML='<tr><td colspan="5" class="empty">No customers registered yet.</td></tr>';
    return;
   }
 
   body.innerHTML=rows.map(user=>{
    const status=String(user.status||"unknown").toLowerCase();
-
    return '<tr>'+
     '<td><strong>'+safe(user.id)+'</strong></td>'+
     '<td>'+safe(user.username)+'</td>'+
-    '<td>'+safe(user.email)+'</td>'+
     '<td>'+numberText(user.balance)+'</td>'+
     '<td><span class="pill '+(status==="active"?"":"suspended")+'">'+safe(status)+'</span></td>'+
     '<td>'+dateText(user.created_at)+'</td>'+
    '</tr>';
   }).join("");
-
  }catch(e){
-  body.innerHTML='<tr><td colspan="6" class="empty">'+safe(e.message)+'</td></tr>';
+  body.innerHTML='<tr><td colspan="5" class="empty">'+safe(e.message)+'</td></tr>';
  }
 }
 
-/* POINT HISTORY */
+/* WALLET HISTORY */
 
 async function loadHistory(){
  const body=$("historyBody");
-
- body.innerHTML='<tr><td colspan="4" class="loading">Loading history...</td></tr>';
+ body.innerHTML='<tr><td colspan="5" class="loading">Loading history...</td></tr>';
 
  try{
-  const data=await api("/subadmin/point-history");
-  const rows=Array.isArray(data.transfers)?data.transfers:[];
+  const data=await api("/subadmin/transactions?limit=100&offset=0");
+  const rows=Array.isArray(data.transactions)?data.transactions:[];
 
   if(!rows.length){
-   body.innerHTML='<tr><td colspan="4" class="empty">No point distributions yet.</td></tr>';
+   body.innerHTML='<tr><td colspan="5" class="empty">No wallet transactions yet.</td></tr>';
    return;
   }
 
   body.innerHTML=rows.map(item=>
    '<tr>'+
     '<td>'+dateText(item.created_at)+'</td>'+
-    '<td>'+safe(item.customer_id)+'</td>'+
+    '<td>'+safe(item.type)+'</td>'+
     '<td><strong>'+numberText(item.amount)+'</strong></td>'+
     '<td>'+safe(item.reference)+'</td>'+
+    '<td>'+safe(item.description)+'</td>'+
    '</tr>'
   ).join("");
-
  }catch(e){
-  body.innerHTML='<tr><td colspan="4" class="empty">'+safe(e.message)+'</td></tr>';
+  body.innerHTML='<tr><td colspan="5" class="empty">'+safe(e.message)+'</td></tr>';
  }
 }
 
-/* DEPOSIT NOTIFICATIONS */
+/* DEPOSIT ALERTS */
 
 function notifyNewDeposit(deposit){
  const username=deposit.username||("Customer #"+deposit.user_id);
  const amount=numberText(deposit.amount);
 
- showNotice(
-  "New deposit request received from "+username+" — "+amount+" points.",
-  "warning"
- );
+ showNotice("New deposit request received from "+username+" — "+amount+".","warning");
 
  if("Notification" in window&&Notification.permission==="granted"){
   try{
@@ -1164,14 +592,12 @@ function notifyNewDeposit(deposit){
     body:username+" submitted a deposit request for "+amount+".",
     tag:"glo365-deposit-"+deposit.id
    });
-
    notification.onclick=()=>{
     window.focus();
     $("depositPanel").open=true;
     $("depositPanel").scrollIntoView({behavior:"smooth"});
     notification.close();
    };
-
   }catch(e){}
  }
 }
@@ -1180,9 +606,7 @@ function notifyNewDeposit(deposit){
 
 async function loadDeposits(options={}){
  if(depositRequestBusy)return;
-
  depositRequestBusy=true;
-
  const box=$("depositList");
 
  if(options.showLoading){
@@ -1190,13 +614,10 @@ async function loadDeposits(options={}){
  }
 
  try{
-  const data=await api("/subadmin/deposits");
+  const data=await api("/subadmin/deposits?limit=100&offset=0");
   const rows=Array.isArray(data.deposits)?data.deposits:[];
 
-  const pending=rows.filter(d=>
-   String(d.status||"").toLowerCase()==="pending"
-  );
-
+  const pending=rows.filter(d=>String(d.status||"").toLowerCase()==="pending");
   $("pendingCount").textContent=numberText(pending.length);
   $("pendingBadge").textContent=pending.length+" Pending";
 
@@ -1204,9 +625,7 @@ async function loadDeposits(options={}){
 
   if(!firstDepositLoad){
    for(const deposit of pending){
-    const id=String(deposit.id);
-
-    if(!knownPendingIds.has(id)){
+    if(!knownPendingIds.has(String(deposit.id))){
      notifyNewDeposit(deposit);
     }
    }
@@ -1223,177 +642,124 @@ async function loadDeposits(options={}){
   rows.sort((a,b)=>{
    const ap=String(a.status).toLowerCase()==="pending"?1:0;
    const bp=String(b.status).toLowerCase()==="pending"?1:0;
-
    if(ap!==bp)return bp-ap;
-
    return new Date(b.created_at||0)-new Date(a.created_at||0);
   });
 
   box.innerHTML=rows.map(deposit=>{
    const status=String(deposit.status||"pending").toLowerCase();
    const isPending=status==="pending";
-   const username=deposit.username||("Customer #"+deposit.user_id);
 
    return '<article class="deposit-card '+safe(status)+'">'+
-
     '<div class="deposit-top">'+
-     '<div><strong>'+safe(username)+'</strong>'+
+     '<div><strong>'+safe(deposit.username||("Customer #"+deposit.user_id))+'</strong>'+
      '<p>Customer ID: '+safe(deposit.user_id)+'</p></div>'+
-     '<span class="pill '+(
-      isPending?"pending":
-      status==="approved"?"":"rejected"
-     )+'">'+safe(status.toUpperCase())+'</span>'+
+     '<span class="pill '+(isPending?"pending":status==="approved"?"":"rejected")+'">'+safe(status.toUpperCase())+'</span>'+
     '</div>'+
 
-    '<div class="deposit-amount">'+
-     numberText(deposit.amount)+
-     ' <span style="font-size:11px;font-weight:600">'+
-     safe(deposit.currency||"DEMO")+'</span>'+
+    '<div class="deposit-amount">'+numberText(deposit.amount)+
+     ' <span style="font-size:11px;font-weight:600">PAYMENT AMOUNT</span>'+
     '</div>'+
 
     '<div class="deposit-meta">'+
-
-     '<div class="meta-item">'+
-      '<small>PAYMENT METHOD</small>'+
-      '<strong>'+safe(deposit.method||"—")+'</strong>'+
-     '</div>'+
-
-     '<div class="meta-item">'+
-      '<small>PAYMENT ACCOUNT</small>'+
-      '<strong>'+safe(deposit.payment_account||"—")+'</strong>'+
-     '</div>'+
-
-     '<div class="meta-item">'+
-      '<small>SENDER ACCOUNT</small>'+
-      '<strong>'+safe(deposit.sender_account||"—")+'</strong>'+
-     '</div>'+
-
-     '<div class="meta-item">'+
-      '<small>TRANSACTION ID</small>'+
-      '<strong>'+safe(deposit.transaction_id||"—")+'</strong>'+
-     '</div>'+
-
-     '<div class="meta-item">'+
-      '<small>REQUEST DATE</small>'+
-      '<strong>'+dateText(deposit.created_at)+'</strong>'+
-     '</div>'+
-
-     '<div class="meta-item">'+
-      '<small>REQUEST ID</small>'+
-      '<strong>#'+safe(deposit.id)+'</strong>'+
-     '</div>'+
-
+     '<div class="meta-item"><small>PAYMENT METHOD ID</small><strong>'+safe(deposit.payment_method_id||"—")+'</strong></div>'+
+     '<div class="meta-item"><small>TRANSACTION REFERENCE</small><strong>'+safe(deposit.transaction_ref||"—")+'</strong></div>'+
+     '<div class="meta-item"><small>POINT RATE</small><strong>'+numberText(deposit.rate_amount)+' → '+numberText(deposit.rate_points)+' points</strong></div>'+
+     '<div class="meta-item"><small>CREDITED POINTS</small><strong>'+numberText(deposit.credited_points)+'</strong></div>'+
+     '<div class="meta-item"><small>REQUEST DATE</small><strong>'+dateText(deposit.created_at)+'</strong></div>'+
+     '<div class="meta-item"><small>REQUEST ID</small><strong>#'+safe(deposit.id)+'</strong></div>'+
     '</div>'+
 
-    (deposit.rejection_reason?
-     '<p><b>Review note:</b> '+safe(deposit.rejection_reason)+'</p>':'')+
+    (deposit.admin_note?'<p><b>Review note:</b> '+safe(deposit.admin_note)+'</p>':'')+
 
     (isPending?
      '<div class="deposit-actions">'+
-      '<button class="btn green" type="button" data-deposit-action="approved" data-id="'+safe(deposit.id)+'">✓ Approve</button>'+
-      '<button class="btn danger" type="button" data-deposit-action="rejected" data-id="'+safe(deposit.id)+'">✕ Reject</button>'+
+      '<button class="btn green" type="button" data-deposit-action="approve" data-id="'+safe(deposit.id)+'">✓ Approve</button>'+
+      '<button class="btn danger" type="button" data-deposit-action="reject" data-id="'+safe(deposit.id)+'">✕ Reject</button>'+
      '</div>':
-
      '<p style="margin-top:12px">Reviewed: '+dateText(deposit.reviewed_at)+'</p>'
     )+
-
    '</article>';
-
   }).join("");
 
  }catch(e){
   $("pendingCount").textContent="—";
   $("pendingBadge").textContent="Unavailable";
   box.innerHTML='<div class="empty">'+safe(e.message||"Unable to load deposits.")+'</div>';
-
  }finally{
   depositRequestBusy=false;
  }
 }
 
-/* APPROVE / REJECT DEPOSIT */
+/* APPROVE / REJECT */
 
 $("depositList").addEventListener("click",async event=>{
  const button=event.target.closest("button[data-deposit-action]");
-
  if(!button||button.disabled)return;
 
  const id=button.dataset.id;
- const status=button.dataset.depositAction;
+ const action=button.dataset.depositAction;
+ if(!id||!["approve","reject"].includes(action))return;
 
- if(!id||!["approved","rejected"].includes(status))return;
+ const isApprove=action==="approve";
+ const promptText=isApprove?
+  "Approve this deposit? The amount of points will be deducted from your Sub-Admin wallet and credited to the customer.":
+  "Enter a reason for rejecting this deposit:";
 
- const isApprove=status==="approved";
+ let note=isApprove?"Approved by Sub-Admin":prompt(promptText);
+ if(note===null)return;
+ note=String(note).trim();
 
- const confirmed=confirm(
-  isApprove?
-  "Approve this deposit? The customer's points will be credited.":
-  "Reject this deposit request?"
- );
-
- if(!confirmed)return;
-
- button.disabled=true;
- button.textContent=isApprove?"Approving...":"Rejecting...";
-
- const card=button.closest(".deposit-card");
-
- if(card){
-  card.querySelectorAll("button").forEach(b=>b.disabled=true);
+ if(!isApprove&&!note){
+  showNotice("Rejection reason is required.","error");
+  return;
  }
 
+ if(isApprove&&!confirm(promptText))return;
+
+ const card=button.closest(".deposit-card");
+ if(card)card.querySelectorAll("button").forEach(b=>b.disabled=true);
+
  try{
-  const result=await api(
-   "/subadmin/deposits/"+encodeURIComponent(id)+"/review",
-   {
-    method:"POST",
-    body:JSON.stringify({
-     status,
-     admin_note:isApprove?
-      "Approved by Sub-Admin":
-      "Rejected by Sub-Admin"
-    })
-   }
-  );
+  const endpoint="/subadmin/deposits/"+encodeURIComponent(id)+"/"+action;
+  await api(endpoint,{
+   method:"POST",
+   body:JSON.stringify(isApprove?{note}:{reason:note})
+  });
 
   showNotice(
    isApprove?
-    "Deposit approved successfully. Customer points have been credited.":
+    "Deposit approved. Sub-Admin wallet debited and customer points credited.":
     "Deposit rejected successfully.",
    "success"
   );
 
-  await Promise.all([
-   loadDeposits(),
-   loadDashboard(),
-   loadCustomers()
-  ]);
-
+  await Promise.all([loadDeposits(),loadDashboard(),loadCustomers(),loadHistory()]);
  }catch(e){
   showNotice(e.message||"Unable to review deposit.","error");
   await loadDeposits();
  }
 });
 
-/* PAYMENT CHANNELS */
+/* PAYMENT METHODS */
 
 function resetPaymentForm(){
  $("paymentForm").reset();
  $("paymentId").value="";
  $("paymentCurrency").value="BDT";
+ $("rateAmount").value="";
+ $("ratePoints").value="";
  $("paymentSaveButton").textContent="Add Deposit Channel";
  $("paymentCancelButton").style.display="none";
 }
 
 async function loadPaymentMethods(){
  const box=$("paymentMethodsList");
-
  box.innerHTML='<div class="loading">Loading deposit channels...</div>';
 
  try{
   const data=await api("/subadmin/payment-methods");
-
-  paymentMethods=Array.isArray(data.methods)?data.methods:[];
+  paymentMethods=Array.isArray(data.paymentMethods)?data.paymentMethods:[];
 
   if(!paymentMethods.length){
    box.innerHTML='<div class="empty">No deposit channels added yet.</div>';
@@ -1401,38 +767,23 @@ async function loadPaymentMethods(){
   }
 
   box.innerHTML=paymentMethods.map(method=>{
-   const active=method.active===true;
+   const active=Number(method.active)===1||method.active===true;
 
    return '<article class="payment-card">'+
-
     '<div class="payment-card-top">'+
      '<strong>'+safe(method.name)+'</strong>'+
-     '<span class="pill '+(active?"":"suspended")+'">'+
-      (active?"ACTIVE":"INACTIVE")+
-     '</span>'+
+     '<span class="pill '+(active?"":"suspended")+'">'+(active?"ACTIVE":"INACTIVE")+'</span>'+
     '</div>'+
-
-    '<p><b>Channel:</b> '+safe(method.preset||"Custom")+
-    ' · <b>Account:</b> '+safe(method.account)+'</p>'+
-
-    '<p><b>Label:</b> '+safe(method.label||"—")+
-    ' · <b>Currency:</b> '+safe(method.currency||"BDT")+'</p>'+
-
-    (method.instructions?
-     '<p><b>Instructions:</b> '+safe(method.instructions)+'</p>':'')+
-
+    '<p><b>Account:</b> '+safe(method.account)+'</p>'+
+    '<p><b>Label:</b> '+safe(method.label||"—")+' · <b>Currency:</b> '+safe(method.currency||"BDT")+'</p>'+
+    '<p><b>Rate:</b> '+numberText(method.rate_amount)+' '+safe(method.currency||"BDT")+
+    ' = '+numberText(method.rate_points)+' DEMO points</p>'+
+    (method.instructions?'<p><b>Instructions:</b> '+safe(method.instructions)+'</p>':'')+
     '<div class="payment-actions" style="margin-top:10px">'+
      '<button class="btn secondary small" type="button" data-action="edit" data-id="'+safe(method.id)+'">Edit</button>'+
-
-     '<button class="btn small '+(active?"danger":"green")+
-     '" type="button" data-action="toggle" data-id="'+safe(method.id)+
-     '" data-active="'+(active?"true":"false")+'">'+
-     (active?"Deactivate":"Activate")+
-     '</button>'+
+     '<button class="btn small '+(active?"danger":"green")+'" type="button" data-action="toggle" data-id="'+safe(method.id)+'" data-active="'+(active?"true":"false")+'">'+(active?"Deactivate":"Activate")+'</button>'+
     '</div>'+
-
    '</article>';
-
   }).join("");
 
  }catch(e){
@@ -1446,26 +797,30 @@ $("paymentForm").addEventListener("submit",async event=>{
  event.preventDefault();
 
  const button=$("paymentSaveButton");
-
  if(button.disabled)return;
 
  const id=$("paymentId").value;
-
  const payload={
-  preset:$("paymentPreset").value,
   name:$("paymentName").value.trim(),
   label:$("paymentLabel").value.trim(),
   account:$("paymentAccount").value.trim(),
   currency:$("paymentCurrency").value.trim().toUpperCase(),
-  instructions:$("paymentInstructions").value.trim()
+  instructions:$("paymentInstructions").value.trim(),
+  rateAmount:Number($("rateAmount").value),
+  ratePoints:Number($("ratePoints").value)
  };
 
- if(
-  !payload.name||
-  !payload.account||
-  !/^[A-Z0-9]{2,10}$/.test(payload.currency)
- ){
-  showNotice("Enter a channel name, account and valid currency.","error");
+ if(!payload.name||!payload.account){
+  showNotice("Payment method name and account are required.","error");
+  return;
+ }
+ if(!/^[A-Z]{3,5}$/.test(payload.currency)){
+  showNotice("Enter a valid currency code.","error");
+  return;
+ }
+ if(!Number.isFinite(payload.rateAmount)||payload.rateAmount<=0||
+    !Number.isFinite(payload.ratePoints)||payload.ratePoints<=0){
+  showNotice("Enter valid payment amount and points rate.","error");
   return;
  }
 
@@ -1478,90 +833,64 @@ $("paymentForm").addEventListener("submit",async event=>{
     "/subadmin/payment-methods/"+encodeURIComponent(id):
     "/subadmin/payment-methods",
    {
-    method:id?"PATCH":"POST",
+    method:id?"PUT":"POST",
     body:JSON.stringify(payload)
    }
   );
 
-  showNotice(
-   id?"Deposit channel updated.":"Deposit channel added.",
-   "success"
-  );
-
+  showNotice(id?"Deposit channel updated.":"Deposit channel added.","success");
   resetPaymentForm();
   await loadPaymentMethods();
-
  }catch(e){
   showNotice(e.message,"error");
-
  }finally{
   button.disabled=false;
-  button.textContent=$("paymentId").value?
-   "Save Changes":"Add Deposit Channel";
+  button.textContent=$("paymentId").value?"Save Changes":"Add Deposit Channel";
  }
 });
 
-/* EDIT / ACTIVATE PAYMENT METHOD */
+/* EDIT / ACTIVATE / DEACTIVATE */
 
 $("paymentMethodsList").addEventListener("click",async event=>{
  const button=event.target.closest("button[data-action]");
-
- if(!button)return;
+ if(!button||button.disabled)return;
 
  const id=String(button.dataset.id||"");
-
  const method=paymentMethods.find(item=>String(item.id)===id);
-
  if(!method)return;
 
  if(button.dataset.action==="edit"){
   $("paymentId").value=method.id;
-  $("paymentPreset").value=method.preset||"Other";
-
-  if(![...$("paymentPreset").options].some(
-   o=>o.value===$("paymentPreset").value
-  )){
-   $("paymentPreset").value="Other";
-  }
-
   $("paymentName").value=method.name||"";
   $("paymentLabel").value=method.label||"";
   $("paymentAccount").value=method.account||"";
   $("paymentCurrency").value=method.currency||"BDT";
   $("paymentInstructions").value=method.instructions||"";
+  $("rateAmount").value=method.rate_amount??"";
+  $("ratePoints").value=method.rate_points??"";
 
+  $("paymentPreset").value="Other";
   $("paymentSaveButton").textContent="Save Changes";
   $("paymentCancelButton").style.display="inline-block";
-
   $("paymentPanel").open=true;
   $("paymentPanel").scrollIntoView({behavior:"smooth"});
-
   return;
  }
 
  if(button.dataset.action==="toggle"){
   const nextActive=button.dataset.active!=="true";
-
   button.disabled=true;
 
   try{
    await api(
-    "/subadmin/payment-methods/"+encodeURIComponent(id),
+    "/subadmin/payment-methods/"+encodeURIComponent(id)+"/status",
     {
      method:"PATCH",
      body:JSON.stringify({active:nextActive})
     }
    );
-
-   showNotice(
-    nextActive?
-     "Deposit channel activated.":
-     "Deposit channel deactivated.",
-    "success"
-   );
-
+   showNotice(nextActive?"Deposit channel activated.":"Deposit channel deactivated.","success");
    await loadPaymentMethods();
-
   }catch(e){
    showNotice(e.message,"error");
    button.disabled=false;
@@ -1572,17 +901,13 @@ $("paymentMethodsList").addEventListener("click",async event=>{
 $("paymentCancelButton").addEventListener("click",resetPaymentForm);
 $("paymentRefresh").addEventListener("click",loadPaymentMethods);
 
-/* COPY INVITE LINK */
+/* COPY REFERRAL CODE */
 
 $("copyInviteButton").addEventListener("click",async()=>{
  const value=$("inviteLink").value;
 
- if(
-  !value||
-  value.includes("Loading")||
-  value.includes("Unable")
- ){
-  showNotice("Invite link is not ready yet.","error");
+ if(!value||value.includes("Loading")||value.includes("unavailable")){
+  showNotice("Referral code is not available.","error");
   return;
  }
 
@@ -1593,102 +918,28 @@ $("copyInviteButton").addEventListener("click",async()=>{
    $("inviteLink").select();
    document.execCommand("copy");
   }
-
-  showNotice("Invite link copied successfully.","success");
-
+  showNotice("Referral code copied successfully.","success");
  }catch(e){
-  showNotice("Select and copy the link manually.","error");
+  showNotice("Select and copy the referral code manually.","warning");
  }
 });
 
-/* POINT DISTRIBUTION */
-
-$("transferForm").addEventListener("submit",async event=>{
- event.preventDefault();
-
- if(busy)return;
-
- const customerId=Number($("customerId").value);
- const amount=Number($("transferAmount").value);
-
- if(
-  !Number.isSafeInteger(customerId)||
-  customerId<1||
-  !Number.isFinite(amount)||
-  amount<=0||
-  Math.round(amount*100)!==amount*100
- ){
-  showNotice("Enter a valid Customer ID and points amount.","error");
-  return;
- }
-
- busy=true;
-
- const button=$("transferButton");
- button.disabled=true;
- button.textContent="SENDING...";
-
- try{
-  const result=await api(
-   "/subadmin/users/"+customerId+"/points",
-   {
-    method:"POST",
-    body:JSON.stringify({amount})
-   }
-  );
-
-  showNotice(
-   result.message||"Points transferred successfully.",
-   "success"
-  );
-
-  $("transferForm").reset();
-
-  await Promise.all([
-   loadDashboard(),
-   loadCustomers(),
-   loadHistory()
-  ]);
-
- }catch(e){
-  showNotice(e.message,"error");
-
- }finally{
-  busy=false;
-  button.disabled=false;
-  button.textContent="Send Points";
- }
-});
-
-/* BROWSER NOTIFICATIONS */
+/* NOTIFICATIONS */
 
 $("notificationButton").addEventListener("click",async()=>{
  if(!("Notification" in window)){
-  showNotice(
-   "This browser does not support desktop notifications. Dashboard alerts will still work.",
-   "info"
-  );
+  showNotice("This browser does not support desktop notifications. Dashboard alerts will still work.","info");
   return;
  }
 
  try{
   const permission=await Notification.requestPermission();
-
   if(permission==="granted"){
-   showNotice(
-    "Browser notifications enabled. Keep the dashboard open to receive deposit alerts.",
-    "success"
-   );
-
+   showNotice("Browser notifications enabled. Keep the dashboard open to receive deposit alerts.","success");
    $("notificationButton").textContent="Alerts Enabled";
-
   }else{
-   showNotice(
-    "Notification permission was not granted. In-dashboard alerts will still work.",
-    "warning"
-   );
+   showNotice("Notification permission was not granted. In-dashboard alerts will still work.","warning");
   }
-
  }catch(e){
   showNotice("Could not enable browser notifications.","error");
  }
@@ -1698,8 +949,8 @@ $("notificationButton").addEventListener("click",async()=>{
 
 async function refreshAll(){
  clearNotice();
-
  await Promise.all([
+  loadAccount().catch(e=>showNotice(e.message,"error")),
   loadDashboard(),
   loadCustomers(),
   loadHistory(),
@@ -1711,52 +962,41 @@ async function refreshAll(){
 $("refreshButton").addEventListener("click",refreshAll);
 $("customersRefresh").addEventListener("click",loadCustomers);
 $("historyRefresh").addEventListener("click",loadHistory);
-
-$("depositRefresh").addEventListener("click",()=>{
- loadDeposits({showLoading:true});
-});
+$("depositRefresh").addEventListener("click",()=>loadDeposits({showLoading:true}));
 
 /* AUTO DEPOSIT CHECK */
 
 function startDepositPolling(){
  if(pollingTimer)clearInterval(pollingTimer);
-
  pollingTimer=setInterval(()=>{
-  if(document.visibilityState==="visible"){
-   loadDeposits();
-  }
+  if(document.visibilityState==="visible")loadDeposits();
  },20000);
 }
 
 document.addEventListener("visibilitychange",()=>{
- if(document.visibilityState==="visible"){
-  loadDeposits();
- }
+ if(document.visibilityState==="visible")loadDeposits();
 });
 
 /* LOGOUT */
 
 $("logoutButton").addEventListener("click",()=>{
  if(pollingTimer)clearInterval(pollingTimer);
-
  clearToken();
  location.replace(LOGIN_PAGE);
 });
 
-/* COLLAPSIBLE OPTION CARDS */
+/* COLLAPSIBLE CARDS */
 
 document.querySelectorAll(".option-card").forEach(card=>{
  card.addEventListener("toggle",()=>{
   if(!card.open)return;
-
-  // Keep only one option expanded at a time.
   document.querySelectorAll(".option-card").forEach(other=>{
    if(other!==card)other.open=false;
   });
  });
 });
 
-/* START DASHBOARD */
+/* START */
 
 document.addEventListener("DOMContentLoaded",async()=>{
  if(!getToken()){
@@ -1765,6 +1005,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  }
 
  await Promise.all([
+  loadAccount().catch(e=>showNotice(e.message,"error")),
   loadDashboard(),
   loadCustomers(),
   loadHistory(),
@@ -1775,6 +1016,5 @@ document.addEventListener("DOMContentLoaded",async()=>{
  startDepositPolling();
 });
 </script>
-
 </body>
 </html>
