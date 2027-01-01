@@ -92,6 +92,18 @@ header:before{
 .menu a.support-card{background:linear-gradient(140deg,#e9fff5,#d1f7e5);border-color:#b4ebcf}
 .menu a.support-card strong{color:#087a43}
 
+/* SUB-ADMIN SETTINGS CARD */
+.menu a.subadmin-card{
+ background:linear-gradient(140deg,#eaf0ff,#dce6ff);
+ border-color:#b9caff;
+}
+.menu a.subadmin-card .emoji{
+ background:#d8e2ff;
+}
+.menu a.subadmin-card strong{
+ color:#354fa5;
+}
+
 button{border:0;border-radius:11px;padding:11px;font-weight:bold}
 button:disabled{opacity:.55;cursor:not-allowed}
 .primary{background:linear-gradient(120deg,#087acb,#20a9ec);color:white;width:100%;box-shadow:0 5px 12px #087acb25}
@@ -243,6 +255,13 @@ footer{text-align:center;color:#8ca0b2;font-size:10px;padding:17px}
  </div>
 
  <div class="menu">
+
+  <!-- SUB-ADMIN SETTINGS -->
+  <a href="subadmin-maintanange.html" class="subadmin-card">
+   <span class="emoji">👨‍💼</span>
+   <strong>Sub-Admin Settings</strong>
+  </a>
+
   <a href="admin-affiliates.html"><span class="emoji">🤝</span><strong>Affiliates</strong></a>
   <a href="admin-users.html"><span class="emoji">👥</span><strong>Users</strong></a>
   <a href="admin-deposits.html" class="deposit-card"><span class="emoji">💰</span><strong>Deposit Management</strong></a>
@@ -435,21 +454,6 @@ async function api(path,options={}){
  return data;
 }
 
-function setText(id,value){
- const element=document.getElementById(id);
- if(!element)return;
-
- if(value===null||value===undefined||value===""){
-  element.textContent="—";
-  return;
- }
-
- const number=Number(value);
- element.textContent=Number.isFinite(number)
-  ?number.toLocaleString()
-  :String(value);
-}
-
 /* ADMIN AUTHENTICATION */
 
 async function requireAdmin(){
@@ -530,6 +534,21 @@ async function loadDashboard(){
   showNotice("Dashboard error: "+error.message);
   return false;
  }
+}
+
+function setText(id,value){
+ const element=document.getElementById(id);
+ if(!element)return;
+
+ if(value===null||value===undefined||value===""){
+  element.textContent="—";
+  return;
+ }
+
+ const number=Number(value);
+ element.textContent=Number.isFinite(number)
+  ?number.toLocaleString()
+  :String(value);
 }
 
 /* NOTIFICATION RESULT */
