@@ -144,10 +144,9 @@ async function createSession(userId, env) {
       token_hash,
       expires_at,
       revoked_at,
-      created_at,
-      last_used_at
+      created_at
     )
-    VALUES (?, ?, ?, ?, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    VALUES (?, ?, ?, ?, NULL, CURRENT_TIMESTAMP)
   `).bind(
     crypto.randomUUID(),
     String(userId),
