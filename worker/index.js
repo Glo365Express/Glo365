@@ -23,6 +23,9 @@ import { handleDrawSettingsRoutes } from "./routes/draw-settings.js";
 import { handleAdminAffiliateRoutes } from "./routes/affiliate.js";
 import { handleSubAdminRoutes } from "./routes/subadmin.js";
 
+// Primary Super Admin - Sub-Admin Management
+import { handleAdminSubAdminRoutes } from "./routes/admin-subadmins.js";
+
 import { handleVerificationRoutes } from "./routes/verification.js";
 import { handleSupportRoutes } from "./routes/support.js";
 import { handleThreeUpRoutes } from "./routes/threeup.js";
@@ -567,6 +570,21 @@ async function handleApi(request, env, url) {
   ====================================== */
 
   result = await handleDrawSettingsRoutes(
+    request,
+    env,
+    url
+  );
+
+  if (result !== null) return result;
+
+  /* ======================================
+     PRIMARY ADMIN - SUB-ADMIN MANAGEMENT
+
+     Must run before general Admin routes.
+     Only Primary Super Admin can access.
+  ====================================== */
+
+  result = await handleAdminSubAdminRoutes(
     request,
     env,
     url
