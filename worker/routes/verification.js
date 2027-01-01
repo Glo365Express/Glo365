@@ -1,4 +1,3 @@
-
 /**
  * GLO 365 - User Verification Routes
  * Cloudflare Workers + D1
@@ -14,6 +13,8 @@
  * GET   /api/admin/verifications
  * GET   /api/admin/verifications/:userId
  * PATCH /api/admin/verifications/:userId
+ *
+ * User IDs: TEXT / UUID
  */
 
 import { authenticate } from "../middleware/auth.js";
@@ -53,7 +54,10 @@ function hexToBytes(hex) {
   const bytes = new Uint8Array(32);
 
   for (let i = 0; i < 32; i++) {
-    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    bytes[i] = parseInt(
+      hex.slice(i * 2, i * 2 + 2),
+      16
+    );
   }
 
   return bytes;
@@ -99,7 +103,10 @@ async function getEncryptionKey(env) {
 
 async function encryptValue(value, env) {
   const key = await getEncryptionKey(env);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
+
+  const iv = crypto.getRandomValues(
+    new Uint8Array(12)
+  );
 
   const encrypted = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
@@ -145,13 +152,19 @@ function maskValue(value, first = 1, last = 2) {
 
   return (
     text.slice(0, first) +
-    "*".repeat(Math.min(8, text.length - first - last)) +
+    "*".repeat(
+      Math.min(8, text.length - first - last)
+    ) +
     text.slice(-last)
   );
 }
 
 function validateVerificationInput(body) {
-  const legalName = cleanText(body.legal_name, 120);
+  const legalName = cleanText(
+    body.legal_name,
+    120
+  );
+
   const documentType = cleanText(
     body.document_type,
     20
@@ -162,36 +175,55 @@ function validateVerificationInput(body) {
     40
   ).toUpperCase();
 
-  const phone = cleanText(body.phone, 20);
-  const email = cleanText(body.email, 150).toLowerCase();
+  const phone = cleanText(
+    body.phone,
+    20
+  );
+
+  const email = cleanText(
+    body.email,
+    150
+  ).toLowerCase();
 
   if (
     legalName.length < 3 ||
     !/^[\p{L}\p{M} .'-]+$/u.test(legalName)
   ) {
-    return { error: "Enter a valid legal name." };
+    return {
+      error: "Enter a valid legal name."
+    };
   }
 
-  if (!["NID", "PASSPORT"].includes(documentType)) {
-    return { error: "Document type must be NID or PASSPORT." };
+  if (
+    !["NID", "PASSPORT"].includes(documentType)
+  ) {
+    return {
+      error: "Document type must be NID or PASSPORT."
+    };
   }
 
   if (
     documentNumber.length < 5 ||
     !/^[A-Z0-9-]+$/.test(documentNumber)
   ) {
-    return { error: "Invalid document number." };
+    return {
+      error: "Invalid document number."
+    };
   }
 
   if (!/^\+?[0-9]{8,15}$/.test(phone)) {
-    return { error: "Enter a valid phone number." };
+    return {
+      error: "Enter a valid phone number."
+    };
   }
 
   if (
     email.length > 150 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   ) {
-    return { error: "Enter a valid email address." };
+    return {
+      error: "Enter a valid email address."
+    };
   }
 
   return {
@@ -206,13 +238,25 @@ function validateVerificationInput(body) {
 }
 
 async function publicVerificationView(row, env) {
-  const name = await decryptValue(row.legal_name_enc, env);
+  const name = await decryptValue(
+    row.legal_name_enc,
+    env
+  );
+
   const document = await decryptValue(
     row.document_number_enc,
     env
   );
-  const phone = await decryptValue(row.phone_enc, env);
-  const email = await decryptValue(row.email_enc, env);
+
+  const phone = await decryptValue(
+    row.phone_enc,
+    env
+  );
+
+  const email = await decryptValue(
+    row.email_enc,
+    env
+  );
 
   return {
     id: row.id,
@@ -258,6 +302,33 @@ function isEncryptionError(error) {
   ].includes(error?.message);
 }
 
+/**
+ * Decode and validate a TEXT / UUID User ID
+ * from the Admin verification URL.
+ */
+function getTargetUserId(match) {
+  if (!match || !match[1]) {
+    return "";
+  }
+
+  try {
+    const targetUserId = decodeURIComponent(
+      match[1]
+    ).trim();
+
+    if (
+      !targetUserId ||
+      targetUserId.length > 128
+    ) {
+      return "";
+    }
+
+    return targetUserId;
+  } catch {
+    return "";
+  }
+}
+
 export async function handleVerificationRoutes(
   request,
   env,
@@ -266,13 +337,17 @@ export async function handleVerificationRoutes(
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
+  // =========================================
+  // ROUTE MATCHING
+  // =========================================
+
   const isUserRoute =
     path === "/api/verification" ||
     path === "/api/verification/me";
 
   const isAdminRoute =
     path === "/api/admin/verifications" ||
-    /^\/api\/admin\/verifications\/\d+$/.test(path);
+    /^\/api\/admin\/verifications\/[^/]+$/.test(path);
 
   if (!isUserRoute && !isAdminRoute) {
     return null;
@@ -284,6 +359,10 @@ export async function handleVerificationRoutes(
       message: "Database is unavailable."
     }, 503);
   }
+
+  // =========================================
+  // AUTHENTICATION
+  // =========================================
 
   let auth;
 
@@ -303,7 +382,21 @@ export async function handleVerificationRoutes(
     }, 401);
   }
 
-  const userId = Number(auth.user.id);
+  // D1 User IDs are TEXT / UUID.
+  // Never convert User IDs to Number.
+  const userId = String(
+    auth.user.id ?? ""
+  ).trim();
+
+  if (
+    !userId ||
+    userId.length > 128
+  ) {
+    return json({
+      success: false,
+      message: "Invalid authenticated user ID."
+    }, 401);
+  }
 
   try {
     // =========================================
@@ -333,7 +426,10 @@ export async function handleVerificationRoutes(
       return json({
         success: true,
         submitted: true,
-        verification: await publicVerificationView(row, env)
+        verification: await publicVerificationView(
+          row,
+          env
+        )
       });
     }
 
@@ -355,7 +451,9 @@ export async function handleVerificationRoutes(
         }, 400);
       }
 
-      const checked = validateVerificationInput(body);
+      const checked = validateVerificationInput(
+        body
+      );
 
       if (checked.error) {
         return json({
@@ -425,7 +523,9 @@ export async function handleVerificationRoutes(
         userId,
         "verification_submitted",
         userId,
-        { document_type: v.documentType }
+        {
+          document_type: v.documentType
+        }
       );
 
       return json({
@@ -440,7 +540,8 @@ export async function handleVerificationRoutes(
     // =========================================
 
     if (isAdminRoute) {
-      const denied = requirePrimaryAdminPermission(auth);
+      const denied =
+        requirePrimaryAdminPermission(auth);
 
       if (denied) {
         return json({
@@ -495,7 +596,10 @@ export async function handleVerificationRoutes(
         WHERE (? = '' OR v.status = ?)
         ORDER BY v.created_at DESC
         LIMIT 200
-      `).bind(status, status).all();
+      `).bind(
+        status,
+        status
+      ).all();
 
       return json({
         success: true,
@@ -503,8 +607,12 @@ export async function handleVerificationRoutes(
       });
     }
 
+    // =========================================
+    // ADMIN: MATCH TEXT / UUID USER ID
+    // =========================================
+
     const match = path.match(
-      /^\/api\/admin\/verifications\/(\d+)$/
+      /^\/api\/admin\/verifications\/([^/]+)$/
     );
 
     // =========================================
@@ -512,13 +620,13 @@ export async function handleVerificationRoutes(
     // GET /api/admin/verifications/:userId
     // =========================================
 
-    if (match && method === "GET") {
-      const targetUserId = Number(match[1]);
+    if (
+      match &&
+      method === "GET"
+    ) {
+      const targetUserId = getTargetUserId(match);
 
-      if (
-        !Number.isSafeInteger(targetUserId) ||
-        targetUserId <= 0
-      ) {
+      if (!targetUserId) {
         return json({
           success: false,
           message: "Invalid user ID."
@@ -544,17 +652,29 @@ export async function handleVerificationRoutes(
         id: row.id,
         user_id: row.user_id,
         username: row.username,
+
         legal_name: await decryptValue(
           row.legal_name_enc,
           env
         ),
+
         document_type: row.document_type,
+
         document_number: await decryptValue(
           row.document_number_enc,
           env
         ),
-        phone: await decryptValue(row.phone_enc, env),
-        email: await decryptValue(row.email_enc, env),
+
+        phone: await decryptValue(
+          row.phone_enc,
+          env
+        ),
+
+        email: await decryptValue(
+          row.email_enc,
+          env
+        ),
+
         status: row.status,
         created_at: row.created_at,
         updated_at: row.updated_at
@@ -565,7 +685,9 @@ export async function handleVerificationRoutes(
         userId,
         "verification_sensitive_data_viewed",
         targetUserId,
-        { verification_id: row.id }
+        {
+          verification_id: row.id
+        }
       );
 
       return json({
@@ -579,25 +701,28 @@ export async function handleVerificationRoutes(
     // PATCH /api/admin/verifications/:userId
     // =========================================
 
-    if (match && method === "PATCH") {
-      const targetUserId = Number(match[1]);
-      const body = await readBody(request);
+    if (
+      match &&
+      method === "PATCH"
+    ) {
+      const targetUserId = getTargetUserId(match);
 
-      if (
-        !Number.isSafeInteger(targetUserId) ||
-        targetUserId <= 0
-      ) {
+      if (!targetUserId) {
         return json({
           success: false,
           message: "Invalid user ID."
         }, 400);
       }
 
+      const body = await readBody(request);
+
       if (
         !body ||
-        !["verified", "rejected", "corrected"].includes(
-          body.status
-        )
+        ![
+          "verified",
+          "rejected",
+          "corrected"
+        ].includes(body.status)
       ) {
         return json({
           success: false,
@@ -619,30 +744,55 @@ export async function handleVerificationRoutes(
         }, 404);
       }
 
+      // =========================================
+      // ADMIN: CORRECT VERIFICATION INFORMATION
+      // =========================================
+
       if (body.status === "corrected") {
         const current = {
           legal_name: await decryptValue(
             row.legal_name_enc,
             env
           ),
+
           document_type: row.document_type,
+
           document_number: await decryptValue(
             row.document_number_enc,
             env
           ),
-          phone: await decryptValue(row.phone_enc, env),
-          email: await decryptValue(row.email_enc, env)
+
+          phone: await decryptValue(
+            row.phone_enc,
+            env
+          ),
+
+          email: await decryptValue(
+            row.email_enc,
+            env
+          )
         };
 
         const merged = {
-          legal_name: body.legal_name ?? current.legal_name,
-          document_type: body.document_type ?? current.document_type,
-          document_number: body.document_number ?? current.document_number,
-          phone: body.phone ?? current.phone,
-          email: body.email ?? current.email
+          legal_name:
+            body.legal_name ?? current.legal_name,
+
+          document_type:
+            body.document_type ?? current.document_type,
+
+          document_number:
+            body.document_number ?? current.document_number,
+
+          phone:
+            body.phone ?? current.phone,
+
+          email:
+            body.email ?? current.email
         };
 
-        const checked = validateVerificationInput(merged);
+        const checked = validateVerificationInput(
+          merged
+        );
 
         if (checked.error) {
           return json({
@@ -666,15 +816,38 @@ export async function handleVerificationRoutes(
             updated_at = CURRENT_TIMESTAMP
           WHERE user_id = ?
         `).bind(
-          await encryptValue(v.legalName, env),
+          await encryptValue(
+            v.legalName,
+            env
+          ),
+
           v.documentType,
-          await encryptValue(v.documentNumber, env),
-          await encryptValue(v.phone, env),
-          await encryptValue(v.email, env),
+
+          await encryptValue(
+            v.documentNumber,
+            env
+          ),
+
+          await encryptValue(
+            v.phone,
+            env
+          ),
+
+          await encryptValue(
+            v.email,
+            env
+          ),
+
           userId,
           targetUserId
         ).run();
+
       } else {
+
+        // =========================================
+        // ADMIN: VERIFY OR REJECT
+        // =========================================
+
         await env.DB.prepare(`
           UPDATE user_verifications
           SET
@@ -689,12 +862,18 @@ export async function handleVerificationRoutes(
         ).run();
       }
 
+      // =========================================
+      // AUDIT LOG
+      // =========================================
+
       await writeAuditLog(
         env,
         userId,
         "verification_status_changed",
         targetUserId,
-        { status: body.status }
+        {
+          status: body.status
+        }
       );
 
       return json({
@@ -716,7 +895,8 @@ export async function handleVerificationRoutes(
       }, 503);
     }
 
-    // Avoid returning sensitive database or encryption details.
+    // Avoid returning sensitive database
+    // or encryption details.
     return json({
       success: false,
       message: "Verification request failed."
