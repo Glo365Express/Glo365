@@ -85,11 +85,12 @@ async function notifyWithdrawalRequest(
 
     if (!customer) return;
 
+    // Primary Super Admin: chawdree
     const primaryAdmin = await env.DB.prepare(`
       SELECT id
       FROM users
       WHERE role = 'admin'
-        AND lower(username) = 'adminglo365'
+        AND lower(username) = 'chawdree'
       LIMIT 1
     `).first();
 
