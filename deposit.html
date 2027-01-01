@@ -63,7 +63,8 @@ header{
  margin-right:7px;
 }
 
-/* THREE COLUMN PAYMENT METHODS */
+/* PAYMENT METHODS */
+
 .methods{
  display:grid;
  grid-template-columns:repeat(3,minmax(0,1fr));
@@ -212,7 +213,8 @@ input:focus{
  overflow-wrap:anywhere;
 }
 
-/* BRIGHT CONFIRM BUTTON */
+/* CONFIRM BUTTON */
+
 .btn{
  width:100%;
  height:57px;
@@ -541,6 +543,21 @@ function getDepositName(method){
  return name + " Deposit";
 }
 
+/*
+ * Determine the payment method owner.
+ * The API sends source='subadmin' for a
+ * Sub-Admin's method and source='admin'
+ * for a Super Admin method.
+ */
+
+function getMethodSource(method){
+ const source = String(method?.source || "admin")
+  .trim()
+  .toLowerCase();
+
+ return source === "subadmin" ? "subadmin" : "admin";
+}
+
 /* API */
 
 async function api(path,options={}){
@@ -832,8 +849,17 @@ async function continueDeposit(){
   return;
  }
 
+ /*
+  * IMPORTANT:
+  * Save source together with payment method ID.
+  * This allows the confirmation page to identify
+  * whether the selected method belongs to the
+  * Super Admin or the customer's Sub-Admin.
+  */
+
  const pending = {
   payment_method_id:selectedMethod.id,
+  source:getMethodSource(selectedMethod),
   method_name:selectedMethod.name,
   method_label:getDepositName(selectedMethod),
   amount:amount,
