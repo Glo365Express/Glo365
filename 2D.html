@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,7 +46,7 @@ body{
  font-weight:bold;
 }
 
-/* PREMIUM BETTING STATUS */
+/* BETTING STATUS */
 
 .lock-notice{
  display:none;
@@ -96,11 +97,6 @@ body{
 .lock-notice.closed{
  background:linear-gradient(120deg,#fff0f2,#ffe3e9);
  border-color:#f3bdc7;
- color:#b42332;
-}
-
-.lock-notice.closed strong,
-.lock-notice.closed .lock-countdown{
  color:#b42332;
 }
 
@@ -174,9 +170,7 @@ body{
  box-shadow:0 0 0 3px #7865e825;
 }
 
-.bet-row input::placeholder{
- color:#9a9fbd;
-}
+.bet-row input::placeholder{color:#9a9fbd}
 
 .bet-row input[data-field="number"]{
  background:linear-gradient(145deg,#eaf4ff,#f0edff);
@@ -194,13 +188,6 @@ body{
  background:linear-gradient(145deg,#fff2e8,#fff8ed);
  border-color:#ffd6b4;
  color:#c36a20;
-}
-
-.bet-row input[data-field="number"]:focus,
-.bet-row input[data-field="straight"]:focus,
-.bet-row input[data-field="rumble"]:focus{
- background:#fff;
- border-color:#6958e8;
 }
 
 .remove-btn{
@@ -234,16 +221,11 @@ body{
  box-shadow:0 5px 13px #6555df45;
 }
 
-.add-btn:disabled{
- opacity:.4;
- cursor:not-allowed;
-}
+.add-btn:disabled{opacity:.4;cursor:not-allowed}
 
 /* SUMMARY */
 
-.summary{
- padding:5px 11px;
-}
+.summary{padding:5px 11px}
 
 .summary-box{
  background:linear-gradient(110deg,#edf5ff,#f2efff);
@@ -257,28 +239,21 @@ body{
  box-shadow:0 3px 10px #354b9b0b;
 }
 
-.summary-box strong{
- font-weight:900;
- color:#4058d4;
-}
+.summary-box strong{font-weight:900;color:#4058d4}
 
 .summary-box:nth-child(2){
  background:linear-gradient(110deg,#fff5e8,#fff0f6);
  border-color:#f7d9df;
 }
 
-.summary-box:nth-child(2) strong{
- color:#e05b83;
-}
+.summary-box:nth-child(2) strong{color:#e05b83}
 
 .summary-box:nth-child(3){
  background:linear-gradient(110deg,#e7fbf3,#eaf8ff);
  border-color:#c5ebdd;
 }
 
-.summary-box:nth-child(3) strong{
- color:#16865d;
-}
+.summary-box:nth-child(3) strong{color:#16865d}
 
 .discount-line{
  display:flex;
@@ -298,15 +273,8 @@ body{
  color:#d84f82;
 }
 
-.discount-percent{
- color:#a85b80;
- font-weight:bold;
-}
-
-.discount-amount{
- font-weight:bold;
- color:#e05b83;
-}
+.discount-percent{color:#a85b80;font-weight:bold}
+.discount-amount{font-weight:bold;color:#e05b83}
 
 /* PLACE BET */
 
@@ -326,9 +294,7 @@ body{
  transition:.2s;
 }
 
-.place-btn:active{
- transform:scale(.98);
-}
+.place-btn:active{transform:scale(.98)}
 
 .place-btn:disabled{
  opacity:.6;
@@ -350,10 +316,7 @@ body{
  background:#fff;
 }
 
-.ad-container iframe{
- max-width:100%;
- border:0;
-}
+.ad-container iframe{max-width:100%;border:0}
 
 .back-btn{
  display:block;
@@ -380,9 +343,7 @@ body{
  overflow-wrap:anywhere;
 }
 
-.message.show{
- display:block;
-}
+.message.show{display:block}
 
 .message.error{
  background:linear-gradient(120deg,#fff0f0,#ffe8ed);
@@ -402,45 +363,43 @@ body{
  color:#5148bd;
 }
 
-/* PREMIUM CONFIRMATION POPUP */
+/* SHARED POPUP ANIMATION */
 
-.confirm-overlay{
+@keyframes popupIn{
+ from{opacity:0;transform:translateY(18px) scale(.96)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* CONFIRM POPUP */
+
+.confirm-overlay,
+.result-overlay{
  display:none;
  position:fixed;
  inset:0;
  z-index:9999;
- background:#050617c9;
- backdrop-filter:blur(7px);
- -webkit-backdrop-filter:blur(7px);
+ background:#050617d9;
+ backdrop-filter:blur(8px);
+ -webkit-backdrop-filter:blur(8px);
  align-items:center;
  justify-content:center;
- padding:20px;
+ padding:16px;
 }
 
-.confirm-overlay.show{
- display:flex;
-}
+.confirm-overlay.show,
+.result-overlay.show{display:flex}
 
 .confirm-card{
  width:100%;
  max-width:390px;
+ max-height:90vh;
+ overflow-y:auto;
  padding:25px 20px 20px;
  border-radius:25px;
  background:linear-gradient(145deg,#202b50,#171a38);
  border:1px solid #647dbb;
  box-shadow:0 20px 65px #0009;
  animation:popupIn .22s ease-out;
-}
-
-@keyframes popupIn{
- from{
-  opacity:0;
-  transform:translateY(18px) scale(.96);
- }
- to{
-  opacity:1;
-  transform:translateY(0) scale(1);
- }
 }
 
 .confirm-icon{
@@ -503,10 +462,7 @@ body{
  padding-top:14px;
 }
 
-.confirm-total strong{
- color:#ffe76a;
- font-size:19px;
-}
+.confirm-total strong{color:#ffe76a;font-size:19px}
 
 .confirm-actions{
  display:flex;
@@ -525,9 +481,7 @@ body{
  transition:transform .15s,opacity .15s;
 }
 
-.confirm-btn:active{
- transform:scale(.96);
-}
+.confirm-btn:active{transform:scale(.96)}
 
 .confirm-cancel{
  color:#d8e5ff;
@@ -542,52 +496,205 @@ body{
  box-shadow:0 5px 18px #087bd755;
 }
 
-.confirm-btn:disabled{
- opacity:.5;
- cursor:not-allowed;
+.confirm-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* SUCCESS RESULT POPUP */
+
+.result-overlay{z-index:10000}
+
+.result-card{
+ width:100%;
+ max-width:430px;
+ max-height:92vh;
+ overflow-y:auto;
+ padding:24px 18px 20px;
+ border-radius:25px;
+ background:linear-gradient(145deg,#202b50,#171a38);
+ border:1px solid #647dbb;
+ box-shadow:0 20px 65px #0009;
+ animation:popupIn .25s ease-out;
+ scrollbar-width:thin;
+ scrollbar-color:#536dfe #202b50;
 }
+
+.result-icon{
+ width:60px;
+ height:60px;
+ margin:0 auto 13px;
+ display:grid;
+ place-items:center;
+ border-radius:50%;
+ background:linear-gradient(135deg,#08a875,#20d69a);
+ border:1px solid #70e7bc;
+ color:#fff;
+ font-size:33px;
+ font-weight:900;
+ box-shadow:0 7px 22px #08a87555;
+}
+
+.result-icon.error{
+ background:linear-gradient(135deg,#e34262,#ff7188);
+ border-color:#ff9baa;
+}
+
+.result-heading{
+ text-align:center;
+ color:#fff;
+ font-size:23px;
+ font-weight:900;
+}
+
+.result-subtitle{
+ text-align:center;
+ color:#a9c5e8;
+ font-size:12px;
+ margin-top:8px;
+ line-height:1.5;
+}
+
+.result-section-title{
+ color:#fff;
+ font-size:16px;
+ font-weight:900;
+ margin-top:23px;
+ margin-bottom:12px;
+}
+
+/* NUMBER DETAILS TABLE */
+
+.result-bets-table{
+ width:100%;
+ border-radius:13px;
+ overflow:hidden;
+ border:1px solid #ffffff20;
+ background:#ffffff08;
+}
+
+.result-bets-header,
+.result-bet-row{
+ display:grid;
+ grid-template-columns:.8fr 1.2fr 1.2fr;
+ gap:4px;
+ align-items:center;
+ text-align:center;
+ padding:12px 5px;
+}
+
+.result-bets-header{
+ background:#ffffff12;
+ color:#b9c9e5;
+ font-size:10px;
+ font-weight:900;
+}
+
+.result-bet-list{
+ max-height:230px;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#647dbb #202b50;
+}
+
+.result-bet-row{
+ border-top:1px solid #ffffff12;
+ color:#fff;
+ font-size:15px;
+ font-weight:600;
+}
+
+.result-bet-row span:first-child{
+ text-align:left;
+ padding-left:8px;
+ font-weight:900;
+}
+
+.result-bet-row span:nth-child(2){color:#4ee4a5}
+.result-bet-row span:nth-child(3){color:#ffbd75}
+
+/* RESULT TOTAL DETAILS */
+
+.result-details{
+ margin-top:20px;
+ padding:14px;
+ border-radius:15px;
+ background:#ffffff0c;
+ border:1px solid #ffffff18;
+}
+
+.result-line{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding:10px 0;
+ color:#c8d7f5;
+ font-size:13px;
+}
+
+.result-line strong{
+ color:#fff;
+ text-align:right;
+ overflow-wrap:anywhere;
+ font-size:14px;
+}
+
+.result-line.total{
+ border-top:1px solid #ffffff20;
+ margin-top:7px;
+ padding-top:15px;
+}
+
+.result-line.total strong{
+ color:#ffe76a;
+ font-size:21px;
+}
+
+.result-line.balance strong{
+ color:#4ee4a5;
+ font-size:19px;
+}
+
+/* RESULT BUTTON */
+
+.result-close{
+ display:block;
+ width:100%;
+ margin-top:22px;
+ padding:14px;
+ border:1px solid #70dcff;
+ border-radius:50px;
+ color:white;
+ font-size:14px;
+ font-weight:900;
+ background:linear-gradient(100deg,#087bd7,#16b9ed,#7543d5);
+ box-shadow:0 5px 18px #087bd755;
+ cursor:pointer;
+}
+
+.result-close:active{transform:scale(.98)}
 
 @media(max-width:380px){
 
- .bet-row input{
-  height:45px;
-  font-size:12px;
- }
-
- .column-heading{
-  font-size:9px;
-  gap:3px;
- }
-
- .bet-row{
-  gap:3px;
- }
-
- .serial{
-  font-size:12px;
- }
-
- .summary-box{
-  font-size:13px;
- }
+ .bet-row input{height:45px;font-size:12px}
+ .column-heading{font-size:9px;gap:3px}
+ .bet-row{gap:3px}
+ .serial{font-size:12px}
+ .summary-box{font-size:13px}
 
  .lock-notice{
   margin:11px 10px 9px;
   padding:9px 11px;
  }
 
- .lock-notice strong{
-  font-size:12px;
- }
+ .lock-notice strong{font-size:12px}
+ .lock-message{font-size:8px}
+ .lock-countdown{font-size:16px}
 
- .lock-message{
-  font-size:8px;
- }
-
- .lock-countdown{
-  font-size:16px;
- }
-
+ .result-card{padding:21px 13px 17px}
+ .result-bets-header{font-size:9px}
+ .result-bet-row{font-size:13px}
+ .result-line{font-size:12px}
+ .result-line.total strong{font-size:19px}
 }
 </style>
 </head>
@@ -601,8 +708,6 @@ body{
  <div class="subtitle">
   Enter 2 Digit Number &amp; Place Bet
  </div>
-
- <!-- BETTING STATUS -->
 
  <div class="lock-notice" id="lockNotice" role="alert">
 
@@ -691,7 +796,7 @@ body{
 
 </div>
 
-<!-- PREMIUM CONFIRMATION POPUP -->
+<!-- CONFIRMATION POPUP -->
 
 <div class="confirm-overlay" id="confirmOverlay">
 
@@ -746,6 +851,50 @@ body{
 
 </div>
 
+<!-- SUCCESS RESULT POPUP -->
+
+<div class="result-overlay" id="resultOverlay">
+
+ <div class="result-card">
+
+  <div class="result-icon" id="resultIcon">✓</div>
+
+  <div class="result-heading" id="resultHeading">
+   Bet Successful!
+  </div>
+
+  <div class="result-subtitle" id="resultSubtitle">
+   Your 2D entry submitted successfully.
+  </div>
+
+  <div class="result-section-title">
+   Bet Details
+  </div>
+
+  <div class="result-bets-table">
+
+   <div class="result-bets-header">
+    <span>NUMBER</span>
+    <span>STRAIGHT (D)</span>
+    <span>RUMBLE (R)</span>
+   </div>
+
+   <div class="result-bet-list" id="resultBetRows"></div>
+
+  </div>
+
+  <div class="result-details" id="resultDetails"></div>
+
+  <button class="result-close"
+          id="resultClose"
+          type="button">
+   OK, THANK YOU
+  </button>
+
+ </div>
+
+</div>
+
 <script>
 "use strict";
 
@@ -787,6 +936,8 @@ const pageMessage = document.getElementById("pageMessage");
 const confirmOverlay = document.getElementById("confirmOverlay");
 const confirmCancel = document.getElementById("confirmCancel");
 const confirmOK = document.getElementById("confirmOK");
+
+const resultOverlay = document.getElementById("resultOverlay");
 
 /* STATE */
 
@@ -1072,8 +1223,6 @@ function updateBettingStatus(){
  lockTitle.textContent = isBetLocked
   ? "BETTING IS CLOSED"
   : "BETTING IS OPEN";
-
- /* DRAW DATE HIDDEN - SINGLE PAGE STYLE */
 
  lockMessage.textContent = "TIME REMAINING";
 
@@ -1409,7 +1558,7 @@ function validateRows(rows){
  return true;
 }
 
-/* PREMIUM CONFIRMATION POPUP */
+/* CONFIRMATION POPUP */
 
 function showPremiumConfirm(numberCount,totalAmount){
 
@@ -1468,6 +1617,116 @@ function showPremiumConfirm(numberCount,totalAmount){
  });
 }
 
+/* RESULT POPUP */
+
+function showResultPopup(type,heading,subtitle,details,betRows=[]){
+
+ const icon = document.getElementById("resultIcon");
+
+ icon.textContent = type === "success" ? "✓" : "!";
+ icon.className = "result-icon";
+
+ if(type === "error"){
+  icon.classList.add("error");
+ }
+
+ document.getElementById("resultHeading").textContent =
+  heading;
+
+ document.getElementById("resultSubtitle").textContent =
+  subtitle;
+
+ /* NUMBER DETAILS */
+
+ const betContainer =
+  document.getElementById("resultBetRows");
+
+ betContainer.replaceChildren();
+
+ betRows.forEach(item=>{
+
+  const row = document.createElement("div");
+  row.className = "result-bet-row";
+
+  const values = [
+   item.number,
+   formatPoints(item.straight),
+   formatPoints(item.rumble)
+  ];
+
+  values.forEach(value=>{
+
+   const cell = document.createElement("span");
+   cell.textContent = String(value);
+
+   row.appendChild(cell);
+
+  });
+
+  betContainer.appendChild(row);
+
+ });
+
+ /* SUMMARY DETAILS */
+
+ const detailsBox =
+  document.getElementById("resultDetails");
+
+ detailsBox.replaceChildren();
+
+ details.forEach(item=>{
+
+  const line = document.createElement("div");
+  line.className = "result-line";
+
+  if(item.total){
+   line.classList.add("total");
+  }
+
+  if(item.balance){
+   line.classList.add("balance");
+  }
+
+  const label = document.createElement("span");
+  label.textContent = item.label;
+
+  const value = document.createElement("strong");
+  value.textContent = item.value;
+
+  line.append(label,value);
+  detailsBox.appendChild(line);
+
+ });
+
+ resultOverlay.classList.add("show");
+
+ /* Start popup at top */
+
+ const resultCard =
+  resultOverlay.querySelector(".result-card");
+
+ resultCard.scrollTop = 0;
+}
+
+function closeResultPopup(){
+ resultOverlay.classList.remove("show");
+}
+
+document.getElementById("resultClose")
+ .addEventListener("click",closeResultPopup);
+
+resultOverlay.addEventListener("click",event=>{
+ if(event.target === resultOverlay){
+  closeResultPopup();
+ }
+});
+
+document.addEventListener("keydown",event=>{
+ if(event.key === "Escape"){
+  closeResultPopup();
+ }
+});
+
 /* SUBMIT BET - ONE REQUEST FOR ALL ROWS */
 
 async function submitBet(){
@@ -1490,6 +1749,8 @@ async function submitBet(){
 
   return;
  }
+
+ /* SAVE EXACT SUBMITTED ROWS */
 
  const rows = getRows();
 
@@ -1515,7 +1776,7 @@ async function submitBet(){
   return;
  }
 
- /* SINGLE STYLE PREMIUM POPUP */
+ /* CONFIRMATION */
 
  const confirmed = await showPremiumConfirm(
   rows.length,
@@ -1528,6 +1789,8 @@ async function submitBet(){
 
  submitting = true;
  applyControls();
+
+ let betSuccessfullySubmitted = false;
 
  try{
 
@@ -1556,7 +1819,6 @@ async function submitBet(){
   }
 
   /*
-   * Current backend contract:
    * POST /api/betting
    *
    * game_name: 2D
@@ -1575,21 +1837,66 @@ async function submitBet(){
    }
   });
 
-  /* REFRESH ACTUAL D1 WALLET BALANCE */
+  /* API SUCCESS */
 
-  await loadWallet();
+  betSuccessfullySubmitted = true;
 
-  showMessage(
-   "2D entry submitted successfully!\n" +
-   "Numbers: " + rows.length +
-   "\nBet Amount: " + formatPoints(amounts.total) +
-   " Points\nRemaining Points: " + formatPoints(wallet),
-   "success"
-  );
+  /*
+   * Refresh actual wallet.
+   * Do not report a failed bet if only
+   * the wallet refresh fails after POST success.
+   */
+
+  let walletRefreshed = false;
+
+  try{
+   await loadWallet();
+   walletRefreshed = true;
+  }catch(walletError){
+   console.warn("Wallet refresh error:",walletError);
+  }
+
+  /* REFRESH DRAW SETTINGS */
+
+  try{
+   await loadDrawSettings();
+  }catch(settingsError){
+   console.warn("Draw settings refresh error:",settingsError);
+  }
+
+  /*
+   * If wallet refresh failed, do not display
+   * an unverified remaining balance.
+   */
+
+  const remainingBalance = walletRefreshed
+   ? "฿" + formatPoints(wallet)
+   : "Unavailable";
+
+  /* RESET INPUTS AFTER SUCCESS */
 
   resetRows();
 
-  await loadDrawSettings();
+  /* SHOW SUCCESS POPUP */
+
+  showResultPopup(
+   "success",
+   "Bet Successful!",
+   "Your 2D entry submitted successfully.",
+   [
+    {
+     label:"Total Bet",
+     value:formatPoints(amounts.total),
+     total:true
+    },
+    {
+     label:"Remaining Balance",
+     value:remainingBalance,
+     balance:true
+    }
+   ],
+   rows
+  );
 
  }catch(error){
 
@@ -1606,24 +1913,33 @@ async function submitBet(){
    "error"
   );
 
-  /* REFRESH BALANCE AFTER ERROR - NEVER AUTO RESUBMIT */
+  /*
+   * NEVER AUTO RESUBMIT.
+   * If POST succeeded, do not treat later
+   * refresh errors as a failed bet.
+   */
 
-  try{
-   await loadWallet();
-  }catch(walletError){
-   console.warn("Wallet refresh error:",walletError);
-  }
+  if(!betSuccessfullySubmitted){
 
-  try{
-   await loadDrawSettings();
-  }catch(settingsError){
-   console.warn("Settings refresh error:",settingsError);
+   try{
+    await loadWallet();
+   }catch(walletError){
+    console.warn("Wallet refresh error:",walletError);
+   }
+
+   try{
+    await loadDrawSettings();
+   }catch(settingsError){
+    console.warn("Settings refresh error:",settingsError);
+   }
+
   }
 
  }finally{
 
   submitting = false;
   updateBettingStatus();
+
  }
 }
 
