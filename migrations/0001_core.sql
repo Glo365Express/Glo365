@@ -21,11 +21,11 @@ CREATE TABLE IF NOT EXISTS users (
     CHECK(role IN ('user','admin','moderator','subadmin','affiliate')),
   status TEXT NOT NULL DEFAULT 'active'
     CHECK(status IN ('active','suspended','blocked')),
-  referred_by INTEGER REFERENCES users(id),
+  referred_by TEXT REFERENCES users(id),
   referral_code TEXT UNIQUE,
   commission_rate INTEGER NOT NULL DEFAULT 0
     CHECK(commission_rate BETWEEN 0 AND 10000),
-  subadmin_owner_id INTEGER REFERENCES users(id),
+  subadmin_owner_id TEXT REFERENCES users(id),
   subadmin_invite_code TEXT UNIQUE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -35,7 +35,7 @@ CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE INDEX IF NOT EXISTS idx_users_owner ON users(subadmin_owner_id);
 
 CREATE TABLE IF NOT EXISTS profiles (
-  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   full_name TEXT NOT NULL DEFAULT '',
   avatar TEXT NOT NULL DEFAULT '',
   bio TEXT NOT NULL DEFAULT '',
@@ -57,14 +57,14 @@ CREATE TABLE IF NOT EXISTS draw_results (
   front_three TEXT NOT NULL DEFAULT '[]',
   published_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS draw_settings (
   id INTEGER PRIMARY KEY CHECK(id = 1),
   draw_number TEXT NOT NULL DEFAULT '',
   draw_at TEXT,
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -72,7 +72,7 @@ INSERT OR IGNORE INTO draw_settings(id,draw_number) VALUES(1,'');
 
 CREATE TABLE IF NOT EXISTS demo_bets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   game_name TEXT NOT NULL,
   selection TEXT NOT NULL,
   amount INTEGER NOT NULL CHECK(amount > 0),
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS demo_3up_settings (
   id INTEGER PRIMARY KEY CHECK(id = 1),
   discount_percent INTEGER NOT NULL DEFAULT 0
     CHECK(discount_percent BETWEEN 0 AND 10000),
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -100,7 +100,7 @@ INSERT OR IGNORE INTO demo_3up_settings(id,discount_percent) VALUES(1,0);
 
 CREATE TABLE IF NOT EXISTS demo_3up_bets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   draw_number TEXT NOT NULL DEFAULT '',
   rows_json TEXT NOT NULL,
   total_amount INTEGER NOT NULL CHECK(total_amount > 0),
@@ -120,7 +120,7 @@ CREATE TABLE IF NOT EXISTS demo_6up_settings (
   id INTEGER PRIMARY KEY CHECK(id = 1),
   discount_percent INTEGER NOT NULL DEFAULT 0
     CHECK(discount_percent BETWEEN 0 AND 10000),
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -128,7 +128,7 @@ INSERT OR IGNORE INTO demo_6up_settings(id,discount_percent) VALUES(1,0);
 
 CREATE TABLE IF NOT EXISTS demo_6up_bets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   draw_number TEXT NOT NULL DEFAULT '',
   rows_json TEXT NOT NULL,
   total_amount INTEGER NOT NULL CHECK(total_amount > 0),
@@ -152,12 +152,12 @@ CREATE TABLE IF NOT EXISTS millionaire_draws (
   result TEXT CHECK(result IS NULL OR (length(result)=3 AND result NOT GLOB '*[^0-9]*')),
   published_at TEXT,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS millionaire_bets (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   draw_id INTEGER NOT NULL REFERENCES millionaire_draws(id) ON DELETE RESTRICT,
   selection TEXT NOT NULL CHECK(length(selection)=3 AND selection NOT GLOB '*[^0-9]*'),
   amount INTEGER NOT NULL CHECK(amount > 0),
@@ -171,7 +171,7 @@ ON millionaire_bets(user_id,created_at DESC);
 
 CREATE TABLE IF NOT EXISTS wallet_transactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   type TEXT NOT NULL,
   amount INTEGER NOT NULL,
   currency TEXT NOT NULL DEFAULT 'DEMO',
@@ -192,15 +192,15 @@ CREATE TABLE IF NOT EXISTS payment_methods (
   currency TEXT NOT NULL DEFAULT 'BDT',
   instructions TEXT NOT NULL DEFAULT '',
   active INTEGER NOT NULL DEFAULT 1,
-  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS deposit_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   payment_method_id INTEGER REFERENCES payment_methods(id) ON DELETE SET NULL,
   method TEXT NOT NULL,
   payment_account TEXT NOT NULL DEFAULT '',
@@ -212,7 +212,7 @@ CREATE TABLE IF NOT EXISTS deposit_requests (
     CHECK(status IN ('pending','approved','rejected')),
   credited_points INTEGER,
   rejection_reason TEXT NOT NULL DEFAULT '',
-  reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   reviewed_at TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -225,13 +225,13 @@ ON deposit_requests(status,created_at DESC);
 
 CREATE TABLE IF NOT EXISTS withdrawal_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   amount INTEGER NOT NULL CHECK(amount > 0),
   method TEXT NOT NULL,
   account TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending'
     CHECK(status IN ('pending','approved','rejected')),
-  reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   reviewed_at TEXT,
   rejection_reason TEXT NOT NULL DEFAULT '',
   points_deducted INTEGER NOT NULL DEFAULT 0,
@@ -243,7 +243,7 @@ ON withdrawal_requests(status,created_at DESC);
 
 CREATE TABLE IF NOT EXISTS user_verifications (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   legal_name_enc TEXT NOT NULL,
   document_type TEXT NOT NULL CHECK(document_type IN ('NID','PASSPORT')),
   document_number_enc TEXT NOT NULL,
@@ -253,20 +253,20 @@ CREATE TABLE IF NOT EXISTS user_verifications (
     CHECK(status IN ('pending','verified','corrected','rejected')),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS moderator_permissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   permissions TEXT NOT NULL DEFAULT '{}',
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS affiliate_commissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  affiliate_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  referred_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  affiliate_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  referred_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   amount INTEGER NOT NULL DEFAULT 0 CHECK(amount >= 0),
   description TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'pending',
@@ -275,8 +275,8 @@ CREATE TABLE IF NOT EXISTS affiliate_commissions (
 
 CREATE TABLE IF NOT EXISTS affiliate_loss_commissions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  affiliate_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  referred_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  affiliate_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  referred_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   source_table TEXT NOT NULL,
   source_bet_id INTEGER NOT NULL,
   loss_points INTEGER NOT NULL CHECK(loss_points > 0),
@@ -288,8 +288,8 @@ CREATE TABLE IF NOT EXISTS affiliate_loss_commissions (
 
 CREATE TABLE IF NOT EXISTS subadmin_point_transfers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  main_admin_id INTEGER NOT NULL REFERENCES users(id),
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
+  main_admin_id TEXT NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
   amount INTEGER NOT NULL CHECK(amount > 0),
   reference TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -297,8 +297,8 @@ CREATE TABLE IF NOT EXISTS subadmin_point_transfers (
 
 CREATE TABLE IF NOT EXISTS subadmin_customer_point_transfers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
-  customer_id INTEGER NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
+  customer_id TEXT NOT NULL REFERENCES users(id),
   amount INTEGER NOT NULL CHECK(amount > 0),
   reference TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -307,7 +307,7 @@ CREATE TABLE IF NOT EXISTS subadmin_customer_point_transfers (
 CREATE TABLE IF NOT EXISTS subadmin_point_outbox (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   transfer_id TEXT NOT NULL UNIQUE,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
   amount INTEGER NOT NULL CHECK(amount > 0),
   status TEXT NOT NULL DEFAULT 'pending'
     CHECK(status IN ('pending','processing','sent')),
@@ -321,7 +321,7 @@ CREATE TABLE IF NOT EXISTS admin_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   text TEXT NOT NULL,
   active INTEGER NOT NULL DEFAULT 1,
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -331,15 +331,15 @@ CREATE TABLE IF NOT EXISTS admin_live_events (
   url TEXT NOT NULL,
   platform TEXT NOT NULL CHECK(platform IN ('youtube','facebook')),
   active INTEGER NOT NULL DEFAULT 1,
-  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS audit_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  actor_id TEXT REFERENCES users(id) ON DELETE SET NULL,
   action TEXT NOT NULL,
-  target_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  target_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
   details TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -349,7 +349,7 @@ ON audit_logs(created_at DESC);
 
 CREATE TABLE IF NOT EXISTS support_conversations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   status TEXT NOT NULL DEFAULT 'open'
     CHECK(status IN ('open','closed')),
   closed_at TEXT,
@@ -363,7 +363,7 @@ ON support_conversations(user_id) WHERE status='open';
 CREATE TABLE IF NOT EXISTS support_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   conversation_id INTEGER NOT NULL REFERENCES support_conversations(id) ON DELETE CASCADE,
-  sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  sender_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   sender_role TEXT NOT NULL CHECK(sender_role IN ('user','admin')),
   message TEXT NOT NULL CHECK(length(message) BETWEEN 1 AND 5000),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -375,7 +375,7 @@ ON support_messages(conversation_id,created_at,id);
 CREATE TABLE IF NOT EXISTS subadmin_accounts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   main_server_id TEXT NOT NULL UNIQUE,
-  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   invite_code TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -383,14 +383,14 @@ CREATE TABLE IF NOT EXISTS subadmin_accounts (
 
 CREATE TABLE IF NOT EXISTS subadmin_customer_accounts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  customer_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  subadmin_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  customer_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS subadmin_wallet_transactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
   type TEXT NOT NULL,
   amount INTEGER NOT NULL,
   reference TEXT NOT NULL UNIQUE,
@@ -400,8 +400,8 @@ CREATE TABLE IF NOT EXISTS subadmin_wallet_transactions (
 
 CREATE TABLE IF NOT EXISTS subadmin_user_transactions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
-  user_id INTEGER NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
   type TEXT NOT NULL,
   amount INTEGER NOT NULL,
   reference TEXT NOT NULL UNIQUE,
@@ -411,7 +411,7 @@ CREATE TABLE IF NOT EXISTS subadmin_user_transactions (
 
 CREATE TABLE IF NOT EXISTS subadmin_payment_methods (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subadmin_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   label TEXT,
   account TEXT NOT NULL,
@@ -423,8 +423,8 @@ CREATE TABLE IF NOT EXISTS subadmin_payment_methods (
 
 CREATE TABLE IF NOT EXISTS subadmin_deposits (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
-  user_id INTEGER NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
   payment_method_id INTEGER REFERENCES subadmin_payment_methods(id),
   amount INTEGER NOT NULL CHECK(amount > 0),
   transaction_ref TEXT NOT NULL,
@@ -438,8 +438,8 @@ CREATE TABLE IF NOT EXISTS subadmin_deposits (
 
 CREATE TABLE IF NOT EXISTS subadmin_withdrawals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
-  user_id INTEGER NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
   amount INTEGER NOT NULL CHECK(amount > 0),
   payout_method TEXT NOT NULL,
   payout_account TEXT NOT NULL,
@@ -452,8 +452,8 @@ CREATE TABLE IF NOT EXISTS subadmin_withdrawals (
 
 CREATE TABLE IF NOT EXISTS subadmin_support_conversations (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  subadmin_id INTEGER NOT NULL REFERENCES users(id),
-  user_id INTEGER NOT NULL REFERENCES users(id),
+  subadmin_id TEXT NOT NULL REFERENCES users(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
   status TEXT NOT NULL DEFAULT 'open'
     CHECK(status IN ('open','closed')),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -464,7 +464,7 @@ CREATE TABLE IF NOT EXISTS subadmin_support_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   conversation_id INTEGER NOT NULL REFERENCES subadmin_support_conversations(id) ON DELETE CASCADE,
   sender_role TEXT NOT NULL CHECK(sender_role IN ('customer','subadmin')),
-  sender_id INTEGER NOT NULL,
+  sender_id TEXT NOT NULL REFERENCES users(id),
   message TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
