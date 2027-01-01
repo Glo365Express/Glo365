@@ -560,6 +560,8 @@ function showToast(message){
  },4000);
 }
 
+/* API */
+
 async function api(path,options={}){
  const headers = {
   "Accept":"application/json",
@@ -634,6 +636,19 @@ function loadPending(){
  return true;
 }
 
+/*
+ * Determine the selected payment method source.
+ * Old pending records without source remain admin.
+ */
+
+function getPendingSource(){
+ const source = String(pending?.source || "admin")
+  .trim()
+  .toLowerCase();
+
+ return source === "subadmin" ? "subadmin" : "admin";
+}
+
 /* LOAD PAYMENT METHOD FROM CLOUDFLARE */
 
 async function loadMethod(){
@@ -643,8 +658,17 @@ async function loadMethod(){
   ? data.methods
   : [];
 
+ const pendingSource = getPendingSource();
+
+ /*
+  * Match both ID and source.
+  * This prevents an Admin method and a Sub-Admin
+  * method with the same ID from being mixed up.
+  */
+
  paymentMethod = methods.find(method=>
-  String(method.id) === String(pending.payment_method_id)
+  String(method.id) === String(pending.payment_method_id) &&
+  String(method.source || "admin").trim().toLowerCase() === pendingSource
  );
 
  if(!paymentMethod){
@@ -654,7 +678,7 @@ async function loadMethod(){
  }
 
  if(!paymentMethod.account){
-  throw new Error("The Admin has not added a Payment Account yet.");
+  throw new Error("The Payment Account has not been configured.");
  }
 
  const brandName = paymentMethod.name || "Payment Method";
@@ -691,7 +715,12 @@ async function loadMethod(){
  const rateAmount = Number(paymentMethod.rate_amount);
  const ratePoints = Number(paymentMethod.rate_points);
 
- if(rateAmount <= 0 || ratePoints <= 0){
+ if(
+  !Number.isFinite(rateAmount) ||
+  !Number.isFinite(ratePoints) ||
+  rateAmount <= 0 ||
+  ratePoints <= 0
+ ){
   throw new Error("The Payment Method Point Rate is invalid.");
  }
 
@@ -814,6 +843,7 @@ async function submitDeposit(){
    method:"POST",
    body:JSON.stringify({
     paymentMethodId:Number(pending.payment_method_id),
+    source:getPendingSource(),
     amount:Number(pending.amount),
     senderAccount:"Not provided",
     transactionId:transactionId
