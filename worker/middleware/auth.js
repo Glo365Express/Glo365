@@ -5,7 +5,7 @@
  * Cloudflare Workers + D1
  *
  * Primary Super Admin: Chawdree
- * Supports TEXT user IDs.
+ * Supports TEXT / UUID user IDs.
  */
 
 const encoder = new TextEncoder();
@@ -186,7 +186,7 @@ export async function authenticate(request, env) {
       u.status,
       u.balance,
       u.referral_code,
-      u.referred_by_user_id,
+      u.referred_by AS referred_by_user_id,
       u.created_at
     FROM auth_sessions s
     INNER JOIN users u
