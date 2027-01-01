@@ -59,11 +59,6 @@ const validAmount = value => {
   );
 };
 
-const formatAmount = value =>
-  Number(value || 0).toLocaleString("en-US", {
-    maximumFractionDigits: 2
-  });
-
 function generateInviteCode() {
   return (
     "SUB" +
@@ -87,7 +82,9 @@ function generateReferralCode() {
 function generateReference() {
   return (
     "SUBADMIN-" +
-    crypto.randomUUID().replace(/-/g, "").toUpperCase()
+    crypto.randomUUID()
+      .replace(/-/g, "")
+      .toUpperCase()
   );
 }
 
@@ -127,7 +124,6 @@ async function authorizePrimaryAdmin(request, env) {
 
 /* ==========================================
    GET SUB-ADMIN ACCOUNTS
-   GET /api/admin/subadmins
 ========================================== */
 
 async function listSubAdmins(env) {
@@ -146,18 +142,15 @@ async function listSubAdmins(env) {
     ORDER BY created_at DESC
   `).all();
 
-  const subadmins = result.results || [];
-
   return json({
     success: true,
-    subadmins,
-    total: subadmins.length
+    subadmins: result.results || [],
+    total: (result.results || []).length
   });
 }
 
 /* ==========================================
    CREATE SUB-ADMIN
-   POST /api/admin/subadmins
 ========================================== */
 
 async function createSubAdmin(
@@ -224,13 +217,12 @@ async function createSubAdmin(
     );
 
     const userId = crypto.randomUUID();
-
     const referralCode = generateReferralCode();
     const inviteCode = generateInviteCode();
 
     /*
-     * Create the account with 0 points.
-     * Do not transfer any points during creation.
+     * New Sub-Admin starts with zero points.
+     * referred_by is the actual users table column.
      */
 
     await env.DB.batch([
@@ -244,7 +236,7 @@ async function createSubAdmin(
           role,
           status,
           referral_code,
-          referred_by_user_id,
+          referred_by,
           subadmin_owner_id,
           subadmin_invite_code
         )
@@ -337,7 +329,8 @@ async function createSubAdmin(
     ) {
       return json({
         success: false,
-        message: "Username or invitation code already exists. Please try again."
+        message:
+          "Username or invitation code already exists. Please try again."
       }, 409);
     }
 
@@ -350,7 +343,6 @@ async function createSubAdmin(
 
 /* ==========================================
    ALLOCATE POINTS
-   POST /api/admin/subadmins/:id/allocate
 ========================================== */
 
 async function allocatePoints(
@@ -390,19 +382,20 @@ async function allocatePoints(
 
   const reference = generateReference();
 
-  /*
-   * D1 batch:
-   *
-   * 1. Deduct Main Admin points.
-   * 2. Credit Sub-Admin points only if step 1 changed a row.
-   * 3. Save allocation history.
-   * 4. Save Main Admin wallet ledger.
-   * 5. Save Sub-Admin wallet ledger.
-   *
-   * All statements execute in one D1 batch.
-   */
-
   try {
+    /*
+     * All statements execute in one D1 batch.
+     *
+     * First statement:
+     * Deduct from Main Admin only when:
+     * - Main Admin is active.
+     * - Main Admin has sufficient balance.
+     * - Target Sub-Admin still exists and is active.
+     *
+     * Following statements execute only when
+     * the preceding required update succeeded.
+     */
+
     const results = await env.DB.batch([
 
       /* 1. Deduct Main Admin balance */
@@ -416,10 +409,18 @@ async function allocatePoints(
           AND role = 'admin'
           AND status = 'active'
           AND COALESCE(balance, 0) >= ?
+          AND EXISTS (
+            SELECT 1
+            FROM users
+            WHERE id = ?
+              AND role = 'subadmin'
+              AND status = 'active'
+          )
       `).bind(
         amount,
         adminId,
-        amount
+        amount,
+        subadminId
       ),
 
       /* 2. Credit Sub-Admin balance */
@@ -438,7 +439,7 @@ async function allocatePoints(
         subadminId
       ),
 
-      /* 3. Allocation history */
+      /* 3. Save allocation history */
 
       env.DB.prepare(`
         INSERT INTO subadmin_point_transfers (
@@ -511,7 +512,7 @@ async function allocatePoints(
         "Points received from Main Admin"
       ),
 
-      /* 6. Sub-Admin wallet transaction record */
+      /* 6. Sub-Admin wallet transaction */
 
       env.DB.prepare(`
         INSERT INTO wallet_transactions (
@@ -565,8 +566,14 @@ async function allocatePoints(
       return json({
         success: false,
         message:
-          "Allocation failed. Main Admin balance may be insufficient."
+          "Allocation failed. Main Admin balance may be insufficient or an account is inactive."
       }, 409);
+    }
+
+    if (!results?.[1]?.meta?.changes) {
+      throw new Error(
+        "Sub-Admin balance credit failed."
+      );
     }
 
     const updated = await env.DB.prepare(`
@@ -602,7 +609,6 @@ async function allocatePoints(
 
 /* ==========================================
    CHANGE SUB-ADMIN STATUS
-   PATCH /api/admin/subadmins/:id/status
 ========================================== */
 
 async function changeStatus(
@@ -640,7 +646,7 @@ async function changeStatus(
     });
   }
 
-  await env.DB.batch([
+  const results = await env.DB.batch([
     env.DB.prepare(`
       UPDATE users
       SET
@@ -657,10 +663,14 @@ async function changeStatus(
         target_user_id,
         details
       )
-      VALUES (?, ?, ?, ?)
+      SELECT
+        ?,
+        'subadmin_status_changed',
+        ?,
+        ?
+      WHERE changes() = 1
     `).bind(
       adminId,
-      "subadmin_status_changed",
       subadminId,
       JSON.stringify({
         old_status: subadmin.status,
@@ -668,6 +678,13 @@ async function changeStatus(
       })
     )
   ]);
+
+  if (!results?.[0]?.meta?.changes) {
+    return json({
+      success: false,
+      message: "Sub-Admin status could not be updated."
+    }, 409);
+  }
 
   return json({
     success: true,
@@ -680,7 +697,6 @@ async function changeStatus(
 
 /* ==========================================
    ALLOCATION HISTORY
-   GET /api/admin/subadmin-transfers
 ========================================== */
 
 async function allocationHistory(env, url) {
