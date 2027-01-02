@@ -47,9 +47,6 @@ const isCardMethod = value =>
     String(value || "")
   );
 
-const makeReference = prefix =>
-  `${prefix}:${crypto.randomUUID()}`;
-
 async function notifyCustomer(
   env,
   userId,
@@ -133,7 +130,10 @@ async function handlePaymentMethods(
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
-  if (path === "/api/subadmin/payment-methods" && method === "GET") {
+  if (
+    path === "/api/subadmin/payment-methods" &&
+    method === "GET"
+  ) {
     const result = await env.DB.prepare(`
       SELECT
         id,
@@ -157,7 +157,10 @@ async function handlePaymentMethods(
     });
   }
 
-  if (path === "/api/subadmin/payment-methods" && method === "POST") {
+  if (
+    path === "/api/subadmin/payment-methods" &&
+    method === "POST"
+  ) {
     const body = await readBody(request);
 
     if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -393,6 +396,27 @@ async function handlePaymentMethods(
 
 /*
 =====================================================
+ TRANSACTION GUARD
+
+ D1 batch statements execute in order inside a transaction.
+ This SELECT checks the immediately preceding UPDATE.
+ If it changed zero rows, malformed JSON raises a SQL error
+ and D1 rolls back the complete batch.
+
+ SELECT does not reset SQLite changes(), so the next guard
+ still checks the preceding UPDATE.
+=====================================================
+*/
+
+const transactionGuard = () => `
+  SELECT CASE
+    WHEN changes() = 1 THEN 1
+    ELSE json_extract('INVALID_TRANSACTION_GUARD', '$')
+  END AS transaction_guard
+`;
+
+/*
+=====================================================
  DEPOSIT APPROVAL
 =====================================================
 */
@@ -434,8 +458,9 @@ async function approveDeposit(
     }, 400);
   }
 
+  const rawPoints = amount / rateAmount * ratePoints;
   const points = Math.round(
-    (amount / rateAmount) * ratePoints * 100
+    (rawPoints + Number.EPSILON) * 100
   ) / 100;
 
   if (!validAmount(points)) {
@@ -445,63 +470,92 @@ async function approveDeposit(
     }, 400);
   }
 
-  /*
-   * Atomic D1 batch:
-   * 1. Check ownership and Sub-Admin balance.
-   * 2. Approve pending deposit.
-   * 3. Debit Sub-Admin wallet.
-   * 4. Credit customer wallet.
-   * 5. Insert transaction ledger records.
-   */
+  const reference = `subadmin-deposit:${id}`;
 
   const results = await env.DB.batch([
+
+    // 1. Debit Sub-Admin wallet.
+    env.DB.prepare(`
+      UPDATE users
+      SET balance = ROUND(COALESCE(balance, 0) - ?, 2)
+      WHERE id = ?
+        AND role = 'subadmin'
+        AND status = 'active'
+        AND COALESCE(balance, 0) >= ?
+        AND EXISTS (
+          SELECT 1
+          FROM subadmin_deposits d
+          JOIN users u ON u.id = d.user_id
+          WHERE d.id = ?
+            AND d.subadmin_id = ?
+            AND d.status = 'pending'
+            AND d.user_id = ?
+            AND u.role = 'user'
+            AND u.subadmin_owner_id = ?
+        )
+    `).bind(
+      points,
+      subadminId,
+      points,
+      id,
+      subadminId,
+      deposit.user_id,
+      subadminId
+    ),
+
+    // 2. Stop and roll back if debit failed.
+    env.DB.prepare(transactionGuard()),
+
+    // 3. Credit customer wallet.
+    env.DB.prepare(`
+      UPDATE users
+      SET balance = ROUND(COALESCE(balance, 0) + ?, 2)
+      WHERE id = ?
+        AND role = 'user'
+        AND subadmin_owner_id = ?
+        AND EXISTS (
+          SELECT 1
+          FROM subadmin_deposits d
+          WHERE d.id = ?
+            AND d.user_id = users.id
+            AND d.subadmin_id = ?
+            AND d.status = 'pending'
+        )
+    `).bind(
+      points,
+      deposit.user_id,
+      subadminId,
+      id,
+      subadminId
+    ),
+
+    // 4. Stop and roll back if customer credit failed.
+    env.DB.prepare(transactionGuard()),
+
+    // 5. Approve deposit only after both wallet updates.
     env.DB.prepare(`
       UPDATE subadmin_deposits
       SET
         status = 'approved',
         credited_points = ?,
         admin_note = ?,
+        reviewed_by = ?,
         reviewed_at = CURRENT_TIMESTAMP
       WHERE id = ?
         AND subadmin_id = ?
         AND status = 'pending'
-        AND EXISTS (
-          SELECT 1
-          FROM users s
-          JOIN users u ON u.id = subadmin_deposits.user_id
-          WHERE s.id = ?
-            AND s.role = 'subadmin'
-            AND COALESCE(s.balance, 0) >= ?
-            AND u.role = 'user'
-            AND u.subadmin_owner_id = s.id
-        )
     `).bind(
       points,
       note,
+      subadminId,
       id,
-      subadminId,
-      subadminId,
-      points
+      subadminId
     ),
 
-    env.DB.prepare(`
-      UPDATE users
-      SET balance = COALESCE(balance, 0) - ?
-      WHERE id = ?
-        AND role = 'subadmin'
-        AND COALESCE(balance, 0) >= ?
-        AND changes() = 1
-    `).bind(points, subadminId, points),
+    // 6. Stop and roll back if deposit update failed.
+    env.DB.prepare(transactionGuard()),
 
-    env.DB.prepare(`
-      UPDATE users
-      SET balance = COALESCE(balance, 0) + ?
-      WHERE id = ?
-        AND role = 'user'
-        AND subadmin_owner_id = ?
-        AND changes() = 1
-    `).bind(points, deposit.user_id, subadminId),
-
+    // 7. Customer wallet ledger.
     env.DB.prepare(`
       INSERT INTO wallet_transactions (
         user_id,
@@ -511,20 +565,21 @@ async function approveDeposit(
         description,
         reference
       )
-      SELECT
+      VALUES (
         ?,
         'deposit',
         ?,
         'DEMO',
         'Deposit credited by Sub-Admin',
         ?
-      WHERE changes() = 1
+      )
     `).bind(
       deposit.user_id,
       points,
-      `subadmin-deposit:${id}`
+      reference
     ),
 
+    // 8. Sub-Admin wallet ledger.
     env.DB.prepare(`
       INSERT INTO subadmin_wallet_transactions (
         subadmin_id,
@@ -533,20 +588,21 @@ async function approveDeposit(
         reference,
         description
       )
-      SELECT
+      VALUES (
         ?,
         'deposit_transfer',
         ?,
         ?,
         ?
-      WHERE changes() = 1
+      )
     `).bind(
       subadminId,
       -points,
-      `subadmin-deposit:${id}`,
+      reference,
       `Deposit approved for ${deposit.username}`
     ),
 
+    // 9. Sub-Admin customer transaction history.
     env.DB.prepare(`
       INSERT INTO subadmin_user_transactions (
         subadmin_id,
@@ -556,14 +612,14 @@ async function approveDeposit(
         reference,
         description
       )
-      SELECT
+      VALUES (
         ?,
         ?,
         'deposit',
         ?,
         ?,
         'Deposit approved by Sub-Admin'
-      WHERE changes() = 1
+      )
     `).bind(
       subadminId,
       deposit.user_id,
@@ -572,10 +628,33 @@ async function approveDeposit(
     )
   ]);
 
-  if (!results?.[0]?.meta?.changes) {
+  const debitChanges = Number(
+    results?.[0]?.meta?.changes || 0
+  );
+
+  const creditChanges = Number(
+    results?.[2]?.meta?.changes || 0
+  );
+
+  const approvalChanges = Number(
+    results?.[4]?.meta?.changes || 0
+  );
+
+  if (
+    debitChanges !== 1 ||
+    creditChanges !== 1 ||
+    approvalChanges !== 1
+  ) {
+    console.error("Deposit transaction result mismatch:", {
+      id,
+      debitChanges,
+      creditChanges,
+      approvalChanges
+    });
+
     return json({
       success: false,
-      message: "Deposit could not be approved. Check Sub-Admin balance or request status."
+      message: "Deposit transaction could not be verified."
     }, 409);
   }
 
@@ -629,6 +708,7 @@ async function rejectDeposit(
     SET
       status = 'rejected',
       admin_note = ?,
+      reviewed_by = ?,
       reviewed_at = CURRENT_TIMESTAMP
     WHERE id = ?
       AND subadmin_id = ?
@@ -642,6 +722,7 @@ async function rejectDeposit(
       )
   `).bind(
     reason,
+    subadminId,
     id,
     subadminId,
     subadminId
@@ -716,14 +797,42 @@ async function approveWithdrawal(
   }
 
   /*
-   * Sub-Admin must first send the payment to
-   * the customer's payout account.
-   *
-   * Approving this request deducts the customer's
-   * reserved DEMO points from their wallet.
+   * The Sub-Admin must complete the external payout first.
+   * This approval deducts the customer's DEMO points and
+   * records the successful payout in the database.
    */
 
   const results = await env.DB.batch([
+
+    // 1. Deduct customer wallet.
+    env.DB.prepare(`
+      UPDATE users
+      SET balance = ROUND(COALESCE(balance, 0) - ?, 2)
+      WHERE id = ?
+        AND role = 'user'
+        AND subadmin_owner_id = ?
+        AND COALESCE(balance, 0) >= ?
+        AND EXISTS (
+          SELECT 1
+          FROM subadmin_withdrawals w
+          WHERE w.id = ?
+            AND w.user_id = users.id
+            AND w.subadmin_id = ?
+            AND w.status = 'pending'
+        )
+    `).bind(
+      amount,
+      withdrawal.user_id,
+      subadminId,
+      amount,
+      id,
+      subadminId
+    ),
+
+    // 2. Stop and roll back if debit failed.
+    env.DB.prepare(transactionGuard()),
+
+    // 3. Mark withdrawal approved.
     env.DB.prepare(`
       UPDATE subadmin_withdrawals
       SET
@@ -732,37 +841,19 @@ async function approveWithdrawal(
         reviewed_at = CURRENT_TIMESTAMP
       WHERE id = ?
         AND subadmin_id = ?
+        AND user_id = ?
         AND status = 'pending'
-        AND EXISTS (
-          SELECT 1
-          FROM users
-          WHERE id = subadmin_withdrawals.user_id
-            AND role = 'user'
-            AND subadmin_owner_id = ?
-            AND COALESCE(balance, 0) >= subadmin_withdrawals.amount
-        )
     `).bind(
       note,
       id,
       subadminId,
-      subadminId
+      withdrawal.user_id
     ),
 
-    env.DB.prepare(`
-      UPDATE users
-      SET balance = COALESCE(balance, 0) - ?
-      WHERE id = ?
-        AND role = 'user'
-        AND subadmin_owner_id = ?
-        AND COALESCE(balance, 0) >= ?
-        AND changes() = 1
-    `).bind(
-      amount,
-      withdrawal.user_id,
-      subadminId,
-      amount
-    ),
+    // 4. Stop and roll back if status update failed.
+    env.DB.prepare(transactionGuard()),
 
+    // 5. Customer wallet ledger.
     env.DB.prepare(`
       INSERT INTO wallet_transactions (
         user_id,
@@ -772,20 +863,21 @@ async function approveWithdrawal(
         description,
         reference
       )
-      SELECT
+      VALUES (
         ?,
         'withdrawal',
-        -?,
+        ?,
         'DEMO',
         'Withdrawal paid by Sub-Admin',
         ?
-      WHERE changes() = 1
+      )
     `).bind(
       withdrawal.user_id,
-      amount,
+      -amount,
       `subadmin-withdrawal:${id}`
     ),
 
+    // 6. Sub-Admin customer transaction history.
     env.DB.prepare(`
       INSERT INTO subadmin_user_transactions (
         subadmin_id,
@@ -795,26 +887,43 @@ async function approveWithdrawal(
         reference,
         description
       )
-      SELECT
+      VALUES (
         ?,
         ?,
         'withdrawal',
-        -?,
+        ?,
         ?,
         'Withdrawal processed by Sub-Admin'
-      WHERE changes() = 1
+      )
     `).bind(
       subadminId,
       withdrawal.user_id,
-      amount,
+      -amount,
       `subadmin-user-withdrawal:${id}`
     )
   ]);
 
-  if (!results?.[0]?.meta?.changes) {
+  const debitChanges = Number(
+    results?.[0]?.meta?.changes || 0
+  );
+
+  const approvalChanges = Number(
+    results?.[2]?.meta?.changes || 0
+  );
+
+  if (
+    debitChanges !== 1 ||
+    approvalChanges !== 1
+  ) {
+    console.error("Withdrawal transaction result mismatch:", {
+      id,
+      debitChanges,
+      approvalChanges
+    });
+
     return json({
       success: false,
-      message: "Withdrawal could not be approved. Check request status and customer balance."
+      message: "Withdrawal transaction could not be verified."
     }, 409);
   }
 
@@ -938,27 +1047,27 @@ export async function handleSubAdminRoutes(request, env, url) {
     }, 500);
   }
 
-  const auth = await authenticate(request, env);
-
-  if (!auth?.user) {
-    return json({
-      success: false,
-      message: "Authentication required."
-    }, 401);
-  }
-
-  const denied = requireSubAdmin(auth);
-
-  if (denied) {
-    return json({
-      success: false,
-      message: denied.message
-    }, denied.status || 403);
-  }
-
-  const subadminId = String(auth.user.id);
-
   try {
+    const auth = await authenticate(request, env);
+
+    if (!auth?.user) {
+      return json({
+        success: false,
+        message: "Authentication required."
+      }, 401);
+    }
+
+    const denied = requireSubAdmin(auth);
+
+    if (denied) {
+      return json({
+        success: false,
+        message: denied.message
+      }, denied.status || 403);
+    }
+
+    const subadminId = String(auth.user.id);
+
     const paymentResponse = await handlePaymentMethods(
       request,
       env,
@@ -1130,7 +1239,12 @@ export async function handleSubAdminRoutes(request, env, url) {
           AND u.subadmin_owner_id = ?
         ORDER BY d.id DESC
         LIMIT ? OFFSET ?
-      `).bind(subadminId, subadminId, limit, offset).all();
+      `).bind(
+        subadminId,
+        subadminId,
+        limit,
+        offset
+      ).all();
 
       return json({
         success: true,
@@ -1155,7 +1269,9 @@ export async function handleSubAdminRoutes(request, env, url) {
         }, 400);
       }
 
-      const note = String(body?.note || "").trim().slice(0, 200);
+      const note = String(body?.note || "")
+        .trim()
+        .slice(0, 200);
 
       return await approveDeposit(
         env,
@@ -1181,7 +1297,9 @@ export async function handleSubAdminRoutes(request, env, url) {
         }, 400);
       }
 
-      const reason = String(body?.reason || "").trim().slice(0, 200);
+      const reason = String(body?.reason || "")
+        .trim()
+        .slice(0, 200);
 
       return await rejectDeposit(
         env,
@@ -1218,7 +1336,12 @@ export async function handleSubAdminRoutes(request, env, url) {
           AND u.subadmin_owner_id = ?
         ORDER BY w.id DESC
         LIMIT ? OFFSET ?
-      `).bind(subadminId, subadminId, limit, offset).all();
+      `).bind(
+        subadminId,
+        subadminId,
+        limit,
+        offset
+      ).all();
 
       return json({
         success: true,
@@ -1243,7 +1366,9 @@ export async function handleSubAdminRoutes(request, env, url) {
         }, 400);
       }
 
-      const note = String(body?.note || "").trim().slice(0, 200);
+      const note = String(body?.note || "")
+        .trim()
+        .slice(0, 200);
 
       return await approveWithdrawal(
         env,
@@ -1269,7 +1394,9 @@ export async function handleSubAdminRoutes(request, env, url) {
         }, 400);
       }
 
-      const reason = String(body?.reason || "").trim().slice(0, 200);
+      const reason = String(body?.reason || "")
+        .trim()
+        .slice(0, 200);
 
       return await rejectWithdrawal(
         env,
